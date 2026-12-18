@@ -54,8 +54,11 @@ re-sequenced; real home paths in task specs).
 ## Redaction notice
 
 Eleven `TASK_*.md` files under `run_cbeaf0ab09ba/` are **presentation copies**: the real home-directory prefix was replaced with
-`/Users/<user>/`. Nothing else differs from the originals; `MANIFEST.md` lists both digests (`redacted_copy`). All other files are
-byte-identical to their originals (`identical`). No credentials, dispatch capability tokens or other secrets are present in either run.
+`/Users/<user>/`; `MANIFEST.md` lists both digests (`redacted_copy`). Two files under `run_90b683d9214e/` (`FINAL_REVIEW.md` and the
+`final_review_audit/**/report.md` snapshot) had their Markdown two-space hard line breaks replaced by backslash hard breaks so the
+repository's source whitespace gate (`git diff --check`, which exempts only `artifacts/runs/**`) passes; rendering is unchanged
+(`whitespace_normalized_copy`). All other files are byte-identical to their originals (`identical`). No credentials, dispatch
+capability tokens or other secrets are present in either run.
 
 ## Questions a reviewer could usefully answer
 

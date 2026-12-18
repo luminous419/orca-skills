@@ -1,7 +1,7 @@
 # review/os-53 — manifest
 
 Source of truth: `artifacts/runs/<run>/` (immutable, untracked). This directory holds review copies.
-`identical` = copy byte-identical to the original. `redacted_copy` = presentation copy with `/Users/<user>/` substituted for the real home path (original untouched). Session-local files (`.coordinator_liveness.json*`, `.timing_state.json`, `coordinator_session/`) are not copied.
+`identical` = copy byte-identical to the original. `redacted_copy` = presentation copy with `/Users/<user>/` substituted for the real home path. `whitespace_normalized_copy` = presentation copy whose Markdown two-space hard line breaks were replaced by backslash hard breaks so the repository's source whitespace gate (`git diff --check`, which exempts only `artifacts/runs/**`) passes; rendering is unchanged and the original is untouched. Session-local files (`.coordinator_liveness.json*`, `.timing_state.json`, `coordinator_session/`) are not copied.
 
 | run | path | status | sha256 (original) | sha256 (copy) |
 |---|---|---|---|---|
@@ -9,7 +9,7 @@ Source of truth: `artifacts/runs/<run>/` (immutable, untracked). This directory 
 | run_90b683d9214e | `ANALYSIS_DELTA.md` | identical | `c35dc13af9dcf8df83928076ac8e31f9a128ba7847794c937463931473838f08` | `c35dc13af9dcf8df83928076ac8e31f9a128ba7847794c937463931473838f08` |
 | run_90b683d9214e | `DEPENDENCY_MATRIX.md` | identical | `daa335965b640cbb0f0a282aa474f41b305ee3f311a20e42c1015c2afb3a71c2` | `daa335965b640cbb0f0a282aa474f41b305ee3f311a20e42c1015c2afb3a71c2` |
 | run_90b683d9214e | `FINAL_RESULT.md` | identical | `85cf1cb098d027271f748ae08c913fd6f4f6dcee03f89fdd77fe79a79c82950c` | `85cf1cb098d027271f748ae08c913fd6f4f6dcee03f89fdd77fe79a79c82950c` |
-| run_90b683d9214e | `FINAL_REVIEW.md` | identical | `a4dcaf3f2444c84e0000f2466bdcc39b2c72c2922743bba8b54b6c9ff767f9c3` | `a4dcaf3f2444c84e0000f2466bdcc39b2c72c2922743bba8b54b6c9ff767f9c3` |
+| run_90b683d9214e | `FINAL_REVIEW.md` | whitespace_normalized_copy | `a4dcaf3f2444c84e0000f2466bdcc39b2c72c2922743bba8b54b6c9ff767f9c3` | `cbd9b0d98bd1f35822e346e7f6168218da96dc1a2bcf66ec5e7b9db6b328ff13` |
 | run_90b683d9214e | `ORCHESTRATOR_LOG.md` | identical | `7f29cb992d701fa541cc8c4db9310ac27a3e77d00ecd5e544a875d40ae0b9eb3` | `7f29cb992d701fa541cc8c4db9310ac27a3e77d00ecd5e544a875d40ae0b9eb3` |
 | run_90b683d9214e | `ORIGINAL_REQUEST.md` | identical | `f436907fe9acd1db7c47ddba45a5fc4a52ab600a7a1780d3429b773ef7860404` | `f436907fe9acd1db7c47ddba45a5fc4a52ab600a7a1780d3429b773ef7860404` |
 | run_90b683d9214e | `PRODUCT_DECISIONS.md` | identical | `602f7941de0f87cdd769929af26ccb087c56c52b46f3dd942afe7e1ad3b04111` | `602f7941de0f87cdd769929af26ccb087c56c52b46f3dd942afe7e1ad3b04111` |
@@ -86,7 +86,7 @@ Source of truth: `artifacts/runs/<run>/` (immutable, untracked). This directory 
 | run_90b683d9214e | `evidence/coordinator/request-artifact-digest.txt` | identical | `99299d981e4dece9b698ab57423a14c835c72d929db3c5348508bfd8422ae819` | `99299d981e4dece9b698ab57423a14c835c72d929db3c5348508bfd8422ae819` |
 | run_90b683d9214e | `final_review_audit/attempt1__task_cff936570010__ctx_b3546b19a712/input.md` | identical | `13440b68d87bbb702b8880e0b9e4afc5b78a855c05aa7bf18abb1f7d6017cc6f` | `13440b68d87bbb702b8880e0b9e4afc5b78a855c05aa7bf18abb1f7d6017cc6f` |
 | run_90b683d9214e | `final_review_audit/attempt1__task_cff936570010__ctx_b3546b19a712/record.json` | identical | `4a359f9e90adfedac04d8756547cf5bb12d958a50d7a31ba82ede424d8c152ae` | `4a359f9e90adfedac04d8756547cf5bb12d958a50d7a31ba82ede424d8c152ae` |
-| run_90b683d9214e | `final_review_audit/attempt1__task_cff936570010__ctx_b3546b19a712/report.md` | identical | `9bc7506206ccbaa616f92e320bd94cd4b5b56267362c1dd0a51b24d17f7682e0` | `9bc7506206ccbaa616f92e320bd94cd4b5b56267362c1dd0a51b24d17f7682e0` |
+| run_90b683d9214e | `final_review_audit/attempt1__task_cff936570010__ctx_b3546b19a712/report.md` | whitespace_normalized_copy | `9bc7506206ccbaa616f92e320bd94cd4b5b56267362c1dd0a51b24d17f7682e0` | `2844b10e9efdb876869ffc91ee6597c07317f1597bdd8ddcf9e9b4318e0c0232` |
 | run_cbeaf0ab09ba | `ANALYSIS.md` | identical | `b62f31f20066e0e53dee7116e83003188c356d0c960b730e60f24f59bb1094b8` | `b62f31f20066e0e53dee7116e83003188c356d0c960b730e60f24f59bb1094b8` |
 | run_cbeaf0ab09ba | `FINAL_RESULT.md` | identical | `415642c87a2e93e16524a0b0ef734d326285cbf0e3e96f35bda25fad9932716a` | `415642c87a2e93e16524a0b0ef734d326285cbf0e3e96f35bda25fad9932716a` |
 | run_cbeaf0ab09ba | `FINAL_REVIEW.md` | identical | `fb53ae82c6603886b176ddcd0346f48fe94f208ffd94dabb04401f82f78fa45e` | `fb53ae82c6603886b176ddcd0346f48fe94f208ffd94dabb04401f82f78fa45e` |
