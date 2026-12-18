@@ -1,0 +1,15 @@
+{
+  "active_dispatches": 1,
+  "audit_schema_version": "1.0",
+  "delivery_id": "",
+  "detail": "",
+  "event": "quiescence_verified",
+  "next_node": "",
+  "reason_code": "QUIESCENCE_OK",
+  "recorded_at": "2026-12-18T15:47:23.911827+00:00",
+  "run_id": "run_90b683d9214e",
+  "run_status": "ACTIVE",
+  "sequence": 10,
+  "source": "turn_boundary_cli",
+  "status_authority": "none"
+}

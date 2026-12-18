@@ -1,0 +1,18 @@
+{
+  "audit_schema_version": "1.0",
+  "delivery_id": "delivery_e4f4221b3523",
+  "detail": "worker_done outcome=succeeded matches expected task+dispatch; dispatch-show completed 2026-12-17 15:37:20; RESULT FAIL (F-001..F-004); B3 ledger seq 2 admitted CLEAR",
+  "dispatch_id": "ctx_f0b493ef820d",
+  "event": "delivery_settlement_claimed",
+  "iteration": "1",
+  "message_id": "msg_10972c2bfd13",
+  "next_node": "",
+  "phase": "ANALYSIS",
+  "reason_code": "",
+  "recorded_at": "2026-12-17T15:38:13.235212+00:00",
+  "role": "reviewer",
+  "run_id": "run_cbeaf0ab09ba",
+  "run_status": "",
+  "sequence": 6,
+  "task_id": "task_4bab412af87e"
+}

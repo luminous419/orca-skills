@@ -1,0 +1,18 @@
+{
+  "audit_schema_version": "1.0",
+  "delivery_id": "delivery_e4f4221b3523",
+  "detail": "",
+  "dispatch_id": "ctx_f0b493ef820d",
+  "event": "delivery_acknowledged",
+  "iteration": "1",
+  "message_id": "",
+  "next_node": "",
+  "phase": "ANALYSIS",
+  "reason_code": "",
+  "recorded_at": "2026-12-17T15:38:38.010291+00:00",
+  "role": "reviewer",
+  "run_id": "run_cbeaf0ab09ba",
+  "run_status": "",
+  "sequence": 9,
+  "task_id": "task_4bab412af87e"
+}

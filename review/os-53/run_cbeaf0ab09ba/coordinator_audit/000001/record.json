@@ -1,0 +1,18 @@
+{
+  "audit_schema_version": "1.0",
+  "delivery_id": "delivery_fb5aab6ffbb2",
+  "detail": "worker_done outcome=succeeded matches expected task+dispatch; dispatch-show status=completed completed_at=2026-12-17 15:29:39; task_f12bd814de46 completed; reviewer task_4bab412af87e promoted to ready (edge-triggered). Settlement claim before any lifecycle mutation.",
+  "dispatch_id": "ctx_35405b2ada7f",
+  "event": "delivery_settlement_claimed",
+  "iteration": "1",
+  "message_id": "msg_79290e56e46b",
+  "next_node": "",
+  "phase": "ANALYSIS",
+  "reason_code": "",
+  "recorded_at": "2026-12-17T15:30:22.811543+00:00",
+  "role": "worker",
+  "run_id": "run_cbeaf0ab09ba",
+  "run_status": "",
+  "sequence": 1,
+  "task_id": "task_f12bd814de46"
+}

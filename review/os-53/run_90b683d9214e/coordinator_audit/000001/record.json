@@ -1,0 +1,18 @@
+{
+  "audit_schema_version": "1.0",
+  "delivery_id": "delivery_20e580869acd",
+  "detail": "worker_done succeeded matches expected ids; dispatch-show completed 2026-12-18 15:34:00; reviewer task_2d07767cbce9 promoted to ready; B2 seq 1 published via coordinator/publish_gate_record.py (official writer, harness stamping, pre-publish validate) and admitted CLEAR",
+  "dispatch_id": "ctx_f34322d9c422",
+  "event": "delivery_settlement_claimed",
+  "iteration": "1",
+  "message_id": "msg_eb899bc775e2",
+  "next_node": "",
+  "phase": "ANALYSIS",
+  "reason_code": "",
+  "recorded_at": "2026-12-18T15:34:44.339179+00:00",
+  "role": "worker",
+  "run_id": "run_90b683d9214e",
+  "run_status": "",
+  "sequence": 1,
+  "task_id": "task_7635ad4915c8"
+}

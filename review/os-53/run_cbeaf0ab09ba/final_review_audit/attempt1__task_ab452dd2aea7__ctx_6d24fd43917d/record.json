@@ -1,0 +1,118 @@
+{
+  "schema_version": "1.1",
+  "record_kind": "final_review_dispatch_audit",
+  "run_id": "run_cbeaf0ab09ba",
+  "final_review_attempt": 1,
+  "task_id": "task_ab452dd2aea7",
+  "dispatch_id": "ctx_6d24fd43917d",
+  "dispatch_key": "attempt1__task_ab452dd2aea7__ctx_6d24fd43917d",
+  "recorded_at": "2026-12-17T17:14:22.233638+00:00",
+  "reviewer_terminal": "term_afdfa7b4-e7de-4b14-bc56-cba3191621bb",
+  "reviewer_agent_command": "codex-sol",
+  "reviewer_agent_origin": "self_created",
+  "reviewer_requested_model": "",
+  "reviewer_resolved_model": "",
+  "reviewer_model_state": "",
+  "reviewer_model_request_method": "",
+  "reviewer_model_request_evidence": "",
+  "repository": {
+    "head_commit": "bd49055acf1555fc79ae563008aee9b9f6ffd3dc",
+    "branch": "main",
+    "dirty": true
+  },
+  "stored_task_spec": {
+    "source": "orca orchestration task-list --run <run_id> --json",
+    "capture_status": "captured",
+    "capture_error": "",
+    "captured_at": "2026-12-17T17:14:21.975082+00:00",
+    "is_stored_spec_not_delivered_bytes": true,
+    "byte_length_pre_redaction": 17805,
+    "input_digest_pre_redaction": "sha256:154b8fb9d01bbcedc054e10ab952a13f1d09653290ca15faa2db83da9ea8b998",
+    "redaction_policy_version": "redaction/1.1",
+    "artifact_path": "final_review_audit/attempt1__task_ab452dd2aea7__ctx_6d24fd43917d/input.md",
+    "artifact_digest_post_redaction": "sha256:c3da69848939f6b98e40713360cf8ed432be1880cb1b269b02198e716671b680",
+    "byte_length_post_redaction": 17827,
+    "redactions": [
+      {
+        "category": "absolute_local_path",
+        "count": 1
+      }
+    ]
+  },
+  "delivery_evidence": {
+    "source": "orca orchestration dispatch-show --task <task_id> --json",
+    "capture_status": "captured",
+    "capture_error": "",
+    "captured_at": "2026-12-17T17:14:22.232076+00:00",
+    "preamble_captured": false,
+    "dispatch_status": "completed",
+    "contract_version": 1,
+    "dispatched_at": "2026-12-17 17:08:25",
+    "completed_at": "2026-12-17 17:13:09",
+    "capability_hash": "4b3d29491b815f64a7f59bca20d201986bc7526625bad5fcbb5ca1f158de6f6e",
+    "capability_revoked_at": "2026-12-17 17:13:09",
+    "assignee_handle": "term_afdfa7b4-e7de-4b14-bc56-cba3191621bb",
+    "process_incarnation": "7b6ee134-05a2-4dbd-be45-91ea1c2d2d7e::/Users/<REDACTED:absolute_local_path>/aiAssistedProjects/orca-skills@@96582abc:10af114e-48bb-41e5-afc2-89f4e2f1802a",
+    "failure_count": 0,
+    "last_failure": null,
+    "termination_reason": null
+  },
+  "report": {
+    "contract_path": "FINAL_REVIEW.md",
+    "resolution": "explicit",
+    "capture_status": "captured",
+    "capture_error": "",
+    "captured_at": "2026-12-17T17:14:22.232281+00:00",
+    "byte_length_pre_redaction": 10986,
+    "report_digest_pre_redaction": "sha256:fb53ae82c6603886b176ddcd0346f48fe94f208ffd94dabb04401f82f78fa45e",
+    "redaction_policy_version": "redaction/1.1",
+    "artifact_path": "final_review_audit/attempt1__task_ab452dd2aea7__ctx_6d24fd43917d/report.md",
+    "artifact_digest_post_redaction": "sha256:fb53ae82c6603886b176ddcd0346f48fe94f208ffd94dabb04401f82f78fa45e",
+    "byte_length_post_redaction": 10986,
+    "redactions": [],
+    "parsed": {
+      "parse_status": "ok",
+      "parse_error": "",
+      "result": "FAIL",
+      "review_verdict": "FAIL",
+      "blocking_finding_ids": [],
+      "non_blocking_finding_ids": []
+    }
+  },
+  "provenance_state": "accepted",
+  "void_reason": "",
+  "settlement_state": "settled",
+  "failure_detail": "",
+  "observed_input_bytes": null,
+  "input_altered_across_retry": "unknown",
+  "notes": "FAR attempt 1: RESULT FAIL / REVIEW_VERDICT FAIL; R1 (G1, MAJOR, unmappable: Coordinator moved a published malformed ledger record and reused sequence 1) and R2 (G4, MINOR, unmappable: real home path in 11 Coordinator-authored task specs); ANALYSIS content itself resolves F-001..F-005; N-001/N-002 retained",
+  "metadata_redaction": {
+    "redaction_policy_version": "redaction/1.1",
+    "covered_fields": [
+      "reviewer_agent_command",
+      "reviewer_agent_origin",
+      "reviewer_requested_model",
+      "reviewer_resolved_model",
+      "reviewer_model_state",
+      "reviewer_model_request_method",
+      "reviewer_model_request_evidence",
+      "failure_detail",
+      "notes",
+      "stored_task_spec.capture_error",
+      "report.capture_error",
+      "delivery_evidence.capture_error",
+      "delivery_evidence.process_incarnation",
+      "delivery_evidence.last_failure",
+      "delivery_evidence.termination_reason",
+      "report.parsed.parse_error",
+      "report.parsed.blocking_finding_ids",
+      "report.parsed.non_blocking_finding_ids"
+    ],
+    "redactions": [
+      {
+        "category": "absolute_local_path",
+        "count": 1
+      }
+    ]
+  }
+}

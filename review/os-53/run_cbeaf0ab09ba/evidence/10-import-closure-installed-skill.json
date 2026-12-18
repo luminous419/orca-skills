@@ -1,0 +1,2042 @@
+{
+  "entry": "orca-worker-reviewer-orchestration/tools/run_workflow.py",
+  "module_count": 55,
+  "modules": {
+    "orca-worker-reviewer-orchestration/tools/agent_profile.py": {
+      "external_tops": [
+        "__future__",
+        "dataclasses",
+        "importlib",
+        "pathlib",
+        "quality_profile",
+        "re",
+        "scripts",
+        "shutil",
+        "typing"
+      ],
+      "imports_orca_module": [],
+      "local_imports": [
+        "quality_profile"
+      ],
+      "module": "agent_profile",
+      "orca_cli_string_hits": 0,
+      "raw_import_lines": [
+        "from __future__ import annotations",
+        "import importlib",
+        "import re",
+        "import shutil",
+        "from dataclasses import dataclass",
+        "from pathlib import Path",
+        "from typing import Any, Callable, Iterable",
+        "from scripts.quality_profile import APPLICABLE_PHASES, QualityProfileError, parse_profile_document",
+        "from quality_profile import APPLICABLE_PHASES, QualityProfileError, parse_profile_document"
+      ]
+    },
+    "orca-worker-reviewer-orchestration/tools/clarification_protocol.py": {
+      "external_tops": [
+        "__future__",
+        "argparse",
+        "dataclasses",
+        "datetime",
+        "hashlib",
+        "json",
+        "os",
+        "pathlib",
+        "re",
+        "run_logging",
+        "scripts",
+        "stat",
+        "sys",
+        "tempfile",
+        "typing",
+        "unicodedata"
+      ],
+      "imports_orca_module": [],
+      "local_imports": [
+        "run_logging"
+      ],
+      "module": "clarification_protocol",
+      "orca_cli_string_hits": 0,
+      "raw_import_lines": [
+        "from __future__ import annotations",
+        "import argparse",
+        "import dataclasses",
+        "import datetime",
+        "import hashlib",
+        "import json",
+        "import os",
+        "import re",
+        "import stat",
+        "import sys",
+        "import tempfile",
+        "import unicodedata",
+        "from pathlib import Path",
+        "from typing import Collection, Mapping, Protocol, Sequence",
+        "from scripts.run_logging import FINAL_REVIEW_REDACTION_POLICY_VERSION, read_decision_ledger",
+        "from run_logging import FINAL_REVIEW_REDACTION_POLICY_VERSION, read_decision_ledger"
+      ]
+    },
+    "orca-worker-reviewer-orchestration/tools/decision_contract.py": {
+      "external_tops": [
+        "__future__",
+        "argparse",
+        "copy",
+        "dataclasses",
+        "decision_policy",
+        "json",
+        "os",
+        "pathlib",
+        "scripts",
+        "sys",
+        "typing"
+      ],
+      "imports_orca_module": [],
+      "local_imports": [
+        "decision_gate",
+        "decision_policy"
+      ],
+      "module": "decision_contract",
+      "orca_cli_string_hits": 0,
+      "raw_import_lines": [
+        "from __future__ import annotations",
+        "import argparse",
+        "import json",
+        "import os",
+        "import sys",
+        "from copy import deepcopy",
+        "from dataclasses import dataclass",
+        "from pathlib import Path",
+        "from typing import Any, Mapping, Sequence",
+        "from scripts import decision_gate",
+        "from scripts.decision_policy import DecisionPolicy, DecisionPolicyError, codes_for_state, load_decision_policy, validate_record",
+        "import decision_gate",
+        "from decision_policy import DecisionPolicy, DecisionPolicyError, codes_for_state, load_decision_policy, validate_record"
+      ]
+    },
+    "orca-worker-reviewer-orchestration/tools/decision_gate.py": {
+      "external_tops": [
+        "__future__",
+        "dataclasses",
+        "decision_policy",
+        "json",
+        "re",
+        "scripts",
+        "typing"
+      ],
+      "imports_orca_module": [],
+      "local_imports": [
+        "decision_policy"
+      ],
+      "module": "decision_gate",
+      "orca_cli_string_hits": 0,
+      "raw_import_lines": [
+        "from __future__ import annotations",
+        "import json",
+        "import re",
+        "from dataclasses import dataclass",
+        "from typing import Any, Mapping, Sequence",
+        "from scripts.decision_policy import DecisionPolicy, DecisionPolicyError, domain_defect, validate_record, validate_transition",
+        "from decision_policy import DecisionPolicy, DecisionPolicyError, domain_defect, validate_record, validate_transition"
+      ]
+    },
+    "orca-worker-reviewer-orchestration/tools/decision_policy.py": {
+      "external_tops": [
+        "__future__",
+        "dataclasses",
+        "pathlib",
+        "scripts",
+        "skill_policy",
+        "typing"
+      ],
+      "imports_orca_module": [],
+      "local_imports": [
+        "skill_policy"
+      ],
+      "module": "decision_policy",
+      "orca_cli_string_hits": 0,
+      "raw_import_lines": [
+        "from __future__ import annotations",
+        "from dataclasses import dataclass",
+        "from pathlib import Path",
+        "from typing import Any, Mapping",
+        "from scripts.skill_policy import load_policy_contract",
+        "from skill_policy import load_policy_contract"
+      ]
+    },
+    "orca-worker-reviewer-orchestration/tools/deterministic_workflow/__init__.py": {
+      "external_tops": [],
+      "imports_orca_module": [],
+      "local_imports": [],
+      "module": "deterministic_workflow",
+      "orca_cli_string_hits": 0,
+      "raw_import_lines": [
+        "from .contracts import SCHEMA_VERSION, WORKFLOW_ID",
+        "from .routing import downstream_revalidation_set, route",
+        "from .state import StateError, WorkflowState, initial_state, validate_state"
+      ]
+    },
+    "orca-worker-reviewer-orchestration/tools/deterministic_workflow/artifact_identity.py": {
+      "external_tops": [
+        "__future__",
+        "collections",
+        "deterministic_workflow",
+        "typing"
+      ],
+      "imports_orca_module": [],
+      "local_imports": [
+        "deterministic_workflow.contracts"
+      ],
+      "module": "deterministic_workflow.artifact_identity",
+      "orca_cli_string_hits": 0,
+      "raw_import_lines": [
+        "from __future__ import annotations",
+        "from collections.abc import Mapping",
+        "from typing import Any",
+        "from .contracts import ALL_PHASES, ROLES"
+      ]
+    },
+    "orca-worker-reviewer-orchestration/tools/deterministic_workflow/audit.py": {
+      "external_tops": [
+        "__future__",
+        "collections",
+        "scripts",
+        "typing"
+      ],
+      "imports_orca_module": [],
+      "local_imports": [
+        "run_logging"
+      ],
+      "module": "deterministic_workflow.audit",
+      "orca_cli_string_hits": 0,
+      "raw_import_lines": [
+        "from __future__ import annotations",
+        "from collections.abc import Mapping, Sequence",
+        "from typing import Any, Protocol, runtime_checkable",
+        "[deferred] from scripts import run_logging",
+        "[deferred] import run_logging"
+      ]
+    },
+    "orca-worker-reviewer-orchestration/tools/deterministic_workflow/audit_wrapper.py": {
+      "external_tops": [
+        "__future__",
+        "typing"
+      ],
+      "imports_orca_module": [],
+      "local_imports": [
+        "deterministic_workflow",
+        "deterministic_workflow.audit"
+      ],
+      "module": "deterministic_workflow.audit_wrapper",
+      "orca_cli_string_hits": 0,
+      "raw_import_lines": [
+        "from __future__ import annotations",
+        "from typing import Any",
+        "from . import audit"
+      ]
+    },
+    "orca-worker-reviewer-orchestration/tools/deterministic_workflow/checkpoint_store.py": {
+      "external_tops": [
+        "__future__",
+        "base64",
+        "collections",
+        "copy",
+        "datetime",
+        "deterministic_workflow",
+        "hashlib",
+        "langgraph",
+        "os",
+        "pathlib",
+        "typing"
+      ],
+      "imports_orca_module": [],
+      "local_imports": [
+        "deterministic_workflow",
+        "deterministic_workflow.contracts",
+        "deterministic_workflow.durable_store"
+      ],
+      "module": "deterministic_workflow.checkpoint_store",
+      "orca_cli_string_hits": 0,
+      "raw_import_lines": [
+        "from __future__ import annotations",
+        "import base64",
+        "import os",
+        "from collections.abc import Iterator, Sequence",
+        "from copy import deepcopy",
+        "from datetime import datetime, timezone",
+        "from pathlib import Path",
+        "from typing import Any",
+        "from langgraph.checkpoint.base import BaseCheckpointSaver, ChannelVersions, CheckpointTuple",
+        "from langgraph.checkpoint.base import get_checkpoint_id, get_checkpoint_metadata",
+        "from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer",
+        "from . import contracts",
+        "from .durable_store import DEFAULT_LOCK_TIMEOUT_SECONDS, FileCriticalSection, LockTimeout, LockUnavailable, read_json_document, write_json_document",
+        "[deferred] import hashlib"
+      ]
+    },
+    "orca-worker-reviewer-orchestration/tools/deterministic_workflow/contracts.py": {
+      "external_tops": [
+        "__future__",
+        "collections",
+        "copy",
+        "hashlib",
+        "hmac",
+        "json",
+        "re",
+        "typing"
+      ],
+      "imports_orca_module": [],
+      "local_imports": [
+        "deterministic_workflow",
+        "deterministic_workflow.artifact_identity"
+      ],
+      "module": "deterministic_workflow.contracts",
+      "orca_cli_string_hits": 0,
+      "raw_import_lines": [
+        "from __future__ import annotations",
+        "import hashlib",
+        "import hmac",
+        "import json",
+        "import re",
+        "from copy import deepcopy",
+        "from collections.abc import Mapping",
+        "from typing import Any, Literal, TypedDict",
+        "[deferred] from . import artifact_identity"
+      ]
+    },
+    "orca-worker-reviewer-orchestration/tools/deterministic_workflow/coordinator_liveness.py": {
+      "external_tops": [
+        "__future__",
+        "collections",
+        "copy",
+        "datetime",
+        "deterministic_workflow",
+        "os",
+        "pathlib",
+        "secrets",
+        "typing"
+      ],
+      "imports_orca_module": [],
+      "local_imports": [
+        "deterministic_workflow.durable_store",
+        "deterministic_workflow.lease_keeper",
+        "deterministic_workflow.runtime_state"
+      ],
+      "module": "deterministic_workflow.coordinator_liveness",
+      "orca_cli_string_hits": 0,
+      "raw_import_lines": [
+        "from __future__ import annotations",
+        "import os",
+        "import secrets",
+        "from collections.abc import Mapping",
+        "from copy import deepcopy",
+        "from datetime import datetime, timezone",
+        "from pathlib import Path",
+        "from typing import Any",
+        "from .durable_store import DEFAULT_LOCK_TIMEOUT_SECONDS, FileCriticalSection, LockUnavailable, read_json_document, write_json_document",
+        "from .lease_keeper import LeaseKeeper, heartbeat_interval_for",
+        "from .runtime_state import DEFAULT_LEASE_SECONDS, SystemLeaseClock, default_owner_id"
+      ]
+    },
+    "orca-worker-reviewer-orchestration/tools/deterministic_workflow/durable_store.py": {
+      "external_tops": [
+        "__future__",
+        "collections",
+        "contextlib",
+        "fcntl",
+        "json",
+        "os",
+        "pathlib",
+        "tempfile",
+        "threading",
+        "time",
+        "typing"
+      ],
+      "imports_orca_module": [],
+      "local_imports": [],
+      "module": "deterministic_workflow.durable_store",
+      "orca_cli_string_hits": 0,
+      "raw_import_lines": [
+        "from __future__ import annotations",
+        "import json",
+        "import os",
+        "import tempfile",
+        "import threading",
+        "from contextlib import contextmanager",
+        "from collections.abc import Iterator",
+        "from pathlib import Path",
+        "from typing import Any",
+        "import fcntl",
+        "[deferred] import time",
+        "[deferred] import time"
+      ]
+    },
+    "orca-worker-reviewer-orchestration/tools/deterministic_workflow/executor.py": {
+      "external_tops": [
+        "__future__",
+        "copy",
+        "datetime",
+        "deterministic_workflow",
+        "typing"
+      ],
+      "imports_orca_module": [],
+      "local_imports": [
+        "deterministic_workflow",
+        "deterministic_workflow.artifact_identity",
+        "deterministic_workflow.audit",
+        "deterministic_workflow.contracts",
+        "deterministic_workflow.lease_keeper",
+        "deterministic_workflow.pause_policy",
+        "deterministic_workflow.routing",
+        "deterministic_workflow.runtime_state",
+        "deterministic_workflow.state"
+      ],
+      "module": "deterministic_workflow.executor",
+      "orca_cli_string_hits": 0,
+      "raw_import_lines": [
+        "from __future__ import annotations",
+        "from copy import deepcopy",
+        "from typing import Any",
+        "from .contracts import ARTIFACT_IDENTITY_DRIFT, BASE_CAPABILITIES, EVENT_REJECTION_CODES, EXTERNAL_LOOKUP, EXTERNAL_RESUME, GATE_DEFECT_CODES, GATE_REPAIR_EXHAUSTED, GATE_TERMINAL_CODES, MAX_REPAIR_ATTEMPTS, EventValidationError, ExternalLookupUnavailable, binding_snapshot, make_intent, validate_event",
+        "from . import artifact_identity",
+        "from . import audit",
+        "from .lease_keeper import LeaseRenewalFailed, lease_keeper_factory",
+        "from . import pause_policy",
+        "from .routing import active_correction_phase, downstream_revalidation_set, final_review_binding_current, missing_capabilities, responsible_phases, route, verify_final_review_binding",
+        "from .runtime_state import ALREADY_SETTLED, CREATED, DEFAULT_OBSERVE_TIMEOUT_SECONDS, EFFECTED, SETTLED, RuntimeStateLeaseHeld, RuntimeStateObservationTimeout, resolve_runtime_state",
+        "from .state import StateError, normalize_malformed_state, validate_state",
+        "[deferred] from datetime import datetime, timezone"
+      ]
+    },
+    "orca-worker-reviewer-orchestration/tools/deterministic_workflow/fake_adapter.py": {
+      "external_tops": [
+        "__future__",
+        "copy",
+        "deterministic_workflow",
+        "json",
+        "os",
+        "pathlib",
+        "scripts",
+        "tempfile",
+        "typing"
+      ],
+      "imports_orca_module": [
+        "orca_runtime_harness"
+      ],
+      "local_imports": [
+        "agent_profile",
+        "deterministic_workflow",
+        "deterministic_workflow.artifact_identity",
+        "deterministic_workflow.contracts",
+        "deterministic_workflow.pause_policy",
+        "orca_runtime_harness"
+      ],
+      "module": "deterministic_workflow.fake_adapter",
+      "orca_cli_string_hits": 0,
+      "raw_import_lines": [
+        "from __future__ import annotations",
+        "import json",
+        "import os",
+        "import tempfile",
+        "from copy import deepcopy",
+        "from pathlib import Path",
+        "from typing import Any",
+        "from . import artifact_identity",
+        "from . import pause_policy",
+        "from .contracts import BASE_CAPABILITIES, EXTERNAL_LOOKUP, EXTERNAL_RESUME, GATE_ENVELOPE_KEYS, LIFECYCLE_SETTLEMENT, MODEL_SELECTION_VERIFIED, ActionIntent, RECOVERY_CAPABILITIES, SettlementEvent, make_settlement_event",
+        "[deferred] from scripts import orca_runtime_harness",
+        "[deferred] from scripts import agent_profile",
+        "[deferred] import orca_runtime_harness",
+        "[deferred] import agent_profile"
+      ]
+    },
+    "orca-worker-reviewer-orchestration/tools/deterministic_workflow/graph.py": {
+      "external_tops": [
+        "__future__",
+        "collections",
+        "copy",
+        "deterministic_workflow",
+        "langgraph",
+        "scripts",
+        "typing",
+        "weakref"
+      ],
+      "imports_orca_module": [],
+      "local_imports": [
+        "decision_contract",
+        "deterministic_workflow",
+        "deterministic_workflow.audit",
+        "deterministic_workflow.audit_wrapper",
+        "deterministic_workflow.executor",
+        "deterministic_workflow.graph_spec",
+        "deterministic_workflow.runtime_state",
+        "deterministic_workflow.state"
+      ],
+      "module": "deterministic_workflow.graph",
+      "orca_cli_string_hits": 0,
+      "raw_import_lines": [
+        "from __future__ import annotations",
+        "from collections.abc import Mapping",
+        "from copy import deepcopy",
+        "from typing import Any",
+        "from weakref import WeakKeyDictionary",
+        "from langgraph.graph import END, START, StateGraph",
+        "from . import audit",
+        "from .audit_wrapper import _audited",
+        "from .executor import advance_phase_node, apply_result_node, audit_gate_transition, audit_repair_request, audit_terminal, dispose_node, execute_intent_node, lifecycle_bound, pause_node, prepare_intent_node, round_lifecycle_observer, route_node, terminal_node, validate_node, validate_settlement_node",
+        "from .graph_spec import NODES, ROUTE_TARGETS, validate_graph_spec",
+        "from .runtime_state import resolve_runtime_state",
+        "from .state import StateError, WorkflowState, normalize_malformed_state, typed_update, validate_state",
+        "[deferred] from scripts import decision_contract",
+        "[deferred] from langgraph.checkpoint.base import BaseCheckpointSaver",
+        "[deferred] from langgraph.checkpoint.memory import InMemorySaver",
+        "[deferred] import decision_contract"
+      ]
+    },
+    "orca-worker-reviewer-orchestration/tools/deterministic_workflow/graph_spec.py": {
+      "external_tops": [
+        "__future__",
+        "dataclasses",
+        "deterministic_workflow"
+      ],
+      "imports_orca_module": [],
+      "local_imports": [
+        "deterministic_workflow.contracts"
+      ],
+      "module": "deterministic_workflow.graph_spec",
+      "orca_cli_string_hits": 0,
+      "raw_import_lines": [
+        "from __future__ import annotations",
+        "from dataclasses import dataclass",
+        "from .contracts import ROUTE_TOKENS"
+      ]
+    },
+    "orca-worker-reviewer-orchestration/tools/deterministic_workflow/launcher.py": {
+      "external_tops": [
+        "__future__",
+        "argparse",
+        "clarification_protocol",
+        "collections",
+        "deterministic_workflow",
+        "fcntl",
+        "functools",
+        "hashlib",
+        "importlib",
+        "json",
+        "langgraph",
+        "os",
+        "pathlib",
+        "re",
+        "scripts",
+        "sys",
+        "tempfile",
+        "threading",
+        "typing"
+      ],
+      "imports_orca_module": [
+        "orca_adapter",
+        "orca_runtime_harness"
+      ],
+      "local_imports": [
+        "agent_profile",
+        "clarification_protocol",
+        "deterministic_workflow",
+        "deterministic_workflow.artifact_identity",
+        "deterministic_workflow.audit",
+        "deterministic_workflow.checkpoint_store",
+        "deterministic_workflow.contracts",
+        "deterministic_workflow.coordinator_liveness",
+        "deterministic_workflow.executor",
+        "deterministic_workflow.fake_adapter",
+        "deterministic_workflow.graph",
+        "deterministic_workflow.lease_keeper",
+        "deterministic_workflow.orca_adapter",
+        "deterministic_workflow.pause_runtime",
+        "deterministic_workflow.pause_store",
+        "deterministic_workflow.ports",
+        "deterministic_workflow.recovery_runtime",
+        "deterministic_workflow.recovery_store",
+        "deterministic_workflow.runtime_state",
+        "deterministic_workflow.standalone_adapter",
+        "deterministic_workflow.standalone_capture",
+        "deterministic_workflow.standalone_journal",
+        "deterministic_workflow.standalone_profile",
+        "deterministic_workflow.standalone_runtime",
+        "deterministic_workflow.state",
+        "deterministic_workflow.turn_boundary",
+        "deterministic_workflow.watchdog_audit",
+        "deterministic_workflow.watchdog_observation",
+        "deterministic_workflow.watchdog_supervisor",
+        "orca_runtime_harness",
+        "quality_profile",
+        "skill_policy"
+      ],
+      "module": "deterministic_workflow.launcher",
+      "orca_cli_string_hits": 1,
+      "raw_import_lines": [
+        "from __future__ import annotations",
+        "import argparse",
+        "import functools",
+        "import json",
+        "import os",
+        "import re",
+        "import sys",
+        "import tempfile",
+        "from collections.abc import Mapping",
+        "from pathlib import Path",
+        "from typing import Any",
+        "from . import recovery_store",
+        "from .contracts import BASE_CAPABILITIES, RISKS",
+        "from .executor import IdempotencyRecoveryError, terminal_node",
+        "from .runtime_state import RuntimeStateConflict, resolve_runtime_state, runtime_state_error_code",
+        "from .state import StateError, initial_state, normalize_malformed_state, typed_update, validate_state",
+        "[deferred] from .standalone_journal import ExecutionJournal",
+        "[deferred] from .standalone_adapter import StandaloneRunObservation",
+        "[deferred] from .standalone_journal import journal_path",
+        "[deferred] import hashlib",
+        "[deferred] from .standalone_journal import journal_path",
+        "[deferred] from .standalone_capture import protocol_lines",
+        "[deferred] import hashlib",
+        "[deferred] import hashlib",
+        "[deferred] from .standalone_capture import protocol_lines",
+        "[deferred] import hashlib",
+        "[deferred] from .standalone_profile import profile_from_mapping",
+        "[deferred] from .standalone_profile import profile_from_mapping",
+        "[deferred] from .standalone_profile import profile_from_mapping",
+        "[deferred] from .standalone_runtime import StandaloneRuntime",
+        "[deferred] from .pause_store import journal_for",
+        "[deferred] from . import artifact_identity",
+        "[deferred] from .standalone_adapter import StandaloneAdapter",
+        "[deferred] from .standalone_journal import ExecutionJournal",
+        "[deferred] from .lease_keeper import LeaseKeeper, heartbeat_interval_for",
+        "[deferred] from .turn_boundary import authority_now",
+        "[deferred] from .turn_boundary import committed_terminal_state",
+        "[deferred] from .turn_boundary import settle_or_release",
+        "[deferred] from .graph import build_graph",
+        "[deferred] from .audit import drain",
+        "[deferred] from . import pause_runtime, pause_store",
+        "[deferred] from . import pause_store",
+        "[deferred] from .orca_adapter import OrcaAdapter",
+        "[deferred] from . import turn_boundary",
+        "[deferred] from . import turn_boundary",
+        "[deferred] from . import turn_boundary",
+        "[deferred] from . import coordinator_liveness",
+        "[deferred] from . import pause_runtime, pause_store",
+        "[deferred] from .checkpoint_store import FileCheckpointSaver",
+        "[deferred] from .fake_adapter import FakeAdapter",
+        "[deferred] from .runtime_state import FileRuntimeStateStore",
+        "[deferred] from . import recovery_runtime",
+        "[deferred] from . import recovery_runtime",
+        "[deferred] from . import pause_store",
+        "[deferred] from .orca_adapter import OrcaAdapter",
+        "[deferred] from .standalone_adapter import StandaloneAdapter",
+        "[deferred] from . import recovery_runtime, watchdog_audit",
+        "[deferred] from .fake_adapter import FakeAdapter",
+        "[deferred] from .runtime_state import FileRuntimeStateStore, SystemLeaseClock",
+        "[deferred] from . import pause_store",
+        "[deferred] from . import turn_boundary",
+        "[deferred] from . import ports, recovery_runtime, watchdog_audit, watchdog_supervisor",
+        "[deferred] import importlib.metadata",
+        "[deferred] from scripts.clarification_protocol import ArtifactHumanApprovalPort",
+        "[deferred] from . import pause_store",
+        "[deferred] from . import recovery_runtime",
+        "[deferred] import fcntl",
+        "[deferred] import fcntl",
+        "[deferred] from .checkpoint_store import FileCheckpointSaver",
+        "[deferred] from scripts import orca_runtime_harness",
+        "[deferred] from scripts import quality_profile",
+        "[deferred] from scripts import agent_profile",
+        "[deferred] from scripts import skill_policy",
+        "[deferred] import threading",
+        "[deferred] from . import pause_runtime",
+        "[deferred] from scripts.clarification_protocol import ArtifactHumanApprovalPort",
+        "[deferred] from .runtime_state import FileRuntimeStateStore",
+        "[deferred] import langgraph",
+        "[deferred] import langgraph.graph",
+        "[deferred] from clarification_protocol import ArtifactHumanApprovalPort",
+        "[deferred] from .audit import RunLoggingAuditSink",
+        "[deferred] import orca_runtime_harness",
+        "[deferred] import quality_profile",
+        "[deferred] import agent_profile",
+        "[deferred] import skill_policy",
+        "[deferred] from .graph import build_graph",
+        "[deferred] from .graph import build_graph",
+        "[deferred] from .orca_adapter import OrcaAdapter",
+        "[deferred] from .standalone_adapter import StandaloneAdapter",
+        "[deferred] from .watchdog_observation import ObservationUnavailable",
+        "[deferred] from clarification_protocol import ArtifactHumanApprovalPort",
+        "[deferred] from .fake_adapter import FakeAdapter"
+      ]
+    },
+    "orca-worker-reviewer-orchestration/tools/deterministic_workflow/lease_keeper.py": {
+      "external_tops": [
+        "__future__",
+        "deterministic_workflow",
+        "threading",
+        "typing"
+      ],
+      "imports_orca_module": [],
+      "local_imports": [
+        "deterministic_workflow.runtime_state"
+      ],
+      "module": "deterministic_workflow.lease_keeper",
+      "orca_cli_string_hits": 0,
+      "raw_import_lines": [
+        "from __future__ import annotations",
+        "import threading",
+        "from typing import Any",
+        "from .runtime_state import DEFAULT_LEASE_SECONDS, RuntimeStateConflict"
+      ]
+    },
+    "orca-worker-reviewer-orchestration/tools/deterministic_workflow/orca_adapter.py": {
+      "external_tops": [
+        "__future__",
+        "copy",
+        "datetime",
+        "deterministic_workflow",
+        "json",
+        "orca_runtime_harness",
+        "scripts",
+        "typing"
+      ],
+      "imports_orca_module": [
+        "orca_runtime_harness"
+      ],
+      "local_imports": [
+        "decision_contract",
+        "deterministic_workflow",
+        "deterministic_workflow.artifact_identity",
+        "deterministic_workflow.contracts",
+        "deterministic_workflow.executor",
+        "deterministic_workflow.pause_policy",
+        "deterministic_workflow.pause_store",
+        "orca_runtime_harness"
+      ],
+      "module": "deterministic_workflow.orca_adapter",
+      "orca_cli_string_hits": 0,
+      "raw_import_lines": [
+        "from __future__ import annotations",
+        "import json",
+        "from copy import deepcopy",
+        "from typing import Any, Callable",
+        "from . import artifact_identity",
+        "from . import pause_policy",
+        "from . import pause_store",
+        "from .contracts import BASE_CAPABILITIES, EXTERNAL_LOOKUP, LIFECYCLE_SETTLEMENT, ActionIntent, ExternalLookupUnavailable, SettlementEvent, make_settlement_event",
+        "[deferred] from datetime import datetime, timezone",
+        "[deferred] from scripts.orca_runtime_harness import ROUND_OPEN_ROUTE_TOKENS",
+        "[deferred] from scripts.orca_runtime_harness import OrcaCommandRefused",
+        "[deferred] from scripts import decision_contract",
+        "[deferred] from .executor import IdempotencyRecoveryError",
+        "[deferred] import decision_contract",
+        "[deferred] from orca_runtime_harness import ROUND_OPEN_ROUTE_TOKENS",
+        "[deferred] from orca_runtime_harness import OrcaCommandRefused"
+      ]
+    },
+    "orca-worker-reviewer-orchestration/tools/deterministic_workflow/pause_policy.py": {
+      "external_tops": [
+        "__future__",
+        "collections",
+        "dataclasses",
+        "deterministic_workflow",
+        "hashlib",
+        "pathlib",
+        "re",
+        "scripts",
+        "skill_policy",
+        "typing",
+        "unicodedata"
+      ],
+      "imports_orca_module": [],
+      "local_imports": [
+        "deterministic_workflow",
+        "deterministic_workflow.contracts",
+        "deterministic_workflow.routing",
+        "skill_policy"
+      ],
+      "module": "deterministic_workflow.pause_policy",
+      "orca_cli_string_hits": 0,
+      "raw_import_lines": [
+        "from __future__ import annotations",
+        "import hashlib",
+        "import re",
+        "import unicodedata",
+        "from collections.abc import Iterable, Mapping, Sequence",
+        "from dataclasses import dataclass",
+        "from pathlib import Path",
+        "from typing import Any",
+        "from . import contracts",
+        "from .routing import downstream_revalidation_set",
+        "[deferred] from scripts.skill_policy import load_policy_contract",
+        "[deferred] from skill_policy import load_policy_contract"
+      ]
+    },
+    "orca-worker-reviewer-orchestration/tools/deterministic_workflow/pause_runtime.py": {
+      "external_tops": [
+        "__future__",
+        "clarification_protocol",
+        "collections",
+        "copy",
+        "dataclasses",
+        "datetime",
+        "deterministic_workflow",
+        "os",
+        "pathlib",
+        "scripts",
+        "typing"
+      ],
+      "imports_orca_module": [],
+      "local_imports": [
+        "clarification_protocol",
+        "deterministic_workflow",
+        "deterministic_workflow.checkpoint_store",
+        "deterministic_workflow.lease_keeper",
+        "deterministic_workflow.pause_policy",
+        "deterministic_workflow.pause_store",
+        "deterministic_workflow.state",
+        "run_logging"
+      ],
+      "module": "deterministic_workflow.pause_runtime",
+      "orca_cli_string_hits": 0,
+      "raw_import_lines": [
+        "from __future__ import annotations",
+        "import os",
+        "from collections.abc import Mapping, Sequence",
+        "from copy import deepcopy",
+        "from dataclasses import dataclass, field",
+        "from datetime import datetime, timezone",
+        "from pathlib import Path",
+        "from typing import TYPE_CHECKING, Any",
+        "from . import pause_policy, pause_store",
+        "from .lease_keeper import LeaseRenewalFailed, lease_keeper_factory",
+        "from .pause_policy import PauseRefused",
+        "from .state import WorkflowState, validate_state",
+        "from .checkpoint_store import FileCheckpointSaver",
+        "from scripts import run_logging",
+        "import run_logging",
+        "[deferred] from . import checkpoint_store",
+        "[deferred] from scripts.clarification_protocol import ResponseSubmission",
+        "[deferred] from clarification_protocol import ResponseSubmission"
+      ]
+    },
+    "orca-worker-reviewer-orchestration/tools/deterministic_workflow/pause_store.py": {
+      "external_tops": [
+        "__future__",
+        "collections",
+        "copy",
+        "datetime",
+        "deterministic_workflow",
+        "os",
+        "pathlib",
+        "secrets",
+        "typing"
+      ],
+      "imports_orca_module": [],
+      "local_imports": [
+        "deterministic_workflow",
+        "deterministic_workflow.durable_store",
+        "deterministic_workflow.pause_policy",
+        "deterministic_workflow.runtime_state"
+      ],
+      "module": "deterministic_workflow.pause_store",
+      "orca_cli_string_hits": 0,
+      "raw_import_lines": [
+        "from __future__ import annotations",
+        "import os",
+        "import secrets",
+        "from collections.abc import Iterator, Mapping",
+        "from copy import deepcopy",
+        "from pathlib import Path",
+        "from typing import Any",
+        "from . import pause_policy",
+        "from .durable_store import DEFAULT_LOCK_TIMEOUT_SECONDS, FileCriticalSection, LockUnavailable, read_json_document, write_json_document",
+        "from .runtime_state import SystemLeaseClock, default_owner_id",
+        "[deferred] from . import pause_policy",
+        "[deferred] from datetime import datetime, timezone"
+      ]
+    },
+    "orca-worker-reviewer-orchestration/tools/deterministic_workflow/ports.py": {
+      "external_tops": [
+        "__future__",
+        "clarification_protocol",
+        "collections",
+        "deterministic_workflow",
+        "scripts",
+        "typing"
+      ],
+      "imports_orca_module": [],
+      "local_imports": [
+        "clarification_protocol",
+        "deterministic_workflow.contracts"
+      ],
+      "module": "deterministic_workflow.ports",
+      "orca_cli_string_hits": 0,
+      "raw_import_lines": [
+        "from __future__ import annotations",
+        "from collections.abc import Mapping, Sequence",
+        "from typing import Any, Protocol, runtime_checkable",
+        "from .contracts import ActionIntent, SettlementEvent",
+        "from scripts.clarification_protocol import ClarificationSource, IngestResult, PublishResult, ResponseSubmission",
+        "from clarification_protocol import ClarificationSource, IngestResult, PublishResult, ResponseSubmission"
+      ]
+    },
+    "orca-worker-reviewer-orchestration/tools/deterministic_workflow/quiescence.py": {
+      "external_tops": [
+        "__future__",
+        "deterministic_workflow",
+        "typing"
+      ],
+      "imports_orca_module": [],
+      "local_imports": [
+        "deterministic_workflow.contracts"
+      ],
+      "module": "deterministic_workflow.quiescence",
+      "orca_cli_string_hits": 0,
+      "raw_import_lines": [
+        "from __future__ import annotations",
+        "from typing import Any",
+        "from .contracts import RUN_LIFECYCLE_STATES, TERMINAL_STATUSES"
+      ]
+    },
+    "orca-worker-reviewer-orchestration/tools/deterministic_workflow/recovery_runtime.py": {
+      "external_tops": [
+        "__future__",
+        "collections",
+        "dataclasses",
+        "datetime",
+        "deterministic_workflow",
+        "json",
+        "os",
+        "pathlib",
+        "scripts",
+        "typing"
+      ],
+      "imports_orca_module": [],
+      "local_imports": [
+        "deterministic_workflow",
+        "deterministic_workflow.checkpoint_store",
+        "deterministic_workflow.contracts",
+        "deterministic_workflow.coordinator_liveness",
+        "deterministic_workflow.launcher",
+        "deterministic_workflow.lease_keeper",
+        "deterministic_workflow.pause_policy",
+        "deterministic_workflow.pause_runtime",
+        "deterministic_workflow.pause_store",
+        "deterministic_workflow.ports",
+        "deterministic_workflow.quiescence",
+        "deterministic_workflow.recovery_store",
+        "deterministic_workflow.routing",
+        "deterministic_workflow.runtime_state",
+        "deterministic_workflow.state",
+        "deterministic_workflow.turn_boundary",
+        "deterministic_workflow.watchdog_observation",
+        "run_logging"
+      ],
+      "module": "deterministic_workflow.recovery_runtime",
+      "orca_cli_string_hits": 0,
+      "raw_import_lines": [
+        "from __future__ import annotations",
+        "import os",
+        "from collections.abc import Mapping",
+        "from dataclasses import dataclass, field",
+        "from datetime import datetime, timezone",
+        "from pathlib import Path",
+        "from typing import Any",
+        "from . import contracts, pause_policy, ports, pause_store, recovery_store",
+        "from .lease_keeper import LeaseRenewalFailed, heartbeat_interval_for",
+        "[deferred] from .launcher import LauncherError, require_runtime",
+        "[deferred] import json",
+        "[deferred] from . import routing",
+        "[deferred] from .checkpoint_store import CheckpointStoreError, FileCheckpointSaver",
+        "[deferred] from .pause_runtime import restore_closed_state",
+        "[deferred] from .state import StateError, validate_state",
+        "[deferred] from .turn_boundary import classify_checkpoint_state",
+        "[deferred] from . import pause_runtime",
+        "[deferred] from .checkpoint_store import CheckpointStoreError",
+        "[deferred] from .checkpoint_store import CheckpointStoreError, FileCheckpointSaver",
+        "[deferred] from .lease_keeper import LeaseKeeper",
+        "[deferred] from .turn_boundary import settle_or_release",
+        "[deferred] from .lease_keeper import lease_keeper_factory",
+        "[deferred] from . import pause_runtime",
+        "[deferred] from . import coordinator_liveness",
+        "[deferred] from . import coordinator_liveness",
+        "[deferred] from .watchdog_observation import ObservationUnavailable, ObservationUnsupported",
+        "[deferred] from . import turn_boundary",
+        "[deferred] from .watchdog_observation import ObservationUnavailable",
+        "[deferred] from .turn_boundary import STATUS_AUTHORITY_CHECKPOINT",
+        "[deferred] from .watchdog_observation import ObservationUnavailable",
+        "[deferred] from . import pause_runtime",
+        "[deferred] import json",
+        "[deferred] from . import turn_boundary",
+        "[deferred] from .watchdog_observation import ObservationUnavailable",
+        "[deferred] from . import quiescence",
+        "[deferred] from .watchdog_observation import ObservationUnavailable",
+        "[deferred] from .runtime_state import SystemLeaseClock, default_owner_id",
+        "[deferred] from .watchdog_observation import ObservationUnsupported",
+        "[deferred] from .checkpoint_store import CheckpointStoreError",
+        "[deferred] from scripts import run_logging",
+        "[deferred] import run_logging"
+      ]
+    },
+    "orca-worker-reviewer-orchestration/tools/deterministic_workflow/recovery_store.py": {
+      "external_tops": [
+        "__future__",
+        "collections",
+        "copy",
+        "deterministic_workflow",
+        "os",
+        "pathlib",
+        "secrets",
+        "typing"
+      ],
+      "imports_orca_module": [],
+      "local_imports": [
+        "deterministic_workflow.durable_store",
+        "deterministic_workflow.runtime_state"
+      ],
+      "module": "deterministic_workflow.recovery_store",
+      "orca_cli_string_hits": 0,
+      "raw_import_lines": [
+        "from __future__ import annotations",
+        "import os",
+        "import secrets",
+        "from collections.abc import Mapping",
+        "from copy import deepcopy",
+        "from pathlib import Path",
+        "from typing import Any",
+        "from .durable_store import DEFAULT_LOCK_TIMEOUT_SECONDS, FileCriticalSection, LockUnavailable, read_json_document, write_json_document",
+        "from .runtime_state import SystemLeaseClock, default_owner_id"
+      ]
+    },
+    "orca-worker-reviewer-orchestration/tools/deterministic_workflow/routing.py": {
+      "external_tops": [
+        "__future__",
+        "collections",
+        "deterministic_workflow",
+        "typing"
+      ],
+      "imports_orca_module": [],
+      "local_imports": [
+        "deterministic_workflow.contracts"
+      ],
+      "module": "deterministic_workflow.routing",
+      "orca_cli_string_hits": 0,
+      "raw_import_lines": [
+        "from __future__ import annotations",
+        "from collections.abc import Iterable, Sequence",
+        "from typing import Any",
+        "from .contracts import BASE_CAPABILITIES, PAUSE_CAPABILITIES, PHASES, ROUTE_TOKENS"
+      ]
+    },
+    "orca-worker-reviewer-orchestration/tools/deterministic_workflow/runtime_state.py": {
+      "external_tops": [
+        "__future__",
+        "contextlib",
+        "copy",
+        "deterministic_workflow",
+        "fcntl",
+        "json",
+        "os",
+        "pathlib",
+        "secrets",
+        "socket",
+        "tempfile",
+        "threading",
+        "time",
+        "typing"
+      ],
+      "imports_orca_module": [],
+      "local_imports": [
+        "deterministic_workflow.contracts",
+        "deterministic_workflow.state"
+      ],
+      "module": "deterministic_workflow.runtime_state",
+      "orca_cli_string_hits": 0,
+      "raw_import_lines": [
+        "from __future__ import annotations",
+        "import json",
+        "import os",
+        "import secrets",
+        "import socket",
+        "import tempfile",
+        "import threading",
+        "import time",
+        "from contextlib import contextmanager",
+        "from copy import deepcopy",
+        "from pathlib import Path",
+        "from typing import Any, Iterator",
+        "from .contracts import ActionIntent, SettlementEvent",
+        "from .state import FORBIDDEN_KEYS",
+        "import fcntl"
+      ]
+    },
+    "orca-worker-reviewer-orchestration/tools/deterministic_workflow/standalone_adapter.py": {
+      "external_tops": [
+        "__future__",
+        "collections",
+        "datetime",
+        "deterministic_workflow",
+        "errno",
+        "json",
+        "os",
+        "pathlib",
+        "time",
+        "typing"
+      ],
+      "imports_orca_module": [],
+      "local_imports": [
+        "deterministic_workflow",
+        "deterministic_workflow.contracts",
+        "deterministic_workflow.executor",
+        "deterministic_workflow.launcher",
+        "deterministic_workflow.recovery_runtime",
+        "deterministic_workflow.standalone_identity",
+        "deterministic_workflow.standalone_interrupt",
+        "deterministic_workflow.standalone_journal",
+        "deterministic_workflow.standalone_pty",
+        "deterministic_workflow.standalone_runtime",
+        "deterministic_workflow.watchdog_observation"
+      ],
+      "module": "deterministic_workflow.standalone_adapter",
+      "orca_cli_string_hits": 0,
+      "raw_import_lines": [
+        "from __future__ import annotations",
+        "import json",
+        "import os",
+        "from collections.abc import Mapping",
+        "from pathlib import Path",
+        "from typing import Any",
+        "from . import standalone_identity",
+        "from . import standalone_interrupt",
+        "from . import standalone_journal",
+        "from . import standalone_pty",
+        "from . import standalone_runtime",
+        "from .contracts import BASE_CAPABILITIES, EXTERNAL_LOOKUP, EXTERNAL_RESUME, LIFECYCLE_SETTLEMENT, STANDALONE_CAPABILITIES, ActionIntent, ExternalLookupUnavailable, SettlementEvent",
+        "[deferred] from datetime import datetime, timezone",
+        "[deferred] import errno",
+        "[deferred] from . import recovery_runtime",
+        "[deferred] from . import launcher",
+        "[deferred] import time",
+        "[deferred] from .watchdog_observation import ACTION_RECONCILE_DISPATCH, ObservationUnavailable, ObservationUnsupported",
+        "[deferred] from .standalone_runtime import _canonical",
+        "[deferred] from .executor import IdempotencyRecoveryError",
+        "[deferred] from .executor import IdempotencyRecoveryError"
+      ]
+    },
+    "orca-worker-reviewer-orchestration/tools/deterministic_workflow/standalone_capture.py": {
+      "external_tops": [
+        "__future__",
+        "collections",
+        "deterministic_workflow",
+        "hashlib",
+        "json",
+        "os",
+        "pathlib",
+        "re",
+        "typing"
+      ],
+      "imports_orca_module": [],
+      "local_imports": [
+        "deterministic_workflow.standalone_profile"
+      ],
+      "module": "deterministic_workflow.standalone_capture",
+      "orca_cli_string_hits": 0,
+      "raw_import_lines": [
+        "from __future__ import annotations",
+        "import hashlib",
+        "import json",
+        "import os",
+        "import re",
+        "from collections.abc import Mapping, Sequence",
+        "from pathlib import Path",
+        "from typing import Any, TypedDict",
+        "from .standalone_profile import CaptureLimits"
+      ]
+    },
+    "orca-worker-reviewer-orchestration/tools/deterministic_workflow/standalone_drivers.py": {
+      "external_tops": [
+        "__future__",
+        "collections",
+        "datetime",
+        "deterministic_workflow",
+        "hashlib",
+        "json",
+        "math",
+        "os",
+        "pathlib",
+        "re",
+        "time",
+        "typing"
+      ],
+      "imports_orca_module": [],
+      "local_imports": [
+        "deterministic_workflow",
+        "deterministic_workflow.standalone_capture",
+        "deterministic_workflow.standalone_lifecycle",
+        "deterministic_workflow.standalone_profile"
+      ],
+      "module": "deterministic_workflow.standalone_drivers",
+      "orca_cli_string_hits": 0,
+      "raw_import_lines": [
+        "from __future__ import annotations",
+        "import json",
+        "import math",
+        "import os",
+        "import re",
+        "from collections.abc import Mapping, Sequence",
+        "from typing import Any, NotRequired, TypedDict",
+        "from . import standalone_capture",
+        "from .standalone_lifecycle import BRACKETED_PASTE_END, BRACKETED_PASTE_START, DELIVERY_OUTCOMES, DELIVERY_PROOFS, EVIDENCE_TIERS",
+        "from .standalone_lifecycle import ESC_REPLACEMENT",
+        "from .standalone_lifecycle import decide_readiness, refusal_evidence, resolve_delivery_echo, strip_delivery_echo",
+        "from .standalone_profile import DELIVERY_MODES, IDENTITY_BINDINGS, RESUME_CHANNELS, StandaloneProfile",
+        "[deferred] from pathlib import Path",
+        "[deferred] import hashlib",
+        "[deferred] import time",
+        "[deferred] from datetime import datetime, timezone",
+        "[deferred] from pathlib import Path",
+        "[deferred] import hashlib"
+      ]
+    },
+    "orca-worker-reviewer-orchestration/tools/deterministic_workflow/standalone_env.py": {
+      "external_tops": [
+        "__future__",
+        "collections",
+        "deterministic_workflow",
+        "hashlib",
+        "os",
+        "pathlib",
+        "shutil",
+        "typing"
+      ],
+      "imports_orca_module": [],
+      "local_imports": [
+        "deterministic_workflow.standalone_profile"
+      ],
+      "module": "deterministic_workflow.standalone_env",
+      "orca_cli_string_hits": 4,
+      "raw_import_lines": [
+        "from __future__ import annotations",
+        "import os",
+        "import shutil",
+        "from collections.abc import Callable, Mapping",
+        "from pathlib import Path",
+        "from typing import Any",
+        "from .standalone_profile import ALLOWED_CONFIG_ROOT_NAMES, ALLOWED_CREDENTIAL_NAMES, ProfileError, StandaloneProfile",
+        "[deferred] import hashlib",
+        "[deferred] from .standalone_profile import HomePolicy"
+      ]
+    },
+    "orca-worker-reviewer-orchestration/tools/deterministic_workflow/standalone_identity.py": {
+      "external_tops": [
+        "__future__",
+        "collections",
+        "dataclasses",
+        "deterministic_workflow",
+        "hashlib",
+        "os",
+        "re",
+        "typing",
+        "uuid"
+      ],
+      "imports_orca_module": [],
+      "local_imports": [
+        "deterministic_workflow.contracts"
+      ],
+      "module": "deterministic_workflow.standalone_identity",
+      "orca_cli_string_hits": 0,
+      "raw_import_lines": [
+        "from __future__ import annotations",
+        "import hashlib",
+        "import os",
+        "import re",
+        "import uuid",
+        "from collections.abc import Mapping",
+        "from dataclasses import dataclass",
+        "from typing import Any, TypedDict",
+        "from .contracts import parse_host_scope"
+      ]
+    },
+    "orca-worker-reviewer-orchestration/tools/deterministic_workflow/standalone_interrupt.py": {
+      "external_tops": [
+        "__future__",
+        "collections",
+        "datetime",
+        "deterministic_workflow",
+        "time",
+        "typing"
+      ],
+      "imports_orca_module": [],
+      "local_imports": [
+        "deterministic_workflow",
+        "deterministic_workflow.standalone_capture",
+        "deterministic_workflow.standalone_identity",
+        "deterministic_workflow.standalone_lifecycle",
+        "deterministic_workflow.standalone_profile",
+        "deterministic_workflow.standalone_pty"
+      ],
+      "module": "deterministic_workflow.standalone_interrupt",
+      "orca_cli_string_hits": 0,
+      "raw_import_lines": [
+        "from __future__ import annotations",
+        "import time",
+        "from collections.abc import Mapping, Sequence",
+        "from typing import Any, TypedDict",
+        "from . import standalone_capture",
+        "from . import standalone_identity",
+        "from . import standalone_pty",
+        "from .standalone_lifecycle import INTERRUPT_OUTCOMES",
+        "from .standalone_profile import StandaloneProfile",
+        "[deferred] from datetime import datetime, timezone"
+      ]
+    },
+    "orca-worker-reviewer-orchestration/tools/deterministic_workflow/standalone_journal.py": {
+      "external_tops": [
+        "__future__",
+        "collections",
+        "contextlib",
+        "datetime",
+        "deterministic_workflow",
+        "fcntl",
+        "hashlib",
+        "json",
+        "os",
+        "pathlib",
+        "typing"
+      ],
+      "imports_orca_module": [],
+      "local_imports": [
+        "deterministic_workflow",
+        "deterministic_workflow.contracts",
+        "deterministic_workflow.runtime_state",
+        "deterministic_workflow.standalone_capture",
+        "deterministic_workflow.standalone_lifecycle",
+        "deterministic_workflow.standalone_pty"
+      ],
+      "module": "deterministic_workflow.standalone_journal",
+      "orca_cli_string_hits": 0,
+      "raw_import_lines": [
+        "from __future__ import annotations",
+        "import fcntl",
+        "import hashlib",
+        "import json",
+        "import os",
+        "from collections.abc import Mapping, Sequence",
+        "from contextlib import contextmanager",
+        "from pathlib import Path",
+        "from typing import Any, Iterator, TypedDict",
+        "from .contracts import OwnershipAxes, SettlementEvent, validate_axes",
+        "from .standalone_lifecycle import execution_outcome_of, workflow_verdict_of",
+        "[deferred] from datetime import datetime, timezone",
+        "[deferred] from . import standalone_pty",
+        "[deferred] from . import standalone_pty",
+        "[deferred] from .standalone_capture import protocol_lines",
+        "[deferred] from .runtime_state import default_owner_id"
+      ]
+    },
+    "orca-worker-reviewer-orchestration/tools/deterministic_workflow/standalone_lifecycle.py": {
+      "external_tops": [
+        "__future__",
+        "collections",
+        "deterministic_workflow",
+        "inspect",
+        "re",
+        "typing"
+      ],
+      "imports_orca_module": [],
+      "local_imports": [
+        "deterministic_workflow.contracts",
+        "deterministic_workflow.standalone_capture"
+      ],
+      "module": "deterministic_workflow.standalone_lifecycle",
+      "orca_cli_string_hits": 0,
+      "raw_import_lines": [
+        "from __future__ import annotations",
+        "import inspect",
+        "import re",
+        "from collections.abc import Mapping, Sequence",
+        "from typing import Any, Literal, NotRequired, TypedDict",
+        "from .contracts import OwnershipAxes, VocabularyError, validate_axes, validate_vocabulary_member",
+        "from .standalone_capture import structured_lines"
+      ]
+    },
+    "orca-worker-reviewer-orchestration/tools/deterministic_workflow/standalone_preflight.py": {
+      "external_tops": [
+        "__future__",
+        "collections",
+        "deterministic_workflow",
+        "fcntl",
+        "hashlib",
+        "json",
+        "os",
+        "pty",
+        "re",
+        "select",
+        "shutil",
+        "time",
+        "typing"
+      ],
+      "imports_orca_module": [],
+      "local_imports": [
+        "deterministic_workflow",
+        "deterministic_workflow.standalone_drivers",
+        "deterministic_workflow.standalone_env",
+        "deterministic_workflow.standalone_lifecycle",
+        "deterministic_workflow.standalone_profile"
+      ],
+      "module": "deterministic_workflow.standalone_preflight",
+      "orca_cli_string_hits": 0,
+      "raw_import_lines": [
+        "from __future__ import annotations",
+        "import os",
+        "import re",
+        "import select",
+        "import shutil",
+        "import time",
+        "from collections.abc import Mapping, Sequence",
+        "from typing import Any, TypedDict",
+        "from . import standalone_env",
+        "from .standalone_profile import DELIVERY_MODES, StandaloneProfile, parse_version",
+        "[deferred] from .standalone_lifecycle import classify_refusals",
+        "[deferred] from .standalone_lifecycle import r_b_satisfied",
+        "[deferred] from .standalone_drivers import CapabilityDeclarationError, validate_driver_capabilities",
+        "[deferred] import hashlib",
+        "[deferred] import json",
+        "[deferred] import fcntl",
+        "[deferred] import pty",
+        "[deferred] import pty"
+      ]
+    },
+    "orca-worker-reviewer-orchestration/tools/deterministic_workflow/standalone_profile.py": {
+      "external_tops": [
+        "__future__",
+        "collections",
+        "dataclasses",
+        "os",
+        "re",
+        "typing"
+      ],
+      "imports_orca_module": [],
+      "local_imports": [],
+      "module": "deterministic_workflow.standalone_profile",
+      "orca_cli_string_hits": 0,
+      "raw_import_lines": [
+        "from __future__ import annotations",
+        "import re",
+        "from collections.abc import Mapping, Sequence",
+        "from dataclasses import dataclass, field, replace",
+        "from typing import Any, Literal",
+        "[deferred] import os"
+      ]
+    },
+    "orca-worker-reviewer-orchestration/tools/deterministic_workflow/standalone_pty.py": {
+      "external_tops": [
+        "__future__",
+        "collections",
+        "contextlib",
+        "ctypes",
+        "datetime",
+        "deterministic_workflow",
+        "errno",
+        "fcntl",
+        "json",
+        "os",
+        "pathlib",
+        "pty",
+        "re",
+        "resource",
+        "select",
+        "shutil",
+        "signal",
+        "socket",
+        "struct",
+        "subprocess",
+        "sys",
+        "termios",
+        "time",
+        "typing",
+        "uuid"
+      ],
+      "imports_orca_module": [],
+      "local_imports": [
+        "deterministic_workflow",
+        "deterministic_workflow.standalone_capture",
+        "deterministic_workflow.standalone_identity",
+        "deterministic_workflow.standalone_profile"
+      ],
+      "module": "deterministic_workflow.standalone_pty",
+      "orca_cli_string_hits": 0,
+      "raw_import_lines": [
+        "from __future__ import annotations",
+        "import contextlib",
+        "import ctypes",
+        "import errno",
+        "import socket",
+        "import sys",
+        "import fcntl",
+        "import json",
+        "import os",
+        "import pty",
+        "import re",
+        "import select",
+        "import shutil",
+        "import signal",
+        "import struct",
+        "import subprocess",
+        "import termios",
+        "import time",
+        "import uuid",
+        "from collections.abc import Mapping, Sequence",
+        "from pathlib import Path",
+        "from typing import Any, TypedDict",
+        "from . import standalone_capture",
+        "from . import standalone_identity",
+        "from .standalone_profile import CaptureLimits, StandaloneProfile",
+        "[deferred] import ctypes",
+        "[deferred] import select",
+        "[deferred] from datetime import datetime, timezone",
+        "[deferred] import ctypes",
+        "[deferred] import select",
+        "[deferred] import resource",
+        "[deferred] import ctypes",
+        "[deferred] import ctypes.util"
+      ]
+    },
+    "orca-worker-reviewer-orchestration/tools/deterministic_workflow/standalone_runtime.py": {
+      "external_tops": [
+        "__future__",
+        "collections",
+        "datetime",
+        "deterministic_workflow",
+        "errno",
+        "hashlib",
+        "json",
+        "os",
+        "pathlib",
+        "scripts",
+        "select",
+        "shutil",
+        "subprocess",
+        "sys",
+        "time",
+        "typing",
+        "uuid"
+      ],
+      "imports_orca_module": [],
+      "local_imports": [
+        "decision_contract",
+        "deterministic_workflow",
+        "deterministic_workflow.contracts",
+        "deterministic_workflow.standalone_capture",
+        "deterministic_workflow.standalone_drivers",
+        "deterministic_workflow.standalone_env",
+        "deterministic_workflow.standalone_identity",
+        "deterministic_workflow.standalone_interrupt",
+        "deterministic_workflow.standalone_journal",
+        "deterministic_workflow.standalone_lifecycle",
+        "deterministic_workflow.standalone_preflight",
+        "deterministic_workflow.standalone_profile",
+        "deterministic_workflow.standalone_pty"
+      ],
+      "module": "deterministic_workflow.standalone_runtime",
+      "orca_cli_string_hits": 0,
+      "raw_import_lines": [
+        "from __future__ import annotations",
+        "import errno",
+        "import hashlib",
+        "import json",
+        "import os",
+        "import select",
+        "import subprocess",
+        "import sys",
+        "import time",
+        "import uuid",
+        "from collections.abc import Mapping, Sequence",
+        "from pathlib import Path",
+        "from typing import Any, TypedDict",
+        "from . import standalone_capture",
+        "from . import standalone_drivers",
+        "from . import standalone_env",
+        "from . import standalone_identity",
+        "from . import standalone_interrupt",
+        "from . import standalone_journal",
+        "from . import standalone_lifecycle",
+        "from . import standalone_preflight",
+        "from . import standalone_pty",
+        "from .standalone_profile import StandaloneProfile",
+        "[deferred] from .standalone_profile import ProfileError",
+        "[deferred] import errno",
+        "[deferred] import json",
+        "[deferred] from datetime import datetime, timezone",
+        "[deferred] from scripts import decision_contract",
+        "[deferred] from .standalone_profile import ALLOWED_CONFIG_ROOT_NAMES",
+        "[deferred] from .contracts import make_settlement_event",
+        "[deferred] from .contracts import make_settlement_event",
+        "[deferred] import shutil",
+        "[deferred] import decision_contract"
+      ]
+    },
+    "orca-worker-reviewer-orchestration/tools/deterministic_workflow/state.py": {
+      "external_tops": [
+        "__future__",
+        "deterministic_workflow",
+        "json",
+        "re",
+        "scripts",
+        "typing"
+      ],
+      "imports_orca_module": [],
+      "local_imports": [
+        "decision_gate",
+        "deterministic_workflow.contracts",
+        "deterministic_workflow.pause_policy"
+      ],
+      "module": "deterministic_workflow.state",
+      "orca_cli_string_hits": 0,
+      "raw_import_lines": [
+        "from __future__ import annotations",
+        "import json",
+        "import re",
+        "from typing import Any, TypedDict",
+        "from .contracts import ACTION_SCHEMA_VERSION, ALL_PHASES, BASE_CAPABILITIES, CAPABILITIES, DECISION_STATES, EVENT_SCHEMA_VERSION, MAX_REPAIR_ATTEMPTS, REPAIR_INSTRUCTION_KEYS, RISKS, ROLES, ROUND_KINDS, ROUTE_TOKENS, RUN_LIFECYCLE_STATES, SCHEMA_VERSION, TERMINAL_STATUSES, WORKFLOW_ID, ActionIntent, SettlementEvent",
+        "[deferred] from .contracts import MAX_REPAIR_ATTEMPTS",
+        "[deferred] from .pause_policy import PauseRefused, validate_pause_binding",
+        "[deferred] from scripts import decision_gate",
+        "[deferred] import decision_gate"
+      ]
+    },
+    "orca-worker-reviewer-orchestration/tools/deterministic_workflow/turn_boundary.py": {
+      "external_tops": [
+        "__future__",
+        "datetime",
+        "deterministic_workflow",
+        "json",
+        "os",
+        "pathlib",
+        "re",
+        "scripts",
+        "shutil",
+        "subprocess",
+        "sys",
+        "tempfile",
+        "typing"
+      ],
+      "imports_orca_module": [],
+      "local_imports": [
+        "deterministic_workflow",
+        "deterministic_workflow.checkpoint_store",
+        "deterministic_workflow.coordinator_liveness",
+        "deterministic_workflow.pause_runtime",
+        "deterministic_workflow.quiescence",
+        "deterministic_workflow.recovery_store",
+        "deterministic_workflow.routing",
+        "deterministic_workflow.runtime_state",
+        "deterministic_workflow.state",
+        "run_logging"
+      ],
+      "module": "deterministic_workflow.turn_boundary",
+      "orca_cli_string_hits": 7,
+      "raw_import_lines": [
+        "from __future__ import annotations",
+        "import json",
+        "import os",
+        "import re",
+        "import shutil",
+        "import subprocess",
+        "import sys",
+        "import tempfile",
+        "from datetime import datetime, timezone",
+        "from pathlib import Path",
+        "from typing import Any, Callable, Sequence",
+        "from . import quiescence",
+        "from scripts import run_logging",
+        "[deferred] from datetime import datetime, timezone",
+        "[deferred] from . import recovery_store",
+        "[deferred] from .coordinator_liveness import begin_coordinator_liveness",
+        "[deferred] from .runtime_state import DEFAULT_LEASE_SECONDS",
+        "[deferred] from .coordinator_liveness import end_coordinator_liveness",
+        "import run_logging",
+        "[deferred] from . import routing",
+        "[deferred] from .checkpoint_store import CheckpointStoreError",
+        "[deferred] from .pause_runtime import restore_closed_state",
+        "[deferred] from .state import StateError, validate_state",
+        "[deferred] from . import routing",
+        "[deferred] from .checkpoint_store import CheckpointStoreError, FileCheckpointSaver",
+        "[deferred] from .pause_runtime import restore_closed_state",
+        "[deferred] from .state import StateError, validate_state"
+      ]
+    },
+    "orca-worker-reviewer-orchestration/tools/deterministic_workflow/watchdog_audit.py": {
+      "external_tops": [
+        "__future__",
+        "collections",
+        "json",
+        "os",
+        "pathlib",
+        "scripts",
+        "typing"
+      ],
+      "imports_orca_module": [],
+      "local_imports": [
+        "run_logging"
+      ],
+      "module": "deterministic_workflow.watchdog_audit",
+      "orca_cli_string_hits": 0,
+      "raw_import_lines": [
+        "from __future__ import annotations",
+        "import json",
+        "import os",
+        "from collections.abc import Mapping",
+        "from pathlib import Path",
+        "from typing import Any",
+        "from scripts import run_logging",
+        "import run_logging"
+      ]
+    },
+    "orca-worker-reviewer-orchestration/tools/deterministic_workflow/watchdog_classifier.py": {
+      "external_tops": [
+        "__future__",
+        "collections",
+        "dataclasses",
+        "deterministic_workflow",
+        "typing"
+      ],
+      "imports_orca_module": [],
+      "local_imports": [
+        "deterministic_workflow.watchdog_observation"
+      ],
+      "module": "deterministic_workflow.watchdog_classifier",
+      "orca_cli_string_hits": 0,
+      "raw_import_lines": [
+        "from __future__ import annotations",
+        "from collections.abc import Callable, Mapping",
+        "from dataclasses import dataclass",
+        "from typing import Any",
+        "from .watchdog_observation import SAFETY_RELEVANT_FACTS, ObservationSnapshot"
+      ]
+    },
+    "orca-worker-reviewer-orchestration/tools/deterministic_workflow/watchdog_observation.py": {
+      "external_tops": [
+        "__future__",
+        "collections",
+        "dataclasses",
+        "datetime",
+        "typing"
+      ],
+      "imports_orca_module": [],
+      "local_imports": [
+        "deterministic_workflow",
+        "deterministic_workflow.contracts"
+      ],
+      "module": "deterministic_workflow.watchdog_observation",
+      "orca_cli_string_hits": 4,
+      "raw_import_lines": [
+        "from __future__ import annotations",
+        "from collections.abc import Mapping",
+        "from dataclasses import dataclass",
+        "from typing import Any",
+        "from . import contracts",
+        "[deferred] from datetime import datetime, timezone"
+      ]
+    },
+    "orca-worker-reviewer-orchestration/tools/deterministic_workflow/watchdog_state.py": {
+      "external_tops": [
+        "__future__",
+        "collections",
+        "dataclasses",
+        "deterministic_workflow",
+        "typing"
+      ],
+      "imports_orca_module": [],
+      "local_imports": [
+        "deterministic_workflow.lease_keeper",
+        "deterministic_workflow.watchdog_classifier"
+      ],
+      "module": "deterministic_workflow.watchdog_state",
+      "orca_cli_string_hits": 0,
+      "raw_import_lines": [
+        "from __future__ import annotations",
+        "from collections.abc import Mapping",
+        "from dataclasses import dataclass",
+        "from typing import Any",
+        "from .watchdog_classifier import Classification",
+        "[deferred] from .lease_keeper import heartbeat_interval_for"
+      ]
+    },
+    "orca-worker-reviewer-orchestration/tools/deterministic_workflow/watchdog_supervisor.py": {
+      "external_tops": [
+        "__future__",
+        "collections",
+        "concurrent",
+        "dataclasses",
+        "deterministic_workflow",
+        "threading",
+        "typing"
+      ],
+      "imports_orca_module": [],
+      "local_imports": [
+        "deterministic_workflow",
+        "deterministic_workflow.pause_store",
+        "deterministic_workflow.ports",
+        "deterministic_workflow.watchdog_audit",
+        "deterministic_workflow.watchdog_classifier",
+        "deterministic_workflow.watchdog_observation",
+        "deterministic_workflow.watchdog_state"
+      ],
+      "module": "deterministic_workflow.watchdog_supervisor",
+      "orca_cli_string_hits": 0,
+      "raw_import_lines": [
+        "from __future__ import annotations",
+        "import threading",
+        "from collections.abc import Mapping",
+        "from concurrent.futures import ThreadPoolExecutor",
+        "from dataclasses import dataclass, field",
+        "from typing import Any",
+        "from . import ports",
+        "from . import watchdog_audit",
+        "from . import watchdog_observation, watchdog_state",
+        "from .watchdog_classifier import ACTIONABLE_STATES, PAUSE_CONTINUATION_RECOVERABLE, STALLED_RECOVERABLE, classify",
+        "from .watchdog_state import GATE_ACT, gate, react",
+        "[deferred] from .watchdog_classifier import UNDECIDABLE_FAIL_CLOSED, UNSUPPORTED_FAIL_CLOSED",
+        "[deferred] from .pause_store import observe_timeout_for"
+      ]
+    },
+    "orca-worker-reviewer-orchestration/tools/orca_runtime_harness.py": {
+      "external_tops": [
+        "__future__",
+        "agent_profile",
+        "dataclasses",
+        "datetime",
+        "errno",
+        "hashlib",
+        "json",
+        "os",
+        "pathlib",
+        "quality_profile",
+        "scripts",
+        "secrets",
+        "shlex",
+        "shutil",
+        "socket",
+        "subprocess",
+        "task_context",
+        "tempfile",
+        "typing",
+        "uuid",
+        "workflow_contract"
+      ],
+      "imports_orca_module": [],
+      "local_imports": [
+        "agent_profile",
+        "clarification_protocol",
+        "decision_contract",
+        "decision_gate",
+        "decision_policy",
+        "deterministic_workflow",
+        "deterministic_workflow.quiescence",
+        "deterministic_workflow.turn_boundary",
+        "quality_profile",
+        "run_logging",
+        "task_context",
+        "workflow_contract"
+      ],
+      "module": "orca_runtime_harness",
+      "orca_cli_string_hits": 15,
+      "raw_import_lines": [
+        "from __future__ import annotations",
+        "import errno",
+        "import hashlib",
+        "import json",
+        "import os",
+        "import secrets",
+        "import shlex",
+        "import shutil",
+        "import socket",
+        "import subprocess",
+        "import tempfile",
+        "import uuid",
+        "from dataclasses import asdict, dataclass, field, replace",
+        "from datetime import datetime, timezone",
+        "from pathlib import Path",
+        "from typing import Any, Callable",
+        "from scripts import decision_contract",
+        "from scripts.quality_profile import INVALID_PROFILE_REASON, QualityProfileResolution, resolve_quality_profile",
+        "from scripts.task_context import build_agent_routing_context, CANONICAL_PHASES, FINAL_REVIEW_PHASE, TaskContextError, build_quality_gate_context, build_reviewer_context, build_risk_context, build_task_boundary, ensure_run_artifact_root, parse_quality_gate, phase_artifact_contract, render_task_spec, require_workflow_phase, strip_task_context",
+        "from scripts import clarification_protocol, decision_gate, decision_policy, run_logging",
+        "from scripts.agent_profile import MODEL_EVIDENCE_MISMATCH, MODEL_EVIDENCE_NONE, MODEL_EVIDENCE_REQUESTED, MODEL_EVIDENCE_STALE, MODEL_EVIDENCE_STATES, MODEL_EVIDENCE_UNVERIFIABLE, MODEL_EVIDENCE_VERIFIED, EVENT_AGENT_IDENTITY_BOUND, HOSTED_DELIVERY_CAPABILITY, MODEL_SELECTION_VERIFIED_CAPABILITY, MODEL_TOKEN_PATTERN, REASON_WORKER_REVIEWER_MUST_DIFFER, driver_type_id, effective_identity_independent, hosted_delivery_capabilities, model_selection_capabilities",
+        "from scripts.deterministic_workflow import quiescence, turn_boundary",
+        "from scripts.workflow_contract import load_workflow_output_contract",
+        "import decision_contract",
+        "from quality_profile import INVALID_PROFILE_REASON, QualityProfileResolution, resolve_quality_profile",
+        "from task_context import build_agent_routing_context, CANONICAL_PHASES, FINAL_REVIEW_PHASE, TaskContextError, build_quality_gate_context, build_reviewer_context, build_risk_context, build_task_boundary, ensure_run_artifact_root, parse_quality_gate, phase_artifact_contract, render_task_spec, require_workflow_phase, strip_task_context",
+        "import decision_gate",
+        "import decision_policy",
+        "import run_logging",
+        "import clarification_protocol",
+        "from agent_profile import MODEL_EVIDENCE_MISMATCH, MODEL_EVIDENCE_NONE, MODEL_EVIDENCE_REQUESTED, MODEL_EVIDENCE_STALE, MODEL_EVIDENCE_STATES, MODEL_EVIDENCE_UNVERIFIABLE, MODEL_EVIDENCE_VERIFIED, EVENT_AGENT_IDENTITY_BOUND, HOSTED_DELIVERY_CAPABILITY, MODEL_SELECTION_VERIFIED_CAPABILITY, MODEL_TOKEN_PATTERN, REASON_WORKER_REVIEWER_MUST_DIFFER, driver_type_id, effective_identity_independent, hosted_delivery_capabilities, model_selection_capabilities",
+        "from deterministic_workflow import quiescence, turn_boundary",
+        "from workflow_contract import load_workflow_output_contract"
+      ]
+    },
+    "orca-worker-reviewer-orchestration/tools/quality_profile.py": {
+      "external_tops": [
+        "__future__",
+        "dataclasses",
+        "pathlib",
+        "typing"
+      ],
+      "imports_orca_module": [],
+      "local_imports": [],
+      "module": "quality_profile",
+      "orca_cli_string_hits": 0,
+      "raw_import_lines": [
+        "from __future__ import annotations",
+        "from dataclasses import dataclass",
+        "from pathlib import Path",
+        "from typing import Any"
+      ]
+    },
+    "orca-worker-reviewer-orchestration/tools/run_logging.py": {
+      "external_tops": [
+        "__future__",
+        "argparse",
+        "datetime",
+        "deterministic_workflow",
+        "hashlib",
+        "json",
+        "math",
+        "os",
+        "pathlib",
+        "re",
+        "scripts",
+        "secrets",
+        "shutil",
+        "subprocess",
+        "sys",
+        "typing"
+      ],
+      "imports_orca_module": [],
+      "local_imports": [
+        "deterministic_workflow.artifact_identity"
+      ],
+      "module": "run_logging",
+      "orca_cli_string_hits": 3,
+      "raw_import_lines": [
+        "from __future__ import annotations",
+        "import argparse",
+        "import hashlib",
+        "import json",
+        "import math",
+        "import os",
+        "import re",
+        "import secrets",
+        "import shutil",
+        "import subprocess",
+        "import sys",
+        "from datetime import datetime, timezone",
+        "from pathlib import Path",
+        "from typing import Any, Callable",
+        "[deferred] from scripts.deterministic_workflow.artifact_identity import _iteration_suffix",
+        "[deferred] from deterministic_workflow.artifact_identity import _iteration_suffix"
+      ]
+    },
+    "orca-worker-reviewer-orchestration/tools/run_workflow.py": {
+      "external_tops": [
+        "__future__",
+        "deterministic_workflow",
+        "pathlib",
+        "scripts",
+        "sys"
+      ],
+      "imports_orca_module": [],
+      "local_imports": [
+        "deterministic_workflow.launcher"
+      ],
+      "module": "run_workflow",
+      "orca_cli_string_hits": 0,
+      "raw_import_lines": [
+        "from __future__ import annotations",
+        "import sys",
+        "from pathlib import Path",
+        "from deterministic_workflow.launcher import USAGE_EXIT_CODE, LauncherError, require_runtime, run_cli",
+        "from scripts.deterministic_workflow.launcher import USAGE_EXIT_CODE, LauncherError, require_runtime, run_cli"
+      ]
+    },
+    "orca-worker-reviewer-orchestration/tools/skill_policy.py": {
+      "external_tops": [
+        "__future__",
+        "agent_profile",
+        "dataclasses",
+        "json",
+        "pathlib",
+        "re",
+        "scripts",
+        "shutil",
+        "typing"
+      ],
+      "imports_orca_module": [],
+      "local_imports": [
+        "agent_profile"
+      ],
+      "module": "skill_policy",
+      "orca_cli_string_hits": 0,
+      "raw_import_lines": [
+        "from __future__ import annotations",
+        "import json",
+        "import re",
+        "import shutil",
+        "from dataclasses import dataclass, replace",
+        "from pathlib import Path",
+        "from typing import Any, Callable",
+        "from scripts.agent_profile import MODEL_EVIDENCE_NONE, RUNTIME_LOOP, RUNTIME_ORCHESTRATION, AgentProfileError, RunRouting, effective_identity_independent, materialize_run_routing, select_agent_profile, validate_effective_identity, validate_required_roles, validate_profile_command_safety, validate_routing_commands",
+        "from agent_profile import MODEL_EVIDENCE_NONE, RUNTIME_LOOP, RUNTIME_ORCHESTRATION, AgentProfileError, RunRouting, effective_identity_independent, materialize_run_routing, select_agent_profile, validate_effective_identity, validate_required_roles, validate_profile_command_safety, validate_routing_commands"
+      ]
+    },
+    "orca-worker-reviewer-orchestration/tools/task_context.py": {
+      "external_tops": [
+        "__future__",
+        "deterministic_workflow",
+        "pathlib",
+        "quality_profile",
+        "scripts",
+        "typing"
+      ],
+      "imports_orca_module": [],
+      "local_imports": [
+        "deterministic_workflow.artifact_identity",
+        "quality_profile"
+      ],
+      "module": "task_context",
+      "orca_cli_string_hits": 0,
+      "raw_import_lines": [
+        "from __future__ import annotations",
+        "from pathlib import Path",
+        "from typing import Any",
+        "from scripts.quality_profile import DECISION_PRIORITY, INVALID_PROFILE_REASON, MINIMAL_GENERAL_GATE, NON_BLOCKING_BY_DEFAULT, QualityProfileResolution, blocking_attributes",
+        "from quality_profile import DECISION_PRIORITY, INVALID_PROFILE_REASON, MINIMAL_GENERAL_GATE, NON_BLOCKING_BY_DEFAULT, QualityProfileResolution, blocking_attributes",
+        "[deferred] from scripts.deterministic_workflow.artifact_identity import ArtifactIdentityError, artifact_basename",
+        "[deferred] from deterministic_workflow.artifact_identity import ArtifactIdentityError, artifact_basename"
+      ]
+    },
+    "orca-worker-reviewer-orchestration/tools/workflow_contract.py": {
+      "external_tops": [
+        "__future__",
+        "dataclasses",
+        "pathlib",
+        "re"
+      ],
+      "imports_orca_module": [],
+      "local_imports": [],
+      "module": "workflow_contract",
+      "orca_cli_string_hits": 0,
+      "raw_import_lines": [
+        "from __future__ import annotations",
+        "import re",
+        "from dataclasses import dataclass",
+        "from pathlib import Path"
+      ]
+    }
+  },
+  "roots": [
+    "orca-worker-reviewer-orchestration/tools"
+  ]
+}

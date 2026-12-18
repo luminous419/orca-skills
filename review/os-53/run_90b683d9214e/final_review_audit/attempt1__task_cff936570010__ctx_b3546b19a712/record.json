@@ -1,0 +1,120 @@
+{
+  "schema_version": "1.1",
+  "record_kind": "final_review_dispatch_audit",
+  "run_id": "run_90b683d9214e",
+  "final_review_attempt": 1,
+  "task_id": "task_cff936570010",
+  "dispatch_id": "ctx_b3546b19a712",
+  "dispatch_key": "attempt1__task_cff936570010__ctx_b3546b19a712",
+  "recorded_at": "2026-12-18T16:41:22.599285+00:00",
+  "reviewer_terminal": "term_b57ecdfd-d32e-4edf-a299-9530ae0b660e",
+  "reviewer_agent_command": "codex-sol",
+  "reviewer_agent_origin": "self_created",
+  "reviewer_requested_model": "",
+  "reviewer_resolved_model": "",
+  "reviewer_model_state": "",
+  "reviewer_model_request_method": "",
+  "reviewer_model_request_evidence": "",
+  "repository": {
+    "head_commit": "bd49055acf1555fc79ae563008aee9b9f6ffd3dc",
+    "branch": "main",
+    "dirty": true
+  },
+  "stored_task_spec": {
+    "source": "orca orchestration task-list --run <run_id> --json",
+    "capture_status": "captured",
+    "capture_error": "",
+    "captured_at": "2026-12-18T16:41:22.330478+00:00",
+    "is_stored_spec_not_delivered_bytes": true,
+    "byte_length_pre_redaction": 19668,
+    "input_digest_pre_redaction": "sha256:13440b68d87bbb702b8880e0b9e4afc5b78a855c05aa7bf18abb1f7d6017cc6f",
+    "redaction_policy_version": "redaction/1.1",
+    "artifact_path": "final_review_audit/attempt1__task_cff936570010__ctx_b3546b19a712/input.md",
+    "artifact_digest_post_redaction": "sha256:13440b68d87bbb702b8880e0b9e4afc5b78a855c05aa7bf18abb1f7d6017cc6f",
+    "byte_length_post_redaction": 19668,
+    "redactions": []
+  },
+  "delivery_evidence": {
+    "source": "orca orchestration dispatch-show --task <task_id> --json",
+    "capture_status": "captured",
+    "capture_error": "",
+    "captured_at": "2026-12-18T16:41:22.597679+00:00",
+    "preamble_captured": false,
+    "dispatch_status": "completed",
+    "contract_version": 1,
+    "dispatched_at": "2026-12-18 16:34:51",
+    "completed_at": "2026-12-18 16:40:19",
+    "capability_hash": "15523eecca6df390dbdb6e873a8ce0271bee6e47487d92bfce0e327171d0d4d2",
+    "capability_revoked_at": "2026-12-18 16:40:19",
+    "assignee_handle": "term_b57ecdfd-d32e-4edf-a299-9530ae0b660e",
+    "process_incarnation": "7b6ee134-05a2-4dbd-be45-91ea1c2d2d7e::/Users/<REDACTED:absolute_local_path>/aiAssistedProjects/orca-skills@@1139c8c3:525896d2-0bca-4bc2-af26-f16314a314ce",
+    "failure_count": 0,
+    "last_failure": null,
+    "termination_reason": null
+  },
+  "report": {
+    "contract_path": "FINAL_REVIEW.md",
+    "resolution": "explicit",
+    "capture_status": "captured",
+    "capture_error": "",
+    "captured_at": "2026-12-18T16:41:22.597934+00:00",
+    "byte_length_pre_redaction": 11728,
+    "report_digest_pre_redaction": "sha256:a4dcaf3f2444c84e0000f2466bdcc39b2c72c2922743bba8b54b6c9ff767f9c3",
+    "redaction_policy_version": "redaction/1.1",
+    "artifact_path": "final_review_audit/attempt1__task_cff936570010__ctx_b3546b19a712/report.md",
+    "artifact_digest_post_redaction": "sha256:9bc7506206ccbaa616f92e320bd94cd4b5b56267362c1dd0a51b24d17f7682e0",
+    "byte_length_post_redaction": 11775,
+    "redactions": [
+      {
+        "category": "foreign_absolute_path",
+        "count": 2
+      }
+    ],
+    "parsed": {
+      "parse_status": "ok",
+      "parse_error": "",
+      "result": "FAIL",
+      "review_verdict": "FAIL",
+      "blocking_finding_ids": [
+        "R1"
+      ],
+      "non_blocking_finding_ids": []
+    }
+  },
+  "provenance_state": "accepted",
+  "void_reason": "",
+  "settlement_state": "settled",
+  "failure_detail": "",
+  "observed_input_bytes": null,
+  "input_altered_across_retry": "unknown",
+  "notes": "FAR attempt 1: RESULT FAIL / REVIEW_VERDICT FAIL. CONTENT verdict PASS (no content/architecture defect). GLOBAL FAIL solely on R1 (G1, MAJOR, Responsible Phase UNMAPPABLE): all six B2/B3 ledger records structurally valid and gapless but published through the run-scoped helper coordinator/publish_gate_record.py rather than the official B2/B3 publication path (OrcaRuntimeHarness._judge_settlement); no supported CLI publisher exists; R1 requires escalation. R2 resolved for this run. No non-blocking findings.",
+  "metadata_redaction": {
+    "redaction_policy_version": "redaction/1.1",
+    "covered_fields": [
+      "reviewer_agent_command",
+      "reviewer_agent_origin",
+      "reviewer_requested_model",
+      "reviewer_resolved_model",
+      "reviewer_model_state",
+      "reviewer_model_request_method",
+      "reviewer_model_request_evidence",
+      "failure_detail",
+      "notes",
+      "stored_task_spec.capture_error",
+      "report.capture_error",
+      "delivery_evidence.capture_error",
+      "delivery_evidence.process_incarnation",
+      "delivery_evidence.last_failure",
+      "delivery_evidence.termination_reason",
+      "report.parsed.parse_error",
+      "report.parsed.blocking_finding_ids",
+      "report.parsed.non_blocking_finding_ids"
+    ],
+    "redactions": [
+      {
+        "category": "absolute_local_path",
+        "count": 1
+      }
+    ]
+  }
+}
