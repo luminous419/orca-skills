@@ -20,6 +20,13 @@ created by the primitive's own `open`, with the content the helper itself passed
 is mocked away.  The seam keys on the FINAL pathname, so it engages a direct write to it and a
 staged `<final>.tmp.<pid>` write identically, and the same module therefore runs against the
 pre-fix and the post-fix helper unchanged.
+
+Every pid this module forks itself -- the supervisor child and the boundary's observer -- is
+completed through `_reap_owned`, the one exactly-once contract: SIGKILL, a blocking
+`os.waitpid`, and deregistration from ``room.pids`` only on the positive reap.  Nothing then
+signals that number again, at teardown or anywhere else; anything NOT positively reaped stays
+registered for `Room.close`'s bounded fallback.  `scripts/test_os51_cleanup_ownership.py` locks
+that contract against a fully stubbed process table.
 """
 from __future__ import annotations
 
@@ -32,9 +39,51 @@ import unittest
 from pathlib import Path
 from typing import Callable
 
-from scripts.os48_cut_harness import (Pause, kill_child, pid_alive,  # noqa: E402
-                                      supervisor_child, wait_dead, wait_for)
+from scripts.os48_cut_harness import Pause, supervisor_child, wait_for  # noqa: E402
 from scripts.os48_lock_support import Room  # noqa: E402
+
+
+def _reap_owned(room: Room, pid: int) -> dict:
+    """Complete ONE direct child of this process and deregister it only on POSITIVE PROOF.
+
+    `Room.close` (`scripts/os48_lock_support.py:78-81`) is a bounded fallback over NUMBERS: it
+    SIGKILLs every pid still registered in ``room.pids``, with no ownership check, and nothing
+    in the repo ever deregisters one.  A pid this module has already positively reaped is
+    therefore signalled a second time at teardown; normally that is an `ESRCH` the fallback
+    suppresses, but the number is free the instant the reap returns, so a kernel that has
+    recycled it hands our SIGKILL to a stranger.
+
+    The contract here closes that window for the registrations this module OWNS: SIGKILL
+    (discarded by an already-exited child) and then a BLOCKING `os.waitpid(pid, 0)`, and the
+    registration is dropped only when `waitpid` RETURNS THAT PID -- the one outcome that proves
+    the number no longer denotes anything.  `pid_alive` (`kill(pid, 0)`, true for a zombie),
+    `_pid_presence` "absent" (a darwin zombie answers "absent") and a suppressed
+    `ChildProcessError` are all states, not proof, and never deregister: the pid stays in
+    ``room.pids`` so the bounded fallback still applies, and the outcome is RETURNED so the
+    caller can assert on it instead of discarding it.
+
+    `kill_child` (`scripts/os48_cut_harness.py:174-179`) performs the same two syscalls but
+    discards `waitpid`'s return, so it cannot distinguish a positive reap from a suppressed
+    `ChildProcessError`; it is left exactly as it is for its own callers (and
+    `scripts/test_os51_cleanup_ownership.py` drives it as the pre-correction control).
+    """
+    outcome = {"pid": pid, "status": "unknown", "deregistered": False, "detail": ""}
+    with contextlib.suppress(OSError):
+        os.kill(pid, signal.SIGKILL)
+    try:
+        done, status = os.waitpid(pid, 0)
+    except OSError as exc:                             # ChildProcessError, EINTR, ...: no proof
+        outcome["detail"] = repr(exc)
+        return outcome
+    if done != pid:                                    # a non-answer is not an answer
+        outcome["detail"] = f"waitpid returned {done!r}"
+        return outcome
+    outcome["status"] = "reaped"
+    outcome["detail"] = f"wait status {status}"
+    if pid in room.pids:
+        room.pids.remove(pid)                          # exactly this number, exactly once
+        outcome["deregistered"] = True
+    return outcome
 
 
 def _publish_atomically(path: Path, text: str) -> None:
@@ -103,6 +152,7 @@ class _Boundary:
         self.then = then
         self.pid = -1
         self._fd = -1
+        self.reaped: dict = {}                         # `report`'s positive-proof outcome
 
     def install(self, pause: Pause, sup: int) -> None:
         _hold_the_publisher(str(self.target), self.marker, self.go, payload=self.payload,
@@ -139,7 +189,7 @@ class _Boundary:
             os._exit(0)
         os.close(write)
         self.pid = pid
-        self.room.pids.append(pid)                     # reaped by `Room.close` in any case
+        self.room.pids.append(pid)                     # completed by `report` (see `_reap_owned`)
         self._fd = read
 
     def release(self) -> None:
@@ -151,6 +201,14 @@ class _Boundary:
             _publish_atomically(self.go, "go")
 
     def report(self) -> dict:
+        """The observer's snapshot, and the observer's own completion.
+
+        The read runs to EOF FIRST, so the report is already in hand; `release` has published
+        the go file before any caller reaches here, so the observer has no work left that the
+        reap could cut short.  The reap itself is the module's exactly-once contract -- the
+        observer is a direct child of this process, so its registration is deregistered on
+        positive proof and never signalled again (`self.reaped` carries the outcome for the
+        caller to assert)."""
         chunks = b""
         while True:
             chunk = os.read(self._fd, 65536)
@@ -158,7 +216,7 @@ class _Boundary:
                 break
             chunks += chunk
         os.close(self._fd)
-        os.waitpid(self.pid, 0)
+        self.reaped = _reap_owned(self.room, self.pid)
         return json.loads(chunks or b"{}")
 
 
@@ -169,7 +227,13 @@ class SupervisorRecordPublicationTests(unittest.TestCase):
 
     def _track(self, info: dict) -> None:
         """The pty the CHILD spawned lives outside the parent's `Room`; kill it like the other
-        cut suites do (`_CutCase._track`)."""
+        cut suites do (`_CutCase._track`).
+
+        These are GRANDCHILDREN: this process cannot `waitpid` them, so no positive reap --
+        and therefore no deregistration -- is available for them, and `_reap_owned` does not
+        apply.  They are not registered in ``room.pids`` either, so the kill below is the only
+        signal any path of this module sends them; the inherited best-effort shape is left
+        exactly as the other cut suites have it."""
         for key in ("leader_pid", "agent_pid"):
             with contextlib.suppress(KeyError, TypeError, ValueError):
                 self.addCleanup(self._kill, int(info[key]))
@@ -179,23 +243,28 @@ class SupervisorRecordPublicationTests(unittest.TestCase):
         with contextlib.suppress(OSError):
             os.kill(pid, signal.SIGKILL)
 
-    @staticmethod
-    def _reap(pid: int) -> None:
-        """Reap a child THIS process forked, exactly -- the error paths assert on a pid they
-        own without having killed it first.
+    def _reap(self, pid: int) -> None:
+        """Complete a child THIS process forked, exactly once, and HOLD the proof.
 
         `wait_dead` is a watcher's wait, not a parent's: it returns as soon as
         `_pid_presence(pid)` answers "absent", and on darwin a ZOMBIE answers "absent" too
         (`kevent(EVFILT_PROC)` -> ESRCH).  A child that exits between its `waitpid(WNOHANG)`
         probe and that presence probe is therefore left unreaped, and `pid_alive`
         (`kill(pid, 0)`) is true for a zombie -- a race that surfaces under load.  These pids
-        are DIRECT children of the test process, so no probing is needed at all: `kill_child`
-        SIGKILLs (discarded by an already exited pid) and then blocks in `os.waitpid(pid, 0)`
-        until the kernel hands the status over and drops the entry.  `Room.close` kills and
-        waits the same pids afterwards under `contextlib.suppress(OSError)`, and
-        `ChildProcessError` is an `OSError`, so reaping here cannot fail the teardown.
+        are DIRECT children of the test process, so no probing is needed at all: `_reap_owned`
+        SIGKILLs (discarded by an already exited pid) and then blocks in `os.waitpid(pid, 0)`.
+
+        A positive reap is the strongest statement available about the number -- strictly
+        stronger than `pid_alive(pid) is False`, which only says that no process answers to it
+        at the instant it is asked -- so it REPLACES the liveness probes the six locks used to
+        make, and the number is not touched again by anything, here or in `Room.close`.  An
+        unknown outcome keeps the registration (the bounded fallback still applies) and fails
+        HERE, visibly, instead of passing in silence.
         """
-        kill_child({"child_pid": pid})
+        outcome = _reap_owned(self.room, pid)
+        self.assertEqual(outcome["status"], "reaped", outcome)
+        self.assertTrue(outcome["deregistered"], outcome)
+        self.assertNotIn(pid, self.room.pids)
 
     def _staged(self, run_id: str) -> list[str]:
         return sorted(p.name for p in self.room.path.glob(f"info.{run_id}.json.tmp*"))
@@ -229,9 +298,9 @@ class SupervisorRecordPublicationTests(unittest.TestCase):
         self.assertEqual(json.loads(boundary.info_path.read_text()),
                          {k: v for k, v in info.items() if k != "child_pid"})
         self.assertEqual(self._staged("os51a"), [])
-        kill_child(info)
-        wait_dead(int(info["child_pid"]))
-        self.assertFalse(pid_alive(int(info["child_pid"])))
+        self.assertEqual(boundary.reaped.get("status"), "reaped", boundary.reaped)
+        self.assertNotIn(boundary.pid, self.room.pids)
+        self._reap(int(info["child_pid"]))
 
     # -- 2. the ordinary successful publication ------------------------------------------
     def test_an_unseamed_child_publishes_its_complete_metadata(self) -> None:
@@ -248,9 +317,7 @@ class SupervisorRecordPublicationTests(unittest.TestCase):
         self.assertEqual(json.loads((self.room.path / "info.os51b.json").read_text()),
                          {k: v for k, v in info.items() if k != "child_pid"})
         self.assertEqual(self._staged("os51b"), [])
-        kill_child(info)
-        wait_dead(int(info["child_pid"]))
-        self.assertFalse(pid_alive(int(info["child_pid"])))
+        self._reap(int(info["child_pid"]))
 
     # -- 3a. a child that fails before publication ----------------------------------------
     def test_a_child_that_fails_before_publication_is_refused_with_its_error(self) -> None:
@@ -267,7 +334,6 @@ class SupervisorRecordPublicationTests(unittest.TestCase):
         self.assertFalse((self.room.path / "info.os51c.json").exists())
         self.assertEqual(len(self.room.pids), 1, self.room.pids)
         self._reap(self.room.pids[-1])
-        self.assertFalse(pid_alive(self.room.pids[-1]))
 
     # -- 3b. the FAILURE record is a publication too ---------------------------------------
     def test_a_held_failure_record_is_refused_only_with_its_complete_text(self) -> None:
@@ -296,8 +362,9 @@ class SupervisorRecordPublicationTests(unittest.TestCase):
         self.assertIn("the supervisor child failed:", message)
         self.assertIn("OS51 refused after the seam was installed", message)
         self.assertFalse((self.room.path / "info.os51d.json").exists())
+        self.assertEqual(boundary.reaped.get("status"), "reaped", boundary.reaped)
+        self.assertNotIn(boundary.pid, self.room.pids)  # the observer left the register first
         self._reap(self.room.pids[-1])
-        self.assertFalse(pid_alive(self.room.pids[-1]))
 
     # -- 3c. a child that dies holding the boundary ----------------------------------------
     def test_a_child_that_dies_holding_the_boundary_is_refused_within_the_bounded_wait(self) -> None:
@@ -318,7 +385,6 @@ class SupervisorRecordPublicationTests(unittest.TestCase):
         holder = int(json.loads(boundary.marker.read_text())["pid"])
         self.assertEqual(holder, self.room.pids[-1])   # the holder IS the forked child itself
         self._reap(holder)
-        self.assertFalse(pid_alive(holder))
 
     # -- 5. a complete record that is not a record ------------------------------------------
     def test_a_complete_but_malformed_record_is_never_accepted(self) -> None:
@@ -331,8 +397,7 @@ class SupervisorRecordPublicationTests(unittest.TestCase):
         self.assertEqual(boundary.info_path.read_text(), "{ this is not a record")
         self.assertEqual(self._staged("os51f"), [])
         self.assertEqual(len(self.room.pids), 1, self.room.pids)
-        kill_child({"child_pid": self.room.pids[-1]})
-        self.assertFalse(pid_alive(self.room.pids[-1]))
+        self._reap(self.room.pids[-1])
 
 
 if __name__ == "__main__":                              # pragma: no cover
