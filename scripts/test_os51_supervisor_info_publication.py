@@ -179,6 +179,24 @@ class SupervisorRecordPublicationTests(unittest.TestCase):
         with contextlib.suppress(OSError):
             os.kill(pid, signal.SIGKILL)
 
+    @staticmethod
+    def _reap(pid: int) -> None:
+        """Reap a child THIS process forked, exactly -- the error paths assert on a pid they
+        own without having killed it first.
+
+        `wait_dead` is a watcher's wait, not a parent's: it returns as soon as
+        `_pid_presence(pid)` answers "absent", and on darwin a ZOMBIE answers "absent" too
+        (`kevent(EVFILT_PROC)` -> ESRCH).  A child that exits between its `waitpid(WNOHANG)`
+        probe and that presence probe is therefore left unreaped, and `pid_alive`
+        (`kill(pid, 0)`) is true for a zombie -- a race that surfaces under load.  These pids
+        are DIRECT children of the test process, so no probing is needed at all: `kill_child`
+        SIGKILLs (discarded by an already exited pid) and then blocks in `os.waitpid(pid, 0)`
+        until the kernel hands the status over and drops the entry.  `Room.close` kills and
+        waits the same pids afterwards under `contextlib.suppress(OSError)`, and
+        `ChildProcessError` is an `OSError`, so reaping here cannot fail the teardown.
+        """
+        kill_child({"child_pid": pid})
+
     def _staged(self, run_id: str) -> list[str]:
         return sorted(p.name for p in self.room.path.glob(f"info.{run_id}.json.tmp*"))
 
@@ -248,7 +266,7 @@ class SupervisorRecordPublicationTests(unittest.TestCase):
         self.assertIn("OS51 refused before publication", message)
         self.assertFalse((self.room.path / "info.os51c.json").exists())
         self.assertEqual(len(self.room.pids), 1, self.room.pids)
-        wait_dead(self.room.pids[-1])
+        self._reap(self.room.pids[-1])
         self.assertFalse(pid_alive(self.room.pids[-1]))
 
     # -- 3b. the FAILURE record is a publication too ---------------------------------------
@@ -278,7 +296,7 @@ class SupervisorRecordPublicationTests(unittest.TestCase):
         self.assertIn("the supervisor child failed:", message)
         self.assertIn("OS51 refused after the seam was installed", message)
         self.assertFalse((self.room.path / "info.os51d.json").exists())
-        wait_dead(self.room.pids[-1])
+        self._reap(self.room.pids[-1])
         self.assertFalse(pid_alive(self.room.pids[-1]))
 
     # -- 3c. a child that dies holding the boundary ----------------------------------------
@@ -298,7 +316,8 @@ class SupervisorRecordPublicationTests(unittest.TestCase):
         self.assertFalse(boundary.error_path.exists())
         self.assertNotIn("info.os51e.json", self._staged("os51e"))
         holder = int(json.loads(boundary.marker.read_text())["pid"])
-        wait_dead(holder)
+        self.assertEqual(holder, self.room.pids[-1])   # the holder IS the forked child itself
+        self._reap(holder)
         self.assertFalse(pid_alive(holder))
 
     # -- 5. a complete record that is not a record ------------------------------------------
