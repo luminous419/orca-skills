@@ -1,0 +1,18 @@
+{
+  "audit_schema_version": "1.0",
+  "delivery_id": "delivery_ed58bd9e220b",
+  "detail": "worker_done succeeded matches expected ids; dispatch-show completed 2026-12-17 17:13:09; FAR RESULT FAIL (R1 G1 ledger move/sequence reuse; R2 G4 real home path in task specs; both UNMAPPABLE Coordinator conduct); B3 seq 11 admitted CLEAR",
+  "dispatch_id": "ctx_6d24fd43917d",
+  "event": "delivery_settlement_claimed",
+  "iteration": "1",
+  "message_id": "msg_15587cf873b7",
+  "next_node": "",
+  "phase": "FINAL_REVIEW",
+  "reason_code": "",
+  "recorded_at": "2026-12-17T17:14:21.622359+00:00",
+  "role": "reviewer",
+  "run_id": "run_cbeaf0ab09ba",
+  "run_status": "",
+  "sequence": 51,
+  "task_id": "task_ab452dd2aea7"
+}

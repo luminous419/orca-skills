@@ -1,0 +1,77 @@
+{
+  "probe": "prompt-composition-binding",
+  "baseline": "bd49055acf1555fc79ae563008aee9b9f6ffd3dc",
+  "target": "scripts/deterministic_workflow/launcher.py:1552-1703",
+  "a_stored_fields": [
+    "composer",
+    "objective",
+    "project_root",
+    "requested_phases",
+    "risk",
+    "role_instructions",
+    "schema"
+  ],
+  "a_role_instructions_in_record": {
+    "WORKER": "BOUND-ROLE-INSTRUCTION-TEXT"
+  },
+  "a_risk_in_record": "high",
+  "a_requested_phases_in_record": [
+    "analysis"
+  ],
+  "a_project_root_in_record": "/probe/composition-record-root",
+  "a_project_root_is_absolute": true,
+  "a_project_root_is_the_fixed_probe_input": true,
+  "a_role_text_is_inside_the_digested_payload": true,
+  "a_risk_is_inside_the_digested_payload": true,
+  "a_phases_are_inside_the_digested_payload": true,
+  "a_digest": "cad7b43a2ef92244",
+  "a_digest_changes_when_role_text_changes": true,
+  "a_digest_changes_when_risk_changes": true,
+  "a_digest_changes_when_phases_change": true,
+  "a_archive_round_trip_preserves_role_text": true,
+  "a_tampered_archive_refused": true,
+  "a_tampered_archive_reason": "STANDALONE_PROMPT_COMPOSITION_MISSING",
+  "b_composer_resolves_quality_profile_from_the_root_at_call_time": true,
+  "b_composer_reads_a_profile_digest_from_the_record": false,
+  "b_record_fields_naming_policy_CONTENT": [],
+  "b_note": "launcher.py:2221-2223 resolves the quality-profile DOCUMENT under the stored absolute root on every composer build, including the recovery rebuild at :1688-1703. The record binds the ROOT PATH (a stored scalar, category a); it carries no digest, copy or archive of the document's BYTES. An INVALID profile is refused pre-dispatch (INVALID_QUALITY_PROFILE, :2224-2229) -- a real protection -- but a VALID profile whose content changed under an unchanged root is re-read and applied with no refusal by name.",
+  "b_skill_md_loaded_at_harness_import": [
+    "169: SKILL_MD_PATH = resolve_skill_md()",
+    "170: REVIEWER_VERDICT_CONTRACT = load_workflow_output_contract(SKILL_MD_PATH)"
+  ],
+  "b_resolve_policy_called_per_render": true,
+  "c_recomputed_per_render": [
+    "dispatch_context(...) -> the five contract blocks (task boundary, reviewer context, quality gate, risk, agent routing)",
+    "decision_contract.contract_projection(resolve_policy())",
+    "render_worker_contract(...)"
+  ],
+  "c_note": "composer_from_composition (:1688-1703) rebuilds the renderer from the stored (a) values, and the renderer then recomputes every (c) block from (a) + the (b) documents as they are on disk AT THAT MOMENT. No (c) projection is stored or digested, so a recovered run reproduces them only insofar as (b) is unchanged.",
+  "determinism": {
+    "reproducible": true,
+    "every_emitted_value_is_a_function_of": [
+      "this script (PROBE_PROJECT_ROOT, ROLE_TEXT, the fixed objective/phases/risk)",
+      "the repository at HEAD bd49055 (the production functions and the sources read)"
+    ],
+    "no_volatile_input_reaches_the_record": "the TemporaryDirectory is the archive base only; the record's project_root is the fixed PROBE_PROJECT_ROOT, so prompt_composition_payload and therefore a_digest are stable across runs (F-005)",
+    "expected_a_digest": "cad7b43a2ef92244",
+    "a_digest_matches_expected": true,
+    "repeated_run_check": "evidence/16-composition-probe-repeat-check.out.txt"
+  },
+  "RESULT": {
+    "a_BOUND": [
+      "objective",
+      "requested_phases",
+      "risk",
+      "project_root (absolute)",
+      "role_instructions (complete mapping, text included)"
+    ],
+    "b_NOT_CONTENT_BOUND": [
+      "the quality-profile document at the stored root",
+      "SKILL.md / the decision policy and Task-Review contracts resolved at runtime"
+    ],
+    "c_RECOMPUTED": [
+      "every dispatch_context block and contract projection"
+    ],
+    "correction": "ANALYSIS iteration 1 grouped (a) with (b) and stated that risk, phases and role-instruction TEXT are not pinned. This probe shows they are stored, digested, archived, verified against the bound digest and reconstructed, and that a tampered archive is refused by name. The ER-002 gap is therefore exactly (b) and everything in (c) derived from it -- not (a)."
+  }
+}

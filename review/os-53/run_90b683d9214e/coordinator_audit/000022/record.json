@@ -1,0 +1,18 @@
+{
+  "audit_schema_version": "1.0",
+  "delivery_id": "delivery_9f2f97b65fd2",
+  "detail": "four-axis recorded; release retained external_terminal none",
+  "dispatch_id": "ctx_fe422f0a1e11",
+  "event": "delivery_settled",
+  "iteration": "3",
+  "message_id": "msg_1b73f9078664",
+  "next_node": "",
+  "phase": "ANALYSIS",
+  "reason_code": "",
+  "recorded_at": "2026-12-18T16:27:28.764350+00:00",
+  "role": "worker",
+  "run_id": "run_90b683d9214e",
+  "run_status": "",
+  "sequence": 22,
+  "task_id": "task_c56cd7a6424f"
+}

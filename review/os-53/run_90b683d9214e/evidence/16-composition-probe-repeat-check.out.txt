@@ -1,0 +1,43 @@
+# evidence/16-composition-probe-repeat-check.out.txt
+#
+# F-005 reproducibility check for evidence/11-composition-record-probe.py.
+# run_90b683d9214e, ANALYSIS iteration 3. Baseline bd49055acf1555fc79ae563008aee9b9f6ffd3dc.
+#
+# Method: run the probe three times in the same shell, capture each stdout to a
+# separate file, and SHA-256 the three files. Byte-identical stdout across runs is the
+# check; the same three files are then diffed pairwise as a second, independent signal.
+#
+# WHAT CHANGED. The iteration-2 script passed a tempfile.TemporaryDirectory path as the
+# record's project_root. prompt_composition_record STORES that value, and
+# prompt_composition_digest hashes the whole serialised record, so the random temp path
+# landed inside the digest. Iteration 3 passes the fixed neutral absolute string
+# PROBE_PROJECT_ROOT = /probe/composition-record-root instead; the TemporaryDirectory is
+# retained as the ARCHIVE BASE only, which the record never contains.
+#
+# SUPERSEDED VALUES, recorded so the change is auditable:
+#   iteration-2 committed a_digest : 365f158e95f938fd
+#   reviewer rerun 1               : 7bf638742dd23cf2
+#   reviewer rerun 2               : fdb0bb4d18ddd74d
+#   reviewer rerun 3               : 582cb51f0dd5d747
+# The iteration-2 .out.json was REPLACED, not banner-kept: a non-parseable banner would
+# have broken the artifact, and the four superseded digests above preserve the history.
+# No substantive assertion changed.
+
+$ for i in 1 2 3; do python3 evidence/11-composition-record-probe.py > /tmp/p$i.json; done
+$ shasum -a 256 /tmp/p1.json /tmp/p2.json /tmp/p3.json
+315326fdd8556c87761ed9856f0b9154da9b0ffc255a6304f52c92cfa0c028b3  run p1.json
+315326fdd8556c87761ed9856f0b9154da9b0ffc255a6304f52c92cfa0c028b3  run p2.json
+315326fdd8556c87761ed9856f0b9154da9b0ffc255a6304f52c92cfa0c028b3  run p3.json
+
+$ diff -q /tmp/p1.json /tmp/p2.json && diff -q /tmp/p2.json /tmp/p3.json && echo IDENTICAL
+IDENTICAL
+
+$ python3 -c "...['determinism']"
+  reproducible = True
+  expected_a_digest = 'cad7b43a2ef92244'
+  a_digest_matches_expected = True
+
+RESULT: three consecutive runs produced BYTE-IDENTICAL stdout (one SHA-256 for all
+three), and the emitted a_digest equals the value the script declares it expects.
+The probe is reproducible. The other three iteration-2/3 probes (10-, 13-, and the
+14- immutability recomputation) were already deterministic and are unchanged.

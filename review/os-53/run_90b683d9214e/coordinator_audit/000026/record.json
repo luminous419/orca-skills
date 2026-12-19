@@ -1,0 +1,18 @@
+{
+  "audit_schema_version": "1.0",
+  "delivery_id": "delivery_da87152941d9",
+  "detail": "worker_done succeeded matches expected ids; dispatch-show completed 2026-12-18 16:32:05; RESULT PASS / REVIEW_VERDICT PASS; B3 seq 6 published via official writer (helper), admitted CLEAR",
+  "dispatch_id": "ctx_15d16eaadb97",
+  "event": "delivery_settlement_claimed",
+  "iteration": "3",
+  "message_id": "msg_9274bcce7843",
+  "next_node": "",
+  "phase": "ANALYSIS",
+  "reason_code": "",
+  "recorded_at": "2026-12-18T16:32:32.950084+00:00",
+  "role": "reviewer",
+  "run_id": "run_90b683d9214e",
+  "run_status": "",
+  "sequence": 26,
+  "task_id": "task_e166f24c62ec"
+}

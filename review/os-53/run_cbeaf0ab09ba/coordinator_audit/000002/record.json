@@ -1,0 +1,18 @@
+{
+  "audit_schema_version": "1.0",
+  "delivery_id": "delivery_fb5aab6ffbb2",
+  "detail": "four-axis accounting recorded; worker-release retained/external_terminal; ledger seq1 admitted",
+  "dispatch_id": "ctx_35405b2ada7f",
+  "event": "delivery_settled",
+  "iteration": "1",
+  "message_id": "msg_79290e56e46b",
+  "next_node": "",
+  "phase": "ANALYSIS",
+  "reason_code": "",
+  "recorded_at": "2026-12-17T15:32:01.647073+00:00",
+  "role": "worker",
+  "run_id": "run_cbeaf0ab09ba",
+  "run_status": "",
+  "sequence": 2,
+  "task_id": "task_f12bd814de46"
+}

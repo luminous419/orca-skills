@@ -1,0 +1,11 @@
+{
+  "snapshot_entries": 112,
+  "current_files": 112,
+  "mismatches": 0,
+  "missing": 0,
+  "mismatch_list": [],
+  "missing_list": [],
+  "baseline": "bd49055acf1555fc79ae563008aee9b9f6ffd3dc",
+  "checked_at_iteration": 2,
+  "note": "Recomputed SHA-256 for every entry in the Coordinator's before-snapshot (read-only). Equal counts with zero mismatches and zero missing means no file under the prior run changed relative to that snapshot, and that this Worker wrote nothing there. It does NOT prove nothing changed before the snapshot was taken, and it is not a claim about an external process."
+}

@@ -1,0 +1,18 @@
+{
+  "audit_schema_version": "1.0",
+  "delivery_id": "delivery_2737070c5768",
+  "detail": "worker_done outcome=succeeded matches expected task+dispatch; dispatch-show completed 2026-12-17 16:00:21; re-review task_5c20d50b2e04 promoted to ready",
+  "dispatch_id": "ctx_dc7e216b08ff",
+  "event": "delivery_settlement_claimed",
+  "iteration": "2",
+  "message_id": "msg_ac697bd33015",
+  "next_node": "",
+  "phase": "ANALYSIS",
+  "reason_code": "",
+  "recorded_at": "2026-12-17T16:01:04.003834+00:00",
+  "role": "worker",
+  "run_id": "run_cbeaf0ab09ba",
+  "run_status": "",
+  "sequence": 11,
+  "task_id": "task_a899ea64b90e"
+}

@@ -1,0 +1,18 @@
+{
+  "audit_schema_version": "1.0",
+  "delivery_id": "delivery_b7a9bbedbbd9",
+  "detail": "worker_done succeeded matches expected ids; dispatch-show completed 2026-12-17 16:49:24; RESULT FAIL (F-005 residual only; F-001 resolved); B3 seq 8 admitted CLEAR",
+  "dispatch_id": "ctx_c65ab2121789",
+  "event": "delivery_settlement_claimed",
+  "iteration": "4",
+  "message_id": "msg_0ac018600756",
+  "next_node": "",
+  "phase": "ANALYSIS",
+  "reason_code": "",
+  "recorded_at": "2026-12-17T16:49:57.551993+00:00",
+  "role": "reviewer",
+  "run_id": "run_cbeaf0ab09ba",
+  "run_status": "",
+  "sequence": 36,
+  "task_id": "task_54967f1d14b7"
+}

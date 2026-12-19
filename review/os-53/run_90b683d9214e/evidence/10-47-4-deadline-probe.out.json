@@ -1,0 +1,60 @@
+{
+  "probe": "os47-47-4-deadline-boundary",
+  "baseline": "bd49055acf1555fc79ae563008aee9b9f6ffd3dc",
+  "target": "scripts/deterministic_workflow/standalone_lifecycle.py:may_send_prompt (:1013) / :1069-1077",
+  "quorum_legs_for_the_ready_case": {
+    "R-A": true,
+    "R-B": true,
+    "R-C": true
+  },
+  "case_1_ready_no_deadline": {
+    "verdict": "ready",
+    "reason": "",
+    "quorum": {
+      "R-A": true,
+      "R-B": true,
+      "R-C": true
+    }
+  },
+  "case_2_ready_with_deadline_expired": {
+    "verdict": "ready",
+    "reason": "",
+    "quorum": {
+      "R-A": true,
+      "R-B": true,
+      "R-C": true
+    }
+  },
+  "case_3_nonready_with_deadline_expired": {
+    "verdict": "unprovable",
+    "reason": "deadline_expired",
+    "quorum": {
+      "R-A": true,
+      "R-B": false,
+      "R-C": true
+    },
+    "expired_on": {
+      "verdict": "not_ready",
+      "reason": "missing:bound_signal"
+    }
+  },
+  "runtime_await_ready": {
+    "found": true,
+    "lineno": 3435,
+    "docstring_first_line": "Bounded readiness wait.  The deadline yields ``TIMED_OUT``, never ``READY``.",
+    "loop_test": "verdict['verdict'] != 'ready' and self._clock() < deadline",
+    "returns_in_source_order": [
+      "3450: return {'state': 'TIMED_OUT', 'verdict': final}",
+      "3451: return {'state': 'READY', 'verdict': verdict}"
+    ],
+    "post_loop_mentions_deadline": true,
+    "post_loop_guards": [
+      "verdict['verdict'] != 'ready'"
+    ]
+  },
+  "RESULT": {
+    "deadline_expired_returned_ready": true,
+    "47_4_requirement_met_by_this_function": false,
+    "finding": "may_send_prompt rewrites the verdict to deadline_expired ONLY when verdict != 'ready' (standalone_lifecycle.py:1069), so a valid ready quorum evaluated with deadline_expired=True returns 'ready' unchanged. Its own docstring (:1023-1025) delegates the guarantee to 'the caller'. The caller, standalone_runtime.await_ready (:3435-3451), tests the clock only in the while-condition alongside a non-ready verdict and returns {'state': 'READY'} as soon as readiness is observed, without re-checking the deadline \u2014 and its deadline journal row is written only on the non-ready branch. So neither the decision function nor its caller fences a readiness observed at or after the deadline, and no deadline journal row is produced in that interleaving."
+  }
+}
