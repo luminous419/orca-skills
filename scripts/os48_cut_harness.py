@@ -38,6 +38,27 @@ def wait_for(predicate: Callable[[], bool], *, seconds: float, what: str) -> Non
     raise AssertionError(f"timed out waiting for {what}")
 
 
+def publish_record(path: Path, text: str) -> None:
+    """Publish ``text`` at ``path`` COMPLETELY or not at all.
+
+    `Path.write_text` creates the pathname at its `open(..., 'w')` and fills it afterwards, so
+    a reader whose readiness condition IS the pathname -- `supervisor_child`'s
+    ``wait_for(info_path.exists)`` -> `json.loads` -- can become ready on a record that is not
+    there yet and read zero bytes.  That is OS-51: main CI run 41474604544 failed with
+    ``JSONDecodeError: Expecting value: line 1 column 1 (char 0)`` at this helper's own read.
+    Staging in the same directory and `os.replace` makes existence mean completeness, with no
+    retry, no deadline and no weakened reader anywhere.
+    """
+    tmp = path.with_name(f"{path.name}.tmp.{os.getpid()}")
+    try:
+        tmp.write_text(text)
+        os.replace(tmp, path)
+    except BaseException:
+        with contextlib.suppress(OSError):             # a failed publication leaves no record
+            tmp.unlink()
+        raise
+
+
 def pid_alive(pid: int) -> bool:
     try:
         os.kill(pid, 0)
@@ -102,7 +123,7 @@ def supervisor_child(room: Room, *, run_id: str, cut: str, install: Callable[[Pa
                      steps: Callable[[Any], None] | None = None, agent: str = SUCCESS + "exit 0\n",
                      budget_ms: int = 3000, sidecar_path: str = "") -> dict[str, Any]:
     """Fork a REAL supervisor process: it installs the seams (``install(pause, sup_pid)``),
-    spawns through the production spawn, writes ``<room>/info.json`` and runs ``steps``
+    spawns through the production spawn, PUBLISHES ``<room>/info.<run_id>.json`` and runs ``steps``
     (default: drain -> release) until a seam blocks it.  Returns the info dict; the child is
     left BLOCKED at its cut for the caller to SIGKILL (`kill_child`)."""
     info_path = room.path / f"info.{run_id}.json"
@@ -121,7 +142,7 @@ def supervisor_child(room: Room, *, run_id: str, cut: str, install: Callable[[Pa
                     "fence_nonce": session.fence_nonce, "capture": str(session.capture.path),
                     "sentinel": str(sentinel), "art": str(room.path / "art"), "run_id": run_id,
                     "control_fd": session.pty["control_fd"]}
-            info_path.write_text(json.dumps(info))
+            publish_record(info_path, json.dumps(info))
             if steps is None:
                 deadline = time.time() + 20
                 while not Path(str(sentinel)).exists() and time.time() < deadline:
@@ -131,12 +152,14 @@ def supervisor_child(room: Room, *, run_id: str, cut: str, install: Callable[[Pa
                 session._release_two_phase()
             else:
                 steps(session)
+            # an EXISTENCE marker, never read for content (`test_os48_crash_cuts` RC3 waits on
+            # the pathname alone), so the partial-visibility window carries no record: plain
             info_path.with_suffix(".done").write_text("1")
             while True:
                 time.sleep(0.1)                       # keep the fds alive until killed
         except BaseException as exc:  # noqa: BLE001
             with contextlib.suppress(OSError):
-                (room.path / f"child_error.{run_id}.txt").write_text(repr(exc))
+                publish_record(room.path / f"child_error.{run_id}.txt", repr(exc))
             os._exit(3)
     room.pids.append(pid)                              # never leaked past the room
     wait_for(lambda: info_path.exists() or (room.path / f"child_error.{run_id}.txt").exists(),
