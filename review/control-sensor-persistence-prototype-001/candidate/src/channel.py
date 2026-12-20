@@ -37,11 +37,41 @@ Candidate 002 adds the invariants the independent review proved were missing:
   I15  (P-10) effect identity is CANONICAL -- derived from operation, target, marker and
        expected state -- so a caller cannot obtain a second dispatch of the same logical
        effect by choosing a different effect_id.
+
+Candidate 003 answers the second independent review (R-01 .. R-06):
+
+  I16  (R-01) admission REQUIRES a minted approval grant.  A scope dictionary alone no longer
+       admits anything: the grant must be vouched for by the registered approval verifier and
+       its binding must match this channel, this request, this source review, the approved
+       type, the explicit operations and targets, the applicable SHA and the STOP condition.
+       The SHA is then ENFORCED at every effect boundary, not merely stored.
+  I17  (R-02) probe evidence must be complete and fully attributed: the artifact carries the
+       operation and every target key explicitly, provenance is a structured record, the
+       probe names the effect's current attempt, and declared preconditions must match.  A
+       missing field is a missing proof, and reconciliation cannot accept incomplete evidence.
+  I18  (R-03) the recovery gate is never cleared for an UNFULFILLED SAFETY TRANSITION, even
+       when the failure happened before the first replace.
+  I19  (R-04) recovery from state loss requires reconciled request records carrying their real
+       source review ids; both directions of the identity index are rebuilt, and anything
+       partial or self-contradictory stays fail-closed.
+  I20  (R-05) owner authentication: an authority-expanding or dispatch-capable transition
+       (admission, request transitions, intent, the issue marker, quiesce and freeze) needs
+       the owner's lease token, not just a live fence.  A process that never claimed holds no
+       token and can do none of them.  The narrow exception is deliberate: the
+       authority-REDUCING and reconciliation paths -- halt, probe records, not-issued,
+       definitive rejection and conflict reconciliation -- need a live lease and the right
+       fence but no token, so a restarted owner can still resolve uncertainty it caused
+       instead of being locked out of its own cleanup.
+  I21  (R-06) dispatch is bound to the exact committed attempt: the effect must still be the
+       canonical owner of its operation identity, must be marked for THIS attempt, and must not
+       be confirmed, conflicting or superseded.  This narrows the window; it does NOT close the
+       unavoidable race between a local check and an external call.
 """
 from __future__ import annotations
 
 import time
 import uuid
+from dataclasses import dataclass, field
 from typing import Any
 
 from store import DurableDocument, StoreError, digest_of
@@ -96,6 +126,10 @@ class ChannelError(Exception):
     pass
 
 
+class NoApproval(ChannelError):
+    """I16: admission without a verified approval grant, or with one that does not bind."""
+
+
 class FenceStale(ChannelError):
     """The writer is not the owner any more.  It must write nothing."""
 
@@ -134,6 +168,18 @@ class IdentityReused(ChannelError):
     """I11: this source review already authorised a different request, or vice versa."""
 
 
+class NotOwner(MutationForbidden):
+    """I20: the caller did not authenticate as the current owner of the lease."""
+
+
+class StaleApprovalSha(MutationForbidden):
+    """I16: the approval, or the effect, is pinned to a SHA this session is not running."""
+
+
+class AttemptMismatch(MutationForbidden):
+    """I21: the dispatch does not correspond to the attempt the ledger committed."""
+
+
 class ConflictUnresolved(MutationForbidden):
     """I13: a conflicting effect stands and only an explicit reconciliation can clear it."""
 
@@ -166,30 +212,98 @@ def _empty(repo: str, pr: int) -> dict[str, Any]:
     }
 
 
-def canonical_effect_key(kind: str, target: dict[str, Any],
-                         expected_state: dict[str, Any]) -> str:
-    """I15: the identity of a logical effect, independent of any caller-chosen id.
+_GRANT_MINT = object()
+_APPROVAL_VERIFIER: Any = None
 
-    Two dispatches that would do the same thing to the same target with the same marker are
-    the SAME effect no matter what the caller calls them.
+GRANT_FIELDS = ("request_id", "source_review_id", "type", "channel", "allowed_operations",
+                "allowed_targets", "expected_main_sha", "stop_after_report",
+                "approval_digest")
+
+# Operations whose effect MUST pin the state it was approved against.  A merge approved for
+# one head is not approved for another, so the precondition is mandatory, not decorative.
+SHA_BOUND_OPERATIONS = {"merge", "pr_merge"}
+
+
+def register_approval_verifier(verifier) -> None:
+    """Installed by the authority module at import time.
+
+    Fail closed by construction: with no verifier installed, nothing can be admitted, so a
+    tree that forgets to load its authority module cannot accidentally run unauthorised.
     """
-    return digest_of({"kind": kind, "target": dict(target),
-                      "expected_state": dict(expected_state)})
+    global _APPROVAL_VERIFIER
+    _APPROVAL_VERIFIER = verifier
+
+
+@dataclass(frozen=True)
+class Grant:
+    """The admission token.  Only ``mint_grant`` can build one (I16)."""
+
+    binding: dict[str, Any]
+    _mint: Any = field(default=None, repr=False, compare=False)
+
+    def __post_init__(self) -> None:
+        if self._mint is not _GRANT_MINT:
+            raise NoApproval("GRANT_NOT_MINTED:a scope dictionary does not approve anything")
+
+
+def mint_grant(approval: Any, binding: dict[str, Any]) -> Grant:
+    """Mint an admission grant from an approval the registered verifier vouches for.
+
+    ``approval`` is whatever the authority module validated (its own mint-guarded
+    ``Authorization``).  This module never inspects review prose and never decides authority
+    itself; it refuses to act without a verifier and without a complete binding.
+    """
+    if _APPROVAL_VERIFIER is None:
+        raise NoApproval("NO_APPROVAL_VERIFIER_REGISTERED")
+    if not _APPROVAL_VERIFIER(approval):
+        raise NoApproval(f"APPROVAL_NOT_VOUCHED:{type(approval).__name__}")
+    for field_name in GRANT_FIELDS:
+        if binding.get(field_name) in (None, "", [], {}):
+            raise NoApproval(f"BINDING_INCOMPLETE:{field_name}")
+    if binding["stop_after_report"] is not True:
+        raise NoApproval("BINDING_STOP_ABSENT")
+    return Grant(binding=dict(binding), _mint=_GRANT_MINT)
+
+
+def canonical_effect_key(kind: str, target: dict[str, Any],
+                         expected_state: dict[str, Any],
+                         preconditions: dict[str, Any] | None = None) -> str:
+    """I15/I21: the identity of a logical effect, independent of any caller-chosen id.
+
+    Only the SEMANTIC fields take part: the operation, the target, the marker the effect
+    will carry, the state it expects, and the preconditions it is pinned to.  Artifact ids,
+    attempt ids, timestamps and any other caller metadata are deliberately excluded, so
+    decorating a request cannot buy a second logical effect.
+    """
+    return digest_of({"kind": kind,
+                      "target": dict(target),
+                      "marker": expected_state.get("marker"),
+                      "state": expected_state.get("state"),
+                      "preconditions": dict(preconditions or {})})
 
 
 class Channel:
     """All coupled state lives in ONE document, so there is no multi-document write."""
 
     def __init__(self, doc: DurableDocument, *, clock: Any | None = None,
-                 lease_seconds: float = 60.0, boot_at: float = 0.0) -> None:
+                 lease_seconds: float = 60.0, boot_at: float = 0.0,
+                 expected_main_sha: str | None = None) -> None:
         self.doc = doc
         self.clock = clock or Clock()
         self.lease_seconds = lease_seconds
         self.boot_at = boot_at
+        # I16: the SHA this session was started against.  A grant pinned to anything else is
+        # stale and is refused at admission; effects pinned to anything else are refused at
+        # every boundary.
+        self.expected_main_sha = expected_main_sha
+        # I20: the lease token this process holds, set by its own successful claim.  A
+        # process that never claimed holds nothing and can therefore do nothing.
+        self.held_token: str | None = None
 
     # -- transaction -------------------------------------------------------
     def _txn(self, mutate, *, fence: int | None = None, require_active: bool = False,
-             owner_token: str | None = None, require_live_lease: bool = False):
+             owner_token: str | None = None, require_live_lease: bool = False,
+             require_owner_auth: bool = False):
         with self.doc.section.locked():
             state = self.doc.read()
             if state is None:
@@ -198,14 +312,24 @@ class Channel:
                 raise FenceStale(
                     f"FENCE_STALE:writer={fence} stored={state['owner']['fence']}")
             if require_live_lease and fence is not None:
-                # I14: a matching fence is NOT authority.  The lease must be live, and when
-                # the caller presents a token it must be this owner's token.
+                # I14: a matching fence is NOT authority.  The lease must be live.
                 if not self.lease_live(state):
                     raise LeaseExpired(
                         f"LEASE_NOT_LIVE:owner={state['owner']['owner_id']!r} "
                         f"fence={state['owner']['fence']}")
-                if owner_token is not None and owner_token != state["owner"]["lease_token"]:
-                    raise LeaseExpired("LEASE_TOKEN_MISMATCH")
+            if require_owner_auth:
+                # I20 (R-05): an authority-expanding or dispatch-capable transition must
+                # authenticate the owner.  The token is the one this process was given by its
+                # own claim, unless the caller passes one explicitly; either way it must equal
+                # the stored token.  Omission is not permission.
+                presented = owner_token if owner_token is not None else self.held_token
+                if not presented:
+                    raise NotOwner(
+                        "OWNER_TOKEN_ABSENT:a live fence alone is not authentication")
+                if presented != state["owner"]["lease_token"]:
+                    raise NotOwner("OWNER_TOKEN_MISMATCH")
+            elif owner_token is not None and owner_token != state["owner"]["lease_token"]:
+                raise NotOwner("OWNER_TOKEN_MISMATCH")
             if require_active and state["channel_state"] != ACTIVE:
                 raise NotActive(f"CHANNEL_STATE:{state['channel_state']}")
             new = mutate(dict(state))
@@ -248,6 +372,31 @@ class Channel:
             for field in ("decided_by", "decision", "evidence", "reconciled_requests"):
                 if not reconciliation.get(field):
                     raise StoreError(f"RECONCILIATION_INCOMPLETE:{field}")
+            # I19 (R-04): the reconciled history has to carry REAL identity.  A list of bare
+            # request ids is not a history: each record must name its source review and the
+            # terminal state it reached, with evidence, so both directions of the identity
+            # index can be rebuilt and nothing can be replayed under a placeholder.
+            records = reconciliation["reconciled_requests"]
+            if not isinstance(records, (list, tuple)) or not all(
+                    isinstance(r, dict) for r in records):
+                raise StoreError(
+                    "RECONCILIATION_HISTORY_NOT_RECORDS:request ids alone are not a history")
+            seen_reviews: dict[str, str] = {}
+            for record in records:
+                for field in ("request_id", "source_review_id", "final_state", "evidence"):
+                    if record.get(field) in (None, "", [], {}):
+                        raise StoreError(
+                            f"RECONCILIATION_RECORD_INCOMPLETE:{record.get('request_id')}:{field}")
+                if record["final_state"] not in TERMINAL_REQUEST_STATES:
+                    raise StoreError(
+                        f"RECONCILIATION_RECORD_NOT_TERMINAL:{record['request_id']}:"
+                        f"{record['final_state']}")
+                key = str(int(record["source_review_id"]))
+                if key in seen_reviews and seen_reviews[key] != record["request_id"]:
+                    raise StoreError(
+                        f"RECONCILIATION_IDENTITY_CONFLICT:{key} claimed by "
+                        f"{seen_reviews[key]} and {record['request_id']}")
+                seen_reviews[key] = record["request_id"]
             if reconciliation["decision"] != "accept_state_loss":
                 raise StoreError(f"RECONCILIATION_REFUSED:{reconciliation['decision']}")
             declared = identity.get("channel") or {}
@@ -273,13 +422,21 @@ class Channel:
                 "reconciled_requests": list(reconciliation["reconciled_requests"]),
                 "note": "requests before the loss are unrecoverable and are NOT assumed absent",
             }
-            # a request known to have existed stays blocked from re-admission
+            # A request known to have existed stays blocked from re-admission, and keeps its
+            # REAL source review id so the reverse index below actually binds (I19).
             payload["requests"] = {
-                rid: {"source_review_id": -1, "state": "blocked_for_human",
-                      "scope": {}, "claimed_by": "", "claimed_fence": 0,
-                      "claimed_at": self.clock.time(), "effects": {},
-                      "authorization": {}, "note": "reconstructed from reconciliation"}
-                for rid in reconciliation["reconciled_requests"]}
+                str(r["request_id"]): {
+                    "source_review_id": int(r["source_review_id"]),
+                    "state": r["final_state"],
+                    "scope": {}, "claimed_by": "", "claimed_fence": 0,
+                    "claimed_at": self.clock.time(), "effects": {}, "effect_keys": {},
+                    "authorization": {},
+                    "reconciled": {"evidence": r["evidence"],
+                                   "decided_by": reconciliation["decided_by"]},
+                    "note": "reconstructed from an explicit reconciliation, not from state"}
+                for r in records}
+            payload["review_index"] = {str(int(r["source_review_id"])): str(r["request_id"])
+                                       for r in records}
             return self.doc.commit(
                 payload, previous=None,
                 start_generation=int(identity.get("high_generation", 0)) + 1)
@@ -312,7 +469,9 @@ class Channel:
                 "renewed_at": now,
                 "lease_seconds": self.lease_seconds,
             }
-            return self.doc.commit(new, previous=state)
+            committed = self.doc.commit(new, previous=state)
+            self.held_token = committed["owner"]["lease_token"]    # I20
+            return committed
 
     def renew(self, fence: int, *, owner_token: str | None = None) -> dict[str, Any]:
         """I14: renewal is only for a LIVE lease.  An expired owner must re-claim, which
@@ -326,48 +485,57 @@ class Channel:
 
     # -- requests ----------------------------------------------------------
     def _authorization_block(self, state: dict[str, Any], request_id: str, review_id: int,
-                             scope: dict[str, Any]) -> dict[str, Any]:
-        """I9: build the immutable authorization that every later effect is checked against.
+                             binding: dict[str, Any]) -> dict[str, Any]:
+        """I9/I16: the immutable authorization every later effect is checked against.
 
-        Capability comes from the type table, never from prose.  An explicit narrower
-        allow-list in the scope is honoured; a wider one is refused outright.
+        It is copied from the VERIFIED GRANT, not from a caller-supplied scope, so the
+        ledger cannot carry a capability nobody approved.
         """
-        req_type = scope.get("type")
-        if req_type not in TYPE_OPERATIONS:
-            raise OutOfScope(f"UNKNOWN_REQUEST_TYPE:{req_type!r}")
-        allowed = set(TYPE_OPERATIONS[req_type])
-        declared = scope.get("allowed_operations")
-        if declared is not None:
-            declared = set(declared)
-            if not declared <= allowed:
-                raise OutOfScope(
-                    f"SCOPE_WIDER_THAN_TYPE:{sorted(declared - allowed)}")
-            allowed = declared
         channel = state["channel"]
-        targets = scope.get("allowed_targets")
-        if targets is None:
-            targets = [{"pr": int(channel["pr"])}]       # default: this channel's PR only
-        targets = [dict(t) for t in targets]
-        if scope.get("stop_after_report") is not True:
-            raise OutOfScope("STOP_BINDING_ABSENT")
         return {
             "request_id": request_id,
             "source_review_id": int(review_id),
-            "type": req_type,
+            "type": binding["type"],
             "channel": {"repo": channel["repo"], "pr": int(channel["pr"])},
-            "allowed_operations": sorted(allowed),
-            "allowed_targets": targets,
-            "expected_main_sha": scope.get("expected_main_sha", scope.get("sha")),
+            "allowed_operations": sorted(binding["allowed_operations"]),
+            "allowed_targets": [dict(t) for t in binding["allowed_targets"]],
+            "expected_main_sha": binding["expected_main_sha"],
             "stop_after_report": True,
-            "approval_digest": digest_of({"request_id": request_id,
-                                          "source_review_id": int(review_id),
-                                          "type": req_type,
-                                          "scope": dict(scope)}),
+            "approval_digest": binding["approval_digest"],
         }
 
+    def _check_grant(self, state: dict[str, Any], grant: Any, request_id: str,
+                     review_id: int) -> dict[str, Any]:
+        """I16: the grant is the authority, and it must bind to exactly this admission."""
+        if not isinstance(grant, Grant):
+            raise NoApproval(
+                f"NOT_A_GRANT:{type(grant).__name__}:admission needs a minted approval")
+        b = grant.binding
+        if str(b["request_id"]) != str(request_id):
+            raise NoApproval(f"GRANT_REQUEST_MISMATCH:{b['request_id']}!={request_id}")
+        if int(b["source_review_id"]) != int(review_id):
+            raise NoApproval(
+                f"GRANT_REVIEW_MISMATCH:{b['source_review_id']}!={review_id}")
+        chan = state["channel"]
+        if (b["channel"].get("repo") != chan["repo"]
+                or int(b["channel"].get("pr", -1)) != int(chan["pr"])):
+            raise NoApproval(f"GRANT_CHANNEL_MISMATCH:{b['channel']}!={chan}")
+        if b["type"] not in TYPE_OPERATIONS:
+            raise NoApproval(f"GRANT_UNKNOWN_TYPE:{b['type']!r}")
+        if not set(b["allowed_operations"]) <= set(TYPE_OPERATIONS[b["type"]]):
+            raise OutOfScope(
+                "GRANT_WIDER_THAN_TYPE:"
+                f"{sorted(set(b['allowed_operations']) - set(TYPE_OPERATIONS[b['type']]))}")
+        if self.expected_main_sha is not None and b["expected_main_sha"] != self.expected_main_sha:
+            raise StaleApprovalSha(
+                f"GRANT_SHA_STALE:{b['expected_main_sha']}!={self.expected_main_sha}")
+        return dict(b)
+
     def admit(self, fence: int, request_id: str, review_id: int, *,
-              scope: dict[str, Any], owner_token: str | None = None) -> dict[str, Any]:
+              scope: dict[str, Any] | None = None, grant: Any = None,
+              owner_token: str | None = None) -> dict[str, Any]:
         def mutate(state):
+            binding = self._check_grant(state, grant, request_id, review_id)
             reqs = dict(state["requests"])
             index = dict(state.get("review_index") or {})
             existing = reqs.get(request_id)
@@ -385,11 +553,11 @@ class Channel:
             for rid, rec in reqs.items():
                 if rec["state"] not in TERMINAL_REQUEST_STATES:
                     raise AlreadyAdmitted(f"NON_TERMINAL_PRESENT:{rid}")
-            auth = self._authorization_block(state, request_id, review_id, scope)
+            auth = self._authorization_block(state, request_id, review_id, binding)
             reqs[request_id] = {
                 "source_review_id": int(review_id),
                 "state": "claimed",
-                "scope": dict(scope),
+                "scope": dict(scope if scope is not None else binding),
                 "authorization": auth,                 # I9: immutable from here on
                 "claimed_by": state["owner"]["claimant_id"],
                 "claimed_fence": int(state["owner"]["fence"]),
@@ -402,7 +570,7 @@ class Channel:
             state["review_index"] = index
             return state
         return self._txn(mutate, fence=fence, require_active=True, owner_token=owner_token,
-                         require_live_lease=True)
+                         require_live_lease=True, require_owner_auth=True)
 
     def set_request_state(self, fence: int, request_id: str, value: str, *,
                           owner_token: str | None = None) -> dict[str, Any]:
@@ -431,7 +599,7 @@ class Channel:
             state["requests"] = reqs
             return state
         return self._txn(mutate, fence=fence, owner_token=owner_token,
-                         require_live_lease=True)
+                         require_live_lease=True, require_owner_auth=True)
 
     # -- effects -----------------------------------------------------------
     def _assert_mutation_allowed(self, state: dict[str, Any]) -> None:
@@ -439,8 +607,14 @@ class Channel:
             raise MutationForbidden(f"CHANNEL_STATE:{state['channel_state']}")   # I5, I7
 
     def _assert_in_scope(self, rec: dict[str, Any], kind: str,
-                         target: dict[str, Any]) -> None:
-        """I9: enforced at intent, at the marker and at dispatch -- not once at admission."""
+                         target: dict[str, Any],
+                         preconditions: dict[str, Any] | None = None) -> None:
+        """I9/I16: enforced at intent, at the marker and at dispatch -- not once at admission.
+
+        The approved SHA is ENFORCED here rather than merely stored: an operation that must
+        be pinned to a state has to declare that precondition, and the precondition has to be
+        the state this session was approved for.
+        """
         auth = rec.get("authorization") or {}
         if not auth:
             raise OutOfScope("NO_AUTHORIZATION_BOUND")
@@ -451,6 +625,20 @@ class Channel:
         if not any(all(target.get(k) == v for k, v in allowed.items())
                    for allowed in auth["allowed_targets"]):
             raise OutOfScope(f"TARGET_NOT_PERMITTED:{target}")
+        pre = dict(preconditions or {})
+        approved_sha = auth.get("expected_main_sha")
+        if kind in SHA_BOUND_OPERATIONS:
+            if not pre.get("head_sha"):
+                raise StaleApprovalSha(
+                    f"PRECONDITION_ABSENT:{kind} must pin the state it was approved against")
+        if pre.get("head_sha") is not None and pre["head_sha"] != approved_sha:
+            raise StaleApprovalSha(
+                f"PRECONDITION_SHA_MISMATCH:{pre['head_sha']}!={approved_sha}")
+        if (self.expected_main_sha is not None
+                and approved_sha is not None
+                and approved_sha != self.expected_main_sha):
+            raise StaleApprovalSha(
+                f"AUTHORIZATION_SHA_STALE:{approved_sha}!={self.expected_main_sha}")
 
     def _assert_request_live(self, rec: dict[str, Any], request_id: str) -> None:
         """I10: no effect of any kind for a terminal request."""
@@ -478,15 +666,16 @@ class Channel:
     def record_intent(self, fence: int, request_id: str, effect_id: str, *,
                       kind: str, target: dict[str, Any],
                       expected_state: dict[str, Any],
+                      preconditions: dict[str, Any] | None = None,
                       owner_token: str | None = None) -> dict[str, Any]:
         def mutate(state):
             self._assert_mutation_allowed(state)
             reqs = dict(state["requests"])
             rec = dict(reqs[request_id]); effects = dict(rec["effects"])
             self._assert_request_live(rec, request_id)
-            self._assert_in_scope(rec, kind, target)
+            self._assert_in_scope(rec, kind, target, preconditions)
             keys = dict(rec.get("effect_keys") or {})
-            key = canonical_effect_key(kind, target, expected_state)
+            key = canonical_effect_key(kind, target, expected_state, preconditions)
             prior_id = keys.get(key)
             if prior_id is not None and prior_id != effect_id:
                 prior = effects.get(prior_id, {})
@@ -506,6 +695,7 @@ class Channel:
             effects[effect_id] = {
                 "kind": kind, "target": dict(target),
                 "expected_state": dict(expected_state),
+                "preconditions": dict(preconditions or {}),
                 "canonical_key": key,
                 "attempt_id": attempt,
                 "intent_recorded_at": self.clock.time(),
@@ -518,7 +708,7 @@ class Channel:
             reqs[request_id] = rec; state["requests"] = reqs
             return state
         return self._txn(mutate, fence=fence, owner_token=owner_token,
-                         require_live_lease=True)
+                         require_live_lease=True, require_owner_auth=True)
 
     def mark_issue_attempted(self, fence: int, request_id: str, effect_id: str, *,
                              owner_token: str | None = None) -> dict[str, Any]:
@@ -535,9 +725,15 @@ class Channel:
             rec = dict(reqs[request_id]); effects = dict(rec["effects"])
             self._assert_request_live(rec, request_id)
             eff = dict(effects[effect_id])
-            self._assert_in_scope(rec, eff["kind"], eff["target"])
+            self._assert_in_scope(rec, eff["kind"], eff["target"], eff.get("preconditions"))
+            if eff["outcome"] not in (PENDING,):
+                raise AttemptMismatch(
+                    f"NOT_MARKABLE:{effect_id}:{eff['outcome']}")
+            if (rec.get("effect_keys") or {}).get(eff["canonical_key"]) != effect_id:
+                raise AttemptMismatch(f"NOT_CANONICAL_OWNER:{effect_id}")
             eff["issue_attempted"] = True
             eff["issue_attempted_at"] = self.clock.time()
+            eff["marked_attempt_id"] = eff["attempt_id"]      # I21: the attempt we committed
             eff["outcome"] = ISSUED_OR_UNCERTAIN          # uncertain the moment we may call
             effects[effect_id] = eff
             rec["effects"] = effects; reqs[request_id] = rec
@@ -545,7 +741,7 @@ class Channel:
             state["channel_state"] = HALTED_UNKNOWN_EFFECT   # I7 until resolved
             return state
         return self._txn(mutate, fence=fence, owner_token=owner_token,
-                         require_live_lease=True)
+                         require_live_lease=True, require_owner_auth=True)
 
     def record_probe(self, fence: int, request_id: str, effect_id: str,
                      result: dict[str, Any], *,
@@ -568,25 +764,40 @@ class Channel:
             provenance = result.get("source")
             probed_marker = result.get("marker")
             found = result.get("found") or []
+            # I17 (R-02): provenance is a RECORD, not a truthy value, and the probe must say
+            # which attempt it was looking for.
+            provenance_ok = (isinstance(provenance, dict)
+                             and bool(provenance.get("source"))
+                             and provenance.get("observed_at") is not None)
+            attempt_ok = (result.get("attempt_id") is not None
+                          and result.get("attempt_id") == eff.get("marked_attempt_id",
+                                                                  eff.get("attempt_id")))
 
             def belongs(artifact: dict[str, Any]) -> bool:
+                """Complete attribution only.  A MISSING field is a missing proof: an
+                artifact that does not state its operation and every target key is not
+                evidence about this effect, rather than evidence by default."""
                 if expected_marker is not None and artifact.get("marker") != expected_marker:
                     return False
-                if artifact.get("kind") is not None and artifact["kind"] != eff["kind"]:
+                if artifact.get("kind") != eff["kind"]:
                     return False
                 for key, value in eff["target"].items():
-                    if key in artifact and artifact[key] != value:
+                    if artifact.get(key) != value:
+                        return False
+                for key, value in (eff.get("preconditions") or {}).items():
+                    if artifact.get(key) != value:
                         return False
                 return True
 
             mine = [a for a in found if belongs(a)]
             foreign = [a for a in found if not belongs(a)]
             eff["last_probe_assessment"] = {
-                "complete": complete, "has_provenance": bool(provenance),
+                "complete": complete, "provenance_ok": provenance_ok,
+                "attempt_ok": attempt_ok,
                 "marker_matched": probed_marker == expected_marker if expected_marker else None,
                 "matching": len(mine), "foreign": len(foreign),
             }
-            if not complete or not provenance or (
+            if not complete or not provenance_ok or not attempt_ok or (
                     expected_marker is not None and probed_marker != expected_marker):
                 # incomplete, unattributed or asking the wrong question: not evidence at all
                 eff["outcome"] = eff["outcome"]        # deliberately unchanged
@@ -630,6 +841,14 @@ class Channel:
             for field in ("decided_by", "decision", "evidence", "authoritative_artifact"):
                 if not reconciliation.get(field):
                     raise ConflictUnresolved(f"RECONCILIATION_INCOMPLETE:{field}")
+            # I17: a reconciliation may not accept incomplete evidence either.  It has to
+            # name the probe it relies on and the artifacts it is deciding between.
+            ev = reconciliation["evidence"]
+            if not isinstance(ev, dict):
+                raise ConflictUnresolved("RECONCILIATION_EVIDENCE_NOT_A_RECORD")
+            for field in ("probe_ref", "artifacts_considered", "observed_at"):
+                if not ev.get(field):
+                    raise ConflictUnresolved(f"RECONCILIATION_EVIDENCE_INCOMPLETE:{field}")
             if reconciliation["decision"] not in ("accept_artifact", "treat_as_failed"):
                 raise ConflictUnresolved(
                     f"RECONCILIATION_REFUSED:{reconciliation['decision']}")
@@ -692,22 +911,31 @@ class Channel:
     # -- channel state -----------------------------------------------------
     def halt(self, fence: int, reason: str) -> dict[str, Any]:
         """Halting REDUCES authority, so it is fence-checked but deliberately does not
-        require a live lease: an owner whose lease lapsed must still be able to fail closed.
-        If the halt itself cannot be persisted, the store's pending marker makes the next
-        read fail closed anyway (P-06)."""
+        require a live lease or the owner token: an owner whose lease lapsed must still be
+        able to fail closed, and that is the narrowly defined authority-reducing exception
+        (R-05).  If the halt itself cannot be persisted the store's gate stays armed, now
+        including a failure before the first replace (R-03)."""
         def mutate(state):
             state["channel_state"] = HALTED
             state["halt_reason"] = reason
             state["halted_at"] = self.clock.time()
             return state
-        return self._txn(mutate, fence=fence)
+        with self.doc.section.locked():
+            state = self.doc.read()
+            if state is None:
+                raise ChannelError("UNINITIALISED")
+            if int(state["owner"]["fence"]) != int(fence):
+                raise FenceStale(
+                    f"FENCE_STALE:writer={fence} stored={state['owner']['fence']}")
+            new = mutate(dict(state))
+            return self.doc.commit(new, previous=state, safety_transition=True)
 
     def begin_quiesce(self, fence: int, *, owner_token: str | None = None) -> dict[str, Any]:
         def mutate(state):
             state["channel_state"] = QUIESCING
             return state
         return self._txn(mutate, fence=fence, require_active=True, owner_token=owner_token,
-                         require_live_lease=True)
+                         require_live_lease=True, require_owner_auth=True)
 
     def freeze(self, fence: int, *, owner_token: str | None = None) -> dict[str, Any]:
         """Quiescence is a STATE, not a glance: every request terminal and no uncertain effect."""
@@ -727,4 +955,4 @@ class Channel:
             state["frozen_digest"] = digest_of(state["requests"])
             return state
         return self._txn(mutate, fence=fence, owner_token=owner_token,
-                         require_live_lease=True)
+                         require_live_lease=True, require_owner_auth=True)

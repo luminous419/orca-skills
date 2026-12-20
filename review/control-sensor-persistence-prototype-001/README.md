@@ -6,9 +6,10 @@ nothing here is installed, nothing here runs in CI, and this branch must never b
 
 | | |
 |---|---|
-| REQUEST_ID | `CONTROL-SENSOR-PERSISTENCE-FIX-001` |
+| REQUEST_ID | `CONTROL-SENSOR-PERSISTENCE-FIX-002` (round 1: `-FIX-001`) |
 | Type | `EXECUTE_ONCE / ISOLATED_PROTOTYPE_CORRECTION_AND_REVIEW_ONLY_PR` |
-| Source review | https://github.com/luminous419/orca-skills/pull/41#pullrequestreview-6428711663 |
+| Source review (round 2) | https://github.com/luminous419/orca-skills/pull/41#pullrequestreview-6428822253 |
+| Source review (round 1) | https://github.com/luminous419/orca-skills/pull/41#pullrequestreview-6428711663 |
 | Predecessor | `CONTROL-SENSOR-PERSISTENCE-EVIDENCE-001` — https://github.com/luminous419/orca-skills/pull/41#issuecomment-7881442597 |
 | Original candidate report | https://github.com/luminous419/orca-skills/pull/41#issuecomment-7870373310 (review [6424744262](https://github.com/luminous419/orca-skills/pull/41#pullrequestreview-6424744262)) |
 | Design rounds | reports 7869877685, 7869995876, 7870152366 |
@@ -45,15 +46,74 @@ counterexamples. Each is now a test that fails against `original/src` and passes
 | P-09 | `stop_proof` returned proven with a queued callback; `cancel()` implied monitor-only; the quiet count came from the caller | queued work blocks `ports.py:202`; cancel and monitor-only separated `ports.py:182,187`; window derived `ports.py:193` | `:398` |
 | P-10 | a confirmed effect was dispatched again under a different effect id | canonical effect identity `channel.py:169`, dedupe at intent and at dispatch `channel.py:478`, `executor.py:72` | `:426` |
 
+## Round 2: the six residual findings (R-01 … R-06)
+
+The second independent review of the round-1 candidate (`6e5b90c`) returned **FAIL /
+CORRECTION_REQUIRED** on six residual findings. The round-1 candidate stays in this branch's
+git history; `candidate/` now holds the corrected one, and every residual finding is a test
+that fails against `6e5b90c` and passes here.
+
+| # | residual finding | correction | counterexamples |
+|---|---|---|---|
+| R-01 | admission could reach the ledger from a bare scope dictionary, and the approved SHA was stored but never enforced at an effect boundary | admission now needs a **minted `Grant`** vouched for by the registered approval verifier, whose binding must match channel, request, review, type, operations, targets and SHA (`channel.py` `mint_grant`, `_check_grant`); the SHA is enforced at intent, marker and dispatch, and a state-bound operation must pin a `head_sha` (`_assert_in_scope`, `SHA_BOUND_OPERATIONS`) | `test_findings_r01_r06.py` `R01ApprovalBindingTests` (6, incl. 1 positive control) |
+| R-02 | a probe confirmed on evidence that omitted `kind` or target keys, with provenance checked only for truthiness | an artifact must state its operation, every target key and every precondition; provenance is a structured record; the probe must name the committed attempt; reconciliation needs `probe_ref`, `artifacts_considered`, `observed_at` (`record_probe`, `reconcile_conflict`) | `R02ProbeEvidenceTests` (6, incl. 1 positive control) |
+| R-03 | `commit` cleared the recovery gate on a pre-replace failure even when the failed write was a halt | a commit now declares whether it is a **safety transition**; an unfulfilled one keeps the gate armed even before the first replace (`store.py` `commit`, `channel.halt`) | `R03HaltDurabilityTests` (2, incl. 1 positive control) |
+| R-04 | `reinitialize_after_loss` rebuilt requests with `source_review_id = -1` and an empty reverse index | the reconciled history must be **records** carrying the real source review id, a terminal state and evidence; contradictions are refused; both directions of the identity index are rebuilt (`reinitialize_after_loss`) | `R04LossIdentityTests` (6) |
+| R-05 | `_txn` accepted an omitted `owner_token`, so a live fence alone was authority | authority-expanding and dispatch-capable transitions require the owner's lease token (`require_owner_auth`); a process that never claimed holds none. The narrow exception is deliberate and documented: halt and the reconciliation records need a live lease and the right fence but no token, so a restarted owner can still fail closed and resolve its own uncertainty | `R05OwnerAuthenticationTests` (4, incl. 1 positive control) |
+| R-06 | the canonical key folded in the whole `expected_state`, so decorating it bought a second dispatch, and the gate did not bind the committed attempt | the key is now **semantic only** — operation, target, marker, state, preconditions — and dispatch requires the effect to be the canonical owner, marked for *this* attempt, and in the uncertain state the marker wrote (`canonical_effect_key`, `executor._gate`) | `R06DispatchIdentityTests` (4, incl. 1 positive control) |
+
+### What each tree actually does — measured
+
+`candidate/tests/residual_probe.py`, run against both trees
+(`evidence/residual_probe_{prior_candidate,candidate003}.log`):
+
+| sequence | prior candidate `6e5b90c` | this candidate |
+|---|---|---|
+| admission from a bare scope dictionary | **ADMITTED**, request in the ledger | refused `NoApproval: NOT_A_GRANT` |
+| merge pinned to a SHA the approval never covered | **DISPATCHED**, 1 fake merge call | refused `StaleApprovalSha: PRECONDITION_SHA_MISMATCH` |
+| probe evidence with no operation and a string for provenance | **confirmed** | stays `issued_or_uncertain` |
+| halt that fails before the first replace | gate **cleared**, channel still `active` | `RecoveryRequired`, gate armed |
+| recovery from a bare list of request ids | **ACCEPTED**, `source_review_id=-1`, empty index | refused `RECONCILIATION_HISTORY_NOT_RECORDS` |
+| admission by a process holding no token | **ADMITTED** | refused `NotOwner: OWNER_TOKEN_ABSENT` |
+| same effect with decorated metadata | **DISPATCHED twice**, 2 artifacts | refused `DUPLICATE_CANONICAL_EFFECT`, 1 artifact |
+
+### Round 2 results
+
+| run | result |
+|---|---|
+| prior candidate `6e5b90c`, its own 84 tests (`evidence/prior_candidate_own_suite.log`) | `Ran 84` `OK` |
+| the 28 residual counterexamples **against `6e5b90c`** (`evidence/prefix_findings_r_prior_candidate.log`) | `Ran 28` `FAILED (failures=8, errors=14)` ← 22 of 28 |
+| this candidate, full suite, three consecutive runs (`evidence/c003_full_run_{1,2,3}.log`) | `Ran 112` `OK` each |
+| per module | r01_r06 28, p01_p10 26, storage 19, ownership 16, authority 12, effect boundary 11 — all OK |
+
+112 = 84 (round 1) + 28 new. Six of the 28 pass against `6e5b90c` too, and are reported as
+such rather than counted as finds: five are the declared **positive controls** (a correctly
+pinned merge, foreign noise still confirming, an ordinary pre-replace failure not gating, the
+real owner still working and still able to halt, a genuinely different effect still allowed),
+and `test_an_already_marked_uncertain_effect_is_not_dispatchable_again` was already prevented
+there by the halt invariant. Of the 22 failures, 14 surface as errors because the refusal
+class they assert does not exist in the older tree — the `residual_probe` table above is what
+shows the behaviour itself.
+
+**Round 2 test updates.** `test_authority_dedupe.py` is unchanged. `harness.py` gained the
+grant fixture, which mints through the real chain (trust anchor → `authorize` → `grant_for`),
+and a `_STRICT_TREE` switch so the same counterexamples can run against the older tree; on
+this tree it always takes the strict path. Direct `chan.admit(..., scope=...)` call sites in
+four test modules became that fixture (R-01), `pr_merge` effects now pin `head_sha` (R-01),
+and two state-loss reconciliations became identity records (R-04). No test was deleted and no
+assertion was relaxed.
+
 ## Reproducing, offline, with no network and no credentials
 
     cd review/control-sensor-persistence-prototype-001
-    # the corrected candidate: everything passes
+    # the corrected candidate: everything passes (112 tests)
     PYTHONPATH="$PWD/candidate/src:$PWD/candidate/tests" \
       python3 -m unittest discover -s candidate/tests -p 'test_*.py'
     # the same counterexamples against the ORIGINAL bytes: they fail, which is the evidence
     PYTHONPATH="$PWD/original/src:$PWD/candidate/tests" \
       python3 -m unittest test_findings_p01_p10
+    # and the residual ones against the round-1 candidate, from this branch's git history:
+    #   git show 6e5b90c:review/control-sensor-persistence-prototype-001/candidate/src/... 
 
 Recorded environment: CPython 3.11.8 (Clang 14.0.6), macOS 26.5.2, arm64. `F_FULLFSYNC` is
 present (constant 51) and the call succeeds, so the default full-flush path was exercised
@@ -118,6 +178,9 @@ and in every case the original assertion is retained after the new gate:
   from the filesystem; a bare directory is therefore initialisable and must be treated as
   unverified provenance.
 * Cross-system exactly-once is still not claimed.
+* The dispatch gate narrows the window between the local check and the external call. It
+  does **not** close it, and nothing here claims otherwise; an effect that may have been
+  issued stays uncertain and halts the channel.
 * These are the author's own runs. A review-only PR is evidence, **not** merge authorization,
   not an independent PASS and not a FAR.
 

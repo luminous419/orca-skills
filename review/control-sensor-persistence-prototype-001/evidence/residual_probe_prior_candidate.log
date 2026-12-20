@@ -1,0 +1,7 @@
+R-01a bare scope admission: ADMITTED, ledger now holds ['REQ-1']
+R-01b stale-SHA merge: DISPATCHED with a foreign head_sha, fake merge calls=1
+R-02 unattributed evidence: outcome after unattributed evidence = confirmed
+R-03 unpersisted halt: gate=cleared, channel_state=active
+R-04 bare-id recovery: ACCEPTED, source_review_id=-1, review_index={}
+R-05 impostor admission: ADMITTED by a process holding no token: ['REQ-1']
+R-06 decorated duplicate: DISPATCHED twice: calls=2, artifacts with that marker=2

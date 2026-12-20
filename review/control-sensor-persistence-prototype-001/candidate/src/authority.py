@@ -35,7 +35,10 @@ REQUIRED_SCOPE = ("expected_main_sha", "stop_after_report")
 APPROVED_AUTHOR = "luminous419"
 APPROVED_TYPES = {"READ_ONLY_ANALYSIS", "BOUNDED_DIRECT_DEVELOPMENT", "ORCHESTRATION_RUN",
                   "MERGE_ONLY", "REPORT_ONLY", "CONTROL_UPDATE", "VERIFY_ONLY",
-                  "DESIGN_ONLY", "ISOLATED_PROTOTYPE_ONLY"}
+                  "DESIGN_ONLY", "ISOLATED_PROTOTYPE_ONLY",
+                  # Fixture-only, mirrored from channel.TYPE_OPERATIONS so the offline suite
+                  # can drive a merge-shaped effect.  Not a Control Channel protocol type.
+                  "PROTOTYPE_FIXTURE"}
 
 _MINT = object()        # module-private: only authorize() holds it
 
@@ -133,12 +136,57 @@ def authorize(candidate: dict[str, Any], *, expected_main_sha: str,
                          type=str(candidate["type"]), scope=bound_scope, _mint=_MINT)
 
 
-def admit_authorized(chan: ch.Channel, fence: int, auth: Any, *,
-                     owner_token: str | None = None) -> dict[str, Any]:
-    """Only a minted Authorization admits, and the capability travels WITH it (P-01)."""
+def grant_for(chan: ch.Channel, auth: Any) -> ch.Grant:
+    """Mint the channel's admission grant from a validated Authorization (R-01).
+
+    The binding is built here, from the approval, and the channel re-checks every field of
+    it against its own identity.  There is no path from a bare scope dictionary to the
+    ledger any more.
+    """
     if not isinstance(auth, Authorization):
         raise NotAuthorized("NOT_AN_AUTHORIZATION:an observation does not authorize")
     if auth.scope.get("type") != auth.type:
         raise NotAuthorized("TYPE_NOT_BOUND_INTO_SCOPE")
-    return chan.admit(fence, auth.request_id, auth.source_review_id, scope=auth.scope,
-                      owner_token=owner_token)
+    state = chan.snapshot()
+    scope = auth.scope
+    operations = sorted(set(scope.get("allowed_operations")
+                            or ch.TYPE_OPERATIONS.get(auth.type, set())))
+    targets = [dict(t) for t in (scope.get("allowed_targets")
+                                 or [{"pr": int(state["channel"]["pr"])}])]
+    sha = scope.get("expected_main_sha") or scope.get("sha")
+    if not sha:
+        raise NotAuthorized("NO_SHA_BINDING")
+    binding = {
+        "request_id": auth.request_id,
+        "source_review_id": int(auth.source_review_id),
+        "type": auth.type,
+        "channel": {"repo": state["channel"]["repo"], "pr": int(state["channel"]["pr"])},
+        "allowed_operations": operations,
+        "allowed_targets": targets,
+        "expected_main_sha": sha,
+        "stop_after_report": True,
+        "approval_digest": _approval_digest(auth, operations, targets, sha),
+    }
+    return ch.mint_grant(auth, binding)
+
+
+def _approval_digest(auth: Authorization, operations, targets, sha: str) -> str:
+    from store import digest_of
+    return digest_of({"request_id": auth.request_id,
+                      "source_review_id": int(auth.source_review_id),
+                      "type": auth.type, "allowed_operations": list(operations),
+                      "allowed_targets": [dict(t) for t in targets],
+                      "expected_main_sha": sha})
+
+
+def admit_authorized(chan: ch.Channel, fence: int, auth: Any, *,
+                     owner_token: str | None = None) -> dict[str, Any]:
+    """Only a minted Authorization admits, and the capability travels WITH it (P-01/R-01)."""
+    grant = grant_for(chan, auth)
+    return chan.admit(fence, auth.request_id, auth.source_review_id,
+                      grant=grant, scope=auth.scope, owner_token=owner_token)
+
+
+# Registered last, once ``Authorization`` exists: this module vouches for its own approvals
+# and nothing else does (R-01).
+ch.register_approval_verifier(lambda obj: isinstance(obj, Authorization))

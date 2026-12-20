@@ -6,7 +6,7 @@ import channel as ch
 from store import DurableDocument, Hooks
 from ports import FakeExternal, Barrier, DefinitiveRejection
 from executor import Executor, PAUSE_BEFORE_MARKER, PAUSE_AFTER_MARKER, StaleOwnerStopped
-from harness import fresh_channel, SCOPE
+from harness import fresh_channel, SCOPE, MAIN_SHA, admit as admit_fixture
 
 
 class EffectBoundaryTests(unittest.TestCase):
@@ -14,7 +14,7 @@ class EffectBoundaryTests(unittest.TestCase):
         self.chan, self.root = fresh_channel(self)
         self.ext = FakeExternal()
         self.fence = self.chan.claim("owner-A")["owner"]["fence"]
-        self.chan.admit(self.fence, "REQ-1", 111, scope=SCOPE)
+        admit_fixture(self.chan, self.fence, "REQ-1", 111, SCOPE)
 
     def _artifact(self, marker="REPORT_ONLY / REQ-1", state="posted", ident="c1"):
         return {"id": ident, "marker": marker, "state": state}
@@ -144,12 +144,14 @@ class EffectBoundaryTests(unittest.TestCase):
         ex = Executor(self.chan, self.ext)
         with self.assertRaises(DefinitiveRejection):
             ex.issue(self.fence, "REQ-1", "E1", kind="pr_merge", target={"pr": 42},
+                     preconditions={"head_sha": MAIN_SHA},
                      expected_state={"state": "merged"}, artifact=self._artifact())
         eff = self.chan.snapshot()["requests"]["REQ-1"]["effects"]["E1"]
         self.assertEqual(eff["outcome"], ch.DEFINITIVELY_REJECTED)
         self.assertEqual(self.chan.snapshot()["channel_state"], ch.ACTIVE)
         self.chan.record_intent(self.fence, "REQ-1", "E1", kind="pr_merge",
-                                target={"pr": 42}, expected_state={"state": "merged"})
+                                target={"pr": 42}, expected_state={"state": "merged"},
+                                preconditions={"head_sha": MAIN_SHA})
 
     def test_conflicting_positive_results_halt(self):
         ex = Executor(self.chan, self.ext)
@@ -164,6 +166,7 @@ class EffectBoundaryTests(unittest.TestCase):
     def test_mismatched_positive_result_is_conflicting_not_confirmed(self):
         ex = Executor(self.chan, self.ext)
         ex.issue(self.fence, "REQ-1", "E1", kind="pr_merge", target={"pr": 42},
+                 preconditions={"head_sha": MAIN_SHA},
                  expected_state={"state": "merged"},
                  artifact=self._artifact(marker="m", state="closed_without_merge"))
         ex.probe_once(self.fence, "REQ-1", "E1", "m")

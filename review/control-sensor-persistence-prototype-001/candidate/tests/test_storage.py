@@ -7,7 +7,7 @@ from pathlib import Path
 import channel as ch
 from store import (DurableDocument, Hooks, Corrupt, LineageBroken, DurabilityUncertain,
                    RecoveryRequired, StateLost, StoreError, digest_of, SCHEMA_VERSION)
-from harness import fresh_channel, SCOPE, _new_root
+from harness import fresh_channel, SCOPE, _new_root, admit as admit_fixture
 
 ACCEPT_CURRENT = {"decided_by": "user (control channel review)",
                   "decision": "accept_current_state",
@@ -44,7 +44,7 @@ class StorageTests(unittest.TestCase):
         before = chan.snapshot()["generation"]
         hooks.before_replace = lambda target: (_ for _ in ()).throw(OSError("ENOSPC"))
         with self.assertRaises(OSError):
-            chan.admit(fence, "REQ-1", 1, scope=SCOPE)
+            admit_fixture(chan, fence, "REQ-1", 1, SCOPE)
         self.assertEqual(chan.snapshot()["generation"], before)
         self.assertEqual(chan.snapshot()["requests"], {})
         leftovers = [p.name for p in root.iterdir() if p.name.startswith(".state")]
@@ -59,7 +59,7 @@ class StorageTests(unittest.TestCase):
         before = chan.snapshot()["generation"]
         hooks.fsync_dir = fail_dir_sync_on_call(2)      # fail the CURRENT write's sync
         with self.assertRaises(DurabilityUncertain):
-            chan.admit(fence, "REQ-1", 1, scope=SCOPE)
+            admit_fixture(chan, fence, "REQ-1", 1, SCOPE)
         # Candidate 002 (P-06): the interruption now leaves a durable recovery gate, so the
         # store refuses to be read at all until a human reconciles it.  The original
         # assertions about what is visible follow unchanged, after that reconciliation.
@@ -173,7 +173,11 @@ class StorageTests(unittest.TestCase):
             fresh.initialize("r", 41)
         reconciliation = {"decided_by": "user", "decision": "accept_state_loss",
                           "evidence": "PR #41 reports",
-                          "reconciled_requests": ["REQ-GONE"]}
+                          # R-04: a history is records with REAL identity, not bare ids
+                          "reconciled_requests": [
+                              {"request_id": "REQ-GONE", "source_review_id": 4242,
+                               "final_state": "completed",
+                               "evidence": "PR #41 report comment 0000"}]}
         with self.assertRaises(StoreError):            # the watermark names the channel
             fresh.reinitialize_after_loss("some/other-repo", 41,
                                           reconciliation=reconciliation)
@@ -204,7 +208,7 @@ class StorageTests(unittest.TestCase):
         gen = chan.snapshot()["generation"]
         hooks.before_prev_write = lambda p: (_ for _ in ()).throw(OSError("EIO"))
         with self.assertRaises(OSError):
-            chan.admit(fence, "REQ-1", 1, scope=SCOPE)
+            admit_fixture(chan, fence, "REQ-1", 1, SCOPE)
         # nothing was replaced, so nothing is ambiguous and the gate does not arm
         self.assertIsNone(chan.doc.pending_marker())
         self.assertEqual(chan.snapshot()["generation"], gen)
@@ -248,7 +252,7 @@ class StorageTests(unittest.TestCase):
         fence = chan.claim("A")["owner"]["fence"]
         hooks.fsync_dir = fail_dir_sync_on_call(2)
         with self.assertRaises(DurabilityUncertain):
-            chan.admit(fence, "REQ-1", 1, scope=SCOPE)
+            admit_fixture(chan, fence, "REQ-1", 1, SCOPE)
         reloaded = fresh_channel(self, root=root, reuse=True)
         # P-06: the restart itself is now gated, which is the point of the finding.
         with self.assertRaises(RecoveryRequired):

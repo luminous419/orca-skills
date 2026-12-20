@@ -49,6 +49,8 @@ class FakeExternal:
             stamped.setdefault("kind", kind)
             for key, value in target.items():
                 stamped.setdefault(key, value)
+            for key, value in (artifact.get("preconditions") or {}).items():
+                stamped.setdefault(key, value)
             if reveal_after:
                 self.delayed.append({"countdown": reveal_after, "artifact": stamped})
             else:
@@ -58,7 +60,7 @@ class FakeExternal:
                     self.artifacts.append(dup)
             return artifact["id"]
 
-    def probe(self, marker: str) -> dict[str, Any]:
+    def probe(self, marker: str, *, attempt_id: str | None = None) -> dict[str, Any]:
         """One complete listing.  Advances delayed submissions by exactly one tick.
 
         The result now states what question was asked (``marker``), where the answer came
@@ -77,8 +79,13 @@ class FakeExternal:
             found = [a for a in self.artifacts if a.get("marker") == marker]
             complete = not self.incomplete_next
             self.incomplete_next = False
+            # R-02: the result is now a fully attributed record -- which question was
+            # asked, for which committed attempt, where the answer came from and when.
             return {"complete": complete, "marker": marker,
-                    "source": "fake_external.probe",
+                    "attempt_id": attempt_id,
+                    "source": {"source": "fake_external.probe",
+                               "observed_at": len(self.calls),
+                               "listing_size": len(self.artifacts)},
                     "found": [dict(a) for a in found]}
 
     @property

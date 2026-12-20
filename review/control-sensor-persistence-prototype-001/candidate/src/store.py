@@ -33,6 +33,10 @@ Corrections in candidate 002 (findings P-06 and P-07):
     continues ABOVE the watermark, so a fence can never be reused (no fence ABA/replay).
   * **A missing previous of an established store no longer validates silently**: current
     generation > 1 with no previous document is ``LineageBroken``.
+  * **An unfulfilled safety transition never disarms the gate** (R-03).  When a halt cannot
+    be written -- including a failure before the first ``os.replace``, where an ordinary
+    write would have left nothing ambiguous -- the surviving state is the permissive one, so
+    the gate stays armed across reopen and across a replacement lease.
 
 Physical limit, stated rather than papered over: if the identity watermark itself is lost
 along with the state, no file can prove a store ever existed.  That case cannot be detected
@@ -424,7 +428,8 @@ class DurableDocument:
             raise DurabilityUncertain(f"DIR_SYNC_FAILED:{exc}") from exc
 
     def commit(self, payload: dict[str, Any], *, previous: dict[str, Any] | None,
-               start_generation: int | None = None) -> dict[str, Any]:
+               start_generation: int | None = None,
+               safety_transition: bool = False) -> dict[str, Any]:
         """Install one new generation.  Caller already holds the critical section.
 
         The pending marker brackets the whole operation, so an interruption anywhere inside
@@ -444,6 +449,7 @@ class DurableDocument:
             "target_generation": doc["generation"],
             "fence": int(doc.get("owner", {}).get("fence", 0)),
             "channel_state": doc.get("channel_state"),
+            "safety_transition": bool(safety_transition),
         })
         self._replaced_in_commit = False
         try:
@@ -454,10 +460,18 @@ class DurableDocument:
             self._atomic_write(self.current, doc)
             self._bump_identity(doc)
         except BaseException:
-            # A failure BEFORE any replace installed nothing, so there is nothing ambiguous
-            # to gate: the previous generation is intact and the gate is disarmed.  From the
-            # first replace onward the outcome is ambiguous and the gate STAYS armed (P-06).
-            if not self._replaced_in_commit:
+            # A failure BEFORE any replace installed nothing, so for an ordinary write there
+            # is nothing ambiguous to gate: the previous generation is intact and the gate is
+            # disarmed.  From the first replace onward the outcome is ambiguous and the gate
+            # STAYS armed (P-06).
+            #
+            # R-03 correction: a SAFETY TRANSITION is different in kind.  If a halt could not
+            # be written, the state that survives is the permissive one, and clearing the
+            # gate would let a reopened store -- or a brand-new lease -- carry on as if
+            # nothing had happened.  An unfulfilled safety transition therefore keeps the
+            # gate armed even before the first replace, and only an explicit human
+            # reconciliation can clear it.
+            if not self._replaced_in_commit and not safety_transition:
                 with contextlib.suppress(Exception):
                     self._clear_pending()
             raise

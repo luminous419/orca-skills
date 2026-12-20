@@ -6,7 +6,7 @@ import channel as ch
 from store import Hooks
 from ports import FakeExternal, LegacyPoller, ObservationLog
 from executor import Executor
-from harness import fresh_channel, SCOPE
+from harness import fresh_channel, SCOPE, admit as admit_fixture
 
 
 class OwnershipTests(unittest.TestCase):
@@ -40,9 +40,9 @@ class OwnershipTests(unittest.TestCase):
         def worker(i):
             barrier.wait()
             try:
-                chan.admit(fence, f"REQ-{i}", 100 + i, scope=SCOPE)
+                admit_fixture(chan, fence, f"REQ-{i}", 100 + i, SCOPE)
                 ok.append(i)
-            except ch.AlreadyAdmitted as exc:
+            except (ch.AlreadyAdmitted, ch.NoApproval) as exc:
                 refused.append(str(exc))
 
         threads = [threading.Thread(target=worker, args=(i,)) for i in range(3)]
@@ -59,7 +59,7 @@ class OwnershipTests(unittest.TestCase):
         chan.clock.advance(10_000)
         chan.claim("B")
         with self.assertRaises(ch.FenceStale):
-            chan.admit(old, "REQ-1", 1, scope=SCOPE)
+            admit_fixture(chan, old, "REQ-1", 1, SCOPE)
 
     def test_renewal_keeps_the_lease_live_and_blocks_takeover(self):
         chan, root = fresh_channel(self, lease_seconds=60.0)
@@ -84,7 +84,7 @@ class OwnershipTests(unittest.TestCase):
         chan, root = fresh_channel(self)
         ext = FakeExternal()
         fence = chan.claim("A")["owner"]["fence"]
-        chan.admit(fence, "REQ-1", 1, scope=SCOPE)
+        admit_fixture(chan, fence, "REQ-1", 1, SCOPE)
         Executor(chan, ext).issue(fence, "REQ-1", "E1", kind="report_comment",
                                   target={"pr": 41}, expected_state={"state": "posted"},
                                   artifact={"id": "x", "marker": "m", "state": "posted"},
@@ -92,7 +92,7 @@ class OwnershipTests(unittest.TestCase):
         chan.clock.advance(10_000)
         new_fence = chan.claim("B")["owner"]["fence"]
         with self.assertRaises(ch.MutationForbidden):
-            chan.admit(new_fence, "REQ-2", 2, scope=SCOPE)
+            admit_fixture(chan, new_fence, "REQ-2", 2, SCOPE)
 
 
 class LegacyHandoffTests(unittest.TestCase):
@@ -172,7 +172,7 @@ class LegacyHandoffTests(unittest.TestCase):
             self.assertTrue(proof["proven"], "activation requires the full proof")
 
     def test_freeze_requires_real_quiescence_not_a_glance(self):
-        self.chan.admit(self.fence, "REQ-1", 1, scope=SCOPE)
+        admit_fixture(self.chan, self.fence, "REQ-1", 1, SCOPE)
         self.chan.begin_quiesce(self.fence)
         with self.assertRaises(ch.NotActive):
             self.chan.freeze(self.fence)             # request still non-terminal
@@ -213,7 +213,7 @@ class LegacyHandoffTests(unittest.TestCase):
         state = self.chan.snapshot()
         self.assertEqual(state["channel_state"], ch.HALTED)
         with self.assertRaises(ch.NotActive):
-            self.chan.admit(self.fence, "REQ-X", 9, scope=SCOPE)
+            admit_fixture(self.chan, self.fence, "REQ-X", 9, SCOPE)
         # legacy is NOT automatically re-armed by the rollback
         self.assertTrue(self.legacy.monitor_only is False or self.legacy.cancelled)
         self.legacy.cancel()

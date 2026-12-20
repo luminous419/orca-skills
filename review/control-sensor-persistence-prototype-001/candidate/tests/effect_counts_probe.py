@@ -5,7 +5,7 @@ import channel as ch
 from executor import Executor
 from ports import FakeExternal
 sys.path.insert(0, sys.argv[1])            # tests dir for harness
-from harness import fresh_channel
+from harness import fresh_channel, admit as admit_fixture
 import unittest
 
 MAIN = "7be8828cc697d5dc702cd30488dd3df2489f24a4"
@@ -31,7 +31,7 @@ def attempt(label, fn):
 
 # P-01 VERIFY_ONLY -> merge on an unrelated PR
 chan, fence, ext = fresh()
-chan.admit(fence, "REQ-V", 5001, scope=VERIFY)
+admit_fixture(chan, fence, "REQ-V", 5001, VERIFY)
 attempt("P-01 merge under VERIFY_ONLY", lambda: Executor(chan, ext).issue(
     fence, "REQ-V", "E", kind="merge", target={"pr": 999},
     expected_state={"state": "merged", "marker": "m"},
@@ -40,7 +40,7 @@ print("   fake merge calls:", ext.call_count)
 
 # P-02 effect after completion
 chan, fence, ext = fresh()
-chan.admit(fence, "REQ-1", 6001, scope=DEV)
+admit_fixture(chan, fence, "REQ-1", 6001, DEV)
 try:
     chan.set_request_state(fence, "REQ-1", "completed")
     print("P-02 direct completion: accepted; state =",
@@ -55,7 +55,7 @@ except Exception as exc:
 
 # P-08 expired lease
 chan, fence, ext = fresh()
-chan.admit(fence, "REQ-1", 6502, scope=DEV)
+admit_fixture(chan, fence, "REQ-1", 6502, DEV)
 chan.clock.advance(10_000)
 attempt("P-08 issue on an expired lease", lambda: Executor(chan, ext).issue(
     fence, "REQ-1", "E1", kind="report_comment", target={"pr": 41},
@@ -65,7 +65,7 @@ print("   fake calls with an expired lease:", ext.call_count)
 
 # P-10 renamed effect after confirmation
 chan, fence, ext = fresh()
-chan.admit(fence, "REQ-1", 6601, scope=DEV)
+admit_fixture(chan, fence, "REQ-1", 6601, DEV)
 ex = Executor(chan, ext)
 tgt = {"pr": 41}; exp = {"state": "posted", "marker": "REPORT_ONLY / REQ-1"}
 ex.issue(fence, "REQ-1", "E1", kind="report_comment", target=tgt, expected_state=exp,

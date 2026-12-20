@@ -23,7 +23,7 @@ from executor import Executor
 from ports import FakeExternal, LegacyPoller
 from store import FileCriticalSection, LockTimeout
 import store as store_mod
-from harness import fresh_channel
+from harness import fresh_channel, admit as admit_fixture
 
 MAIN = "7be8828cc697d5dc702cd30488dd3df2489f24a4"
 
@@ -89,7 +89,7 @@ class P01AuthorityBindingTests(unittest.TestCase):
         chan, _ = fresh_channel(self)
         fence = chan.claim("A")["owner"]["fence"]
         ext = FakeExternal()
-        chan.admit(fence, "REQ-V", 5001, scope=VERIFY_SCOPE)
+        admit_fixture(chan, fence, "REQ-V", 5001, VERIFY_SCOPE)
         with self.assertRaises(refusals()):
             Executor(chan, ext).issue(
                 fence, "REQ-V", "E-MERGE", kind="merge", target={"pr": 999},
@@ -118,7 +118,7 @@ class P02RequestStateMachineTests(unittest.TestCase):
         self.chan, _ = fresh_channel(self)
         self.fence = self.chan.claim("A")["owner"]["fence"]
         self.ext = FakeExternal()
-        self.chan.admit(self.fence, "REQ-1", 6001, scope=DEV_SCOPE)
+        admit_fixture(self.chan, self.fence, "REQ-1", 6001, DEV_SCOPE)
 
     def test_claimed_cannot_jump_straight_to_completed(self):
         with self.assertRaises(refusals()):
@@ -157,10 +157,10 @@ class P03SourceIdentityTests(unittest.TestCase):
     def test_the_same_review_cannot_authorize_a_second_request_id(self):
         chan, _ = fresh_channel(self)
         fence = chan.claim("A")["owner"]["fence"]
-        chan.admit(fence, "REQ-1", 6428711663, scope=DEV_SCOPE)
+        admit_fixture(chan, fence, "REQ-1", 6428711663, DEV_SCOPE)
         walk_to_completed(chan, fence, "REQ-1")
         with self.assertRaises(refusals()):
-            chan.admit(fence, "REQ-2", 6428711663, scope=DEV_SCOPE)
+            admit_fixture(chan, fence, "REQ-2", 6428711663, DEV_SCOPE)
         self.assertNotIn("REQ-2", chan.snapshot()["requests"])
 
 
@@ -171,7 +171,7 @@ class P04ProbeEvidenceTests(unittest.TestCase):
         self.chan, _ = fresh_channel(self)
         self.fence = self.chan.claim("A")["owner"]["fence"]
         self.ext = FakeExternal()
-        self.chan.admit(self.fence, "REQ-1", 6101, scope=DEV_SCOPE)
+        admit_fixture(self.chan, self.fence, "REQ-1", 6101, DEV_SCOPE)
         Executor(self.chan, self.ext).issue(
             self.fence, "REQ-1", "E1", kind="report_comment", target={"pr": 41},
             expected_state={"state": "posted", "marker": "m-e1"},
@@ -210,7 +210,7 @@ class P05StickyConflictTests(unittest.TestCase):
         chan, _ = fresh_channel(self)
         fence = chan.claim("A")["owner"]["fence"]
         ext = FakeExternal()
-        chan.admit(fence, "REQ-1", 6201, scope=DEV_SCOPE)
+        admit_fixture(chan, fence, "REQ-1", 6201, DEV_SCOPE)
         ex = Executor(chan, ext)
         ex.issue(fence, "REQ-1", "E1", kind="report_comment", target={"pr": 41},
                  expected_state={"state": "posted", "marker": "m-dup"},
@@ -233,7 +233,7 @@ class P05StickyConflictTests(unittest.TestCase):
         chan, _ = fresh_channel(self)
         fence = chan.claim("A")["owner"]["fence"]
         ext = FakeExternal()
-        chan.admit(fence, "REQ-1", 6202, scope=DEV_SCOPE)
+        admit_fixture(chan, fence, "REQ-1", 6202, DEV_SCOPE)
         ex = Executor(chan, ext)
         ex.issue(fence, "REQ-1", "E1", kind="report_comment", target={"pr": 41},
                  expected_state={"state": "posted", "marker": "m-dup"},
@@ -294,13 +294,13 @@ class P06RecoveryGateTests(unittest.TestCase):
         fence = chan.claim("A")["owner"]["fence"]
         hooks.fsync_dir = self._fail_nth_dir_sync(2)      # current visible, sync failed
         with self.assertRaises(store_refusals()):
-            chan.admit(fence, "REQ-1", 6302, scope=DEV_SCOPE)
+            admit_fixture(chan, fence, "REQ-1", 6302, DEV_SCOPE)
         hooks.fsync_dir = None
         chan.clock.advance(100000)
         with self.assertRaises(store_refusals()):
             chan.snapshot()                               # time does not clear it
         with self.assertRaises(store_refusals()):
-            chan.admit(fence, "REQ-1", 6302, scope=DEV_SCOPE)   # nor does a retry
+            admit_fixture(chan, fence, "REQ-1", 6302, DEV_SCOPE)   # nor does a retry
 
 
 class P07StateLossTests(unittest.TestCase):
@@ -309,7 +309,7 @@ class P07StateLossTests(unittest.TestCase):
     def test_deleting_the_state_does_not_reset_the_fence_or_readmit_an_old_request(self):
         chan, root = fresh_channel(self)
         fence = chan.claim("A")["owner"]["fence"]
-        chan.admit(fence, "REQ-OLD", 6401, scope=DEV_SCOPE)
+        admit_fixture(chan, fence, "REQ-OLD", 6401, DEV_SCOPE)
         walk_to_completed(chan, fence, "REQ-OLD")
         high_fence = chan.snapshot()["owner"]["fence"]
         (root / "state.json").unlink()
@@ -321,13 +321,16 @@ class P07StateLossTests(unittest.TestCase):
             "luminous419/orca-skills", 41,
             reconciliation={"decided_by": "user", "decision": "accept_state_loss",
                             "evidence": "PR #41 report comments",
-                            "reconciled_requests": ["REQ-OLD"]})
+                            "reconciled_requests": [
+                                {"request_id": "REQ-OLD", "source_review_id": 6401,
+                                 "final_state": "completed",
+                                 "evidence": "PR #41 report comment 0000"}]})
         self.assertGreaterEqual(int(recovered["owner"]["fence"]), int(high_fence),
                                 "a fence is never reused after a loss")
         new_fence = reopened.claim("B")["owner"]["fence"]
         self.assertGreater(new_fence, high_fence)
         with self.assertRaises(refusals()):
-            reopened.admit(new_fence, "REQ-OLD", 6401, scope=DEV_SCOPE)
+            admit_fixture(reopened, new_fence, "REQ-OLD", 6401, DEV_SCOPE)
 
     def test_a_missing_previous_of_an_established_store_does_not_validate(self):
         chan, root = fresh_channel(self)
@@ -345,7 +348,7 @@ class P08LeaseAuthorityTests(unittest.TestCase):
         fence = chan.claim("A")["owner"]["fence"]
         chan.clock.advance(10_000)                 # lease lapses, nobody takes over
         with self.assertRaises(refusals()):
-            chan.admit(fence, "REQ-1", 6501, scope=DEV_SCOPE)
+            admit_fixture(chan, fence, "REQ-1", 6501, DEV_SCOPE)
         self.assertEqual(chan.snapshot()["requests"], {})
 
     def test_an_expired_owner_cannot_renew_itself_back_to_authority(self):
@@ -359,7 +362,7 @@ class P08LeaseAuthorityTests(unittest.TestCase):
         chan, _ = fresh_channel(self, lease_seconds=60.0)
         fence = chan.claim("A")["owner"]["fence"]
         ext = FakeExternal()
-        chan.admit(fence, "REQ-1", 6502, scope=DEV_SCOPE)
+        admit_fixture(chan, fence, "REQ-1", 6502, DEV_SCOPE)
         chan.clock.advance(10_000)
         with self.assertRaises(refusals()):
             Executor(chan, ext).issue(
@@ -430,7 +433,7 @@ class P10CanonicalEffectTests(unittest.TestCase):
         chan, _ = fresh_channel(self)
         fence = chan.claim("A")["owner"]["fence"]
         ext = FakeExternal()
-        chan.admit(fence, "REQ-1", 6601, scope=DEV_SCOPE)
+        admit_fixture(chan, fence, "REQ-1", 6601, DEV_SCOPE)
         ex = Executor(chan, ext)
         target = {"pr": 41}
         expected = {"state": "posted", "marker": "REPORT_ONLY / REQ-1"}
@@ -454,7 +457,7 @@ class P10CanonicalEffectTests(unittest.TestCase):
         chan, _ = fresh_channel(self)
         fence = chan.claim("A")["owner"]["fence"]
         ext = FakeExternal()
-        chan.admit(fence, "REQ-1", 6602, scope=DEV_SCOPE)
+        admit_fixture(chan, fence, "REQ-1", 6602, DEV_SCOPE)
         ex = Executor(chan, ext)
         target = {"pr": 41}
         expected = {"state": "posted", "marker": "m-unc"}
