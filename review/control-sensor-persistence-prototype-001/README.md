@@ -6,22 +6,23 @@ nothing here is installed, nothing here runs in CI, and this branch must never b
 
 | | |
 |---|---|
-| REQUEST_ID | `CONTROL-SENSOR-PERSISTENCE-INTEGRATED-FIX-003` (round 2: `-FIX-002`, round 1: `-FIX-001`) |
+| REQUEST_ID | `CONTROL-SENSOR-PERSISTENCE-IR-FIX-004` (round 3: `-INTEGRATED-FIX-003`, round 2: `-FIX-002`, round 1: `-FIX-001`) |
 | Type | `EXECUTE_ONCE / ISOLATED_PROTOTYPE_CORRECTION_AND_REVIEW_ONLY_PR` |
+| Source review (round 4) | https://github.com/luminous419/orca-skills/pull/41#pullrequestreview-6430900284 |
 | Source review (round 3) | https://github.com/luminous419/orca-skills/pull/41#pullrequestreview-6430575599 |
 | Source review (round 2) | https://github.com/luminous419/orca-skills/pull/41#pullrequestreview-6428822253 |
 | Source review (round 1) | https://github.com/luminous419/orca-skills/pull/41#pullrequestreview-6428711663 |
 | Predecessor | `CONTROL-SENSOR-PERSISTENCE-EVIDENCE-001` — https://github.com/luminous419/orca-skills/pull/41#issuecomment-7881442597 |
 | Original candidate report | https://github.com/luminous419/orca-skills/pull/41#issuecomment-7870373310 (review [6424744262](https://github.com/luminous419/orca-skills/pull/41#pullrequestreview-6424744262)) |
 | Design rounds | reports 7869877685, 7869995876, 7870152366, 7884896114, 7887086664, 7887708648 |
-| Authority for round 3 | a direct terminal delegation from the user (ORCA-BOUNDED-AUTOAPPROVAL-V1, MEDIUM) plus the design PASS carried by review 6430575599 — not the review's authorship |
+| Authority for rounds 3-4 | a direct terminal delegation from the user (ORCA-BOUNDED-AUTOAPPROVAL-V1, MEDIUM) plus the design PASS carried by review 6430575599 — not the review's authorship |
 | Baseline main | `7be8828cc697d5dc702cd30488dd3df2489f24a4` (this branch's base) |
 | Original archive SHA-256 | `d844c0f3f1254028534432d9e595e362cd82f9e09452370370ba8a9d60aaf078` |
 
 ## Layout
 
     original/src, original/tests   the exact reviewed snapshot, byte-for-byte
-    candidate/src, candidate/tests the corrected candidate (004)
+    candidate/src, candidate/tests the corrected candidate (005)
     evidence/                      raw test logs, sanitised of local paths only
     MANIFEST.sha256                SHA-256 of every file in this directory
 
@@ -187,10 +188,66 @@ failed all six lanes on `5f48a7e`. It is fixed in this round. The other failure 
 `test_os48_pr36_locks.PR36F3MarkerDescriptorTests.test_l5_…`, in two py3.12 jobs — is a
 pre-existing product test outside this directory; it was neither touched nor rerun.
 
+## Round 4: the independent-review remediation (IR-001 .. IR-006)
+
+The independent static review of round 3 returned **FAIL / ESCALATED_HOLD** and named six
+findings. Each was a place where a gate existed but could still be satisfied by something the
+caller controlled. This round closes them in the isolated prototype. Still not product code,
+still not installed, still NOT FOR MERGE, still not an implementation PASS.
+
+**IR-001 — the authoritative record, resolved independently.** Round 3 recomputed
+`approval_digest` from the binding the caller held, so editing the binding **and** its
+integrity field was self-consistent and therefore accepted. The channel now holds an injected
+trusted record source (`register_record_source`, the approver's own anchor via
+`TrustAnchor.as_record_source`), resolves the authoritative record for the request id from it,
+and requires the presented binding to equal it field by field
+(`BINDING_NOT_THE_AUTHORITATIVE_RECORD:<field>`, `APPROVAL_DIGEST_NOT_THE_RECORD`,
+`NO_TRUSTED_RECORD_SOURCE`, `NO_AUTHORITATIVE_RECORD`). Preconditions the approval declared are
+now **enforced** at the effect boundary rather than merely carried
+(`PRECONDITION_NOT_AS_APPROVED`).
+
+**IR-002 — evidence independent of the adapter's report.** Round 3's trusted observer called
+the adapter's own `probe` and attested to whatever came back, so a dishonest adapter's contents
+were laundered into a trusted-looking attestation. `FakeExternal` now separates its
+**authoritative record** (`authoritative_listing`, written by `submit`) from its **untrusted
+reporting surface** (`probe`, which a test can make lie with `lie_next`), and `TrustedObserver`
+reads the authoritative record. An adapter that fabricates, under-reports or misstates
+completeness can no longer influence what is attested — proven in both directions.
+
+**IR-003 — no accessible path clears a safety gate prematurely.** `clear_gate()` was reachable
+with no argument at all. A safety marker now requires the receipt that `validate_recovery`
+mints, and `verified_outcome` no longer trusts the operator's citation: it is checked against
+the **document actually on disk** — generation, fence, digest and channel state
+(`RECOVERY_*_NOT_ON_DISK`, `RECOVERY_DOCUMENT_IS_NOT_THE_MARKED_ONE`,
+`SAFETY_GATE_NEEDS_VERIFIED_RECOVERY`). The unobservable case — a marker write that never
+reached the device — remains an explicitly stated physical limitation and implies no safe
+automatic resume.
+
+**IR-004 — an ambiguous clock is not authority.** Round 3 refused only a large rollback,
+because the result still looked expired. A rollback of one second just past the last renewal
+produced a negative elapsed time and therefore looked **live**. Any observation at or before
+the recorded renewal is now ambiguous and fails closed.
+
+**IR-005 — an explicit STOP is independent of attempt uncertainty.** `halt` now latches
+(`halt_latched`), and the state recomputation never clears a latch. Round 3 recomputed the
+channel state from effect outcomes alone, so the sequence *explicit halt → negative
+observation → confirming observation* went `halted → halted_unknown_effect → active`: an
+operator's STOP erased by an effect resolving. It now stays `halted` throughout, across a
+reopen, and a successor that takes the lease inherits the stop and gains nothing.
+
+**IR-006 — a terminal failure is not permission for the next attempt.** Round 3 let any effect
+whose outcome was `not_issued_proven` or `definitively_rejected` be re-intended under the
+**original** grant. A fresh attempt now needs its own attempt-specific authorization, resolved
+from the trusted record source and naming this request, this canonical effect identity and the
+attempt ordinal, with an unused, unexpired, unrevoked nonce (`REISSUE_NOT_AUTHORISED`,
+`NO_AUTHORITATIVE_REISSUE_RECORD`, `REISSUE_EFFECT_MISMATCH`, `REISSUE_ORDINAL_MISMATCH`,
+`REISSUE_EXPIRED`, `REISSUE_REVOKED`, `REISSUE_REPLAYED`). The previous attempt and its
+evidence are preserved in `attempt_history`, never overwritten.
+
 ## Reproducing, offline, with no network and no credentials
 
     cd review/control-sensor-persistence-prototype-001
-    # the corrected candidate: everything passes (193 tests)
+    # the corrected candidate: everything passes (230 tests)
     PYTHONPATH="$PWD/candidate/src:$PWD/candidate/tests" \
       python3 -m unittest discover -s candidate/tests -p 'test_*.py'
     # the same counterexamples against the ORIGINAL bytes: they fail, which is the evidence
@@ -218,6 +275,10 @@ portability measure and is **not** evidence about macOS durability.
 | **round 3** counterexamples vs the round-2 candidate (`evidence/prefix_integrated_003_prior_candidate.log`) | `Ran 47` `FAILED (failures=22, errors=15)` |
 | **round 3** unsafe-sequence probe, both trees (`evidence/integrated_003_probe_{prior,candidate}.log`) | see below |
 | **round 3** platform facts (`evidence/c004_platform.log`) | CPython 3.11.8, macOS 26.5.2 arm64, `F_FULLFSYNC` 51 returns 0 |
+| **round 4** candidate, full suite x3 (`evidence/c005_full_run_{1,2,3}.log`) | `Ran 230` `OK` each |
+| **round 4** counterexamples vs the round-3 candidate (`evidence/prefix_ir_004_prior_candidate.log`) | `Ran 37` `FAILED (failures=15, errors=12)` |
+| **round 4** six-finding probe, both trees (`evidence/ir_004_probe_{prior,candidate}.log`) | see below |
+| **round 4** platform facts (`evidence/c005_platform.log`) | CPython 3.11.8, macOS 26.5.2 arm64, `F_FULLFSYNC` 51 returns 0 |
 
 ### Fake-effect counts, measured rather than asserted
 
@@ -283,6 +344,20 @@ registers the trusted observer; every suite that confirms an effect now observes
 `TrustedObserver` instead of the submit adapter; every restoring transition in the tests
 presents the owner token.
 
+### Round 4 test changes
+
+The 193 tests of round 3 all still run and all still pass. Three had to be re-wired for the
+new APIs, each strictly: `test_authority_dedupe` hands the approver's anchor to admission so
+the record source is the approval itself; `test_effect_boundary`'s rejection test now obtains
+an attempt-specific reissue authorization and additionally asserts that the previous attempt is
+preserved in `attempt_history`; and the structural G-2 assertion now proves the trusted observer
+does **not** query the untrusted adapter at all, which is stronger than the old "no attempt id
+was sent". One fixture default changed: a safety gate is cleared with `accept_and_remain_halted`
+by default, because `verified_outcome` is only available when the marked write is actually the
+document on disk — a halt that failed before its first replace can never satisfy it.
+
+    test_ir_004_findings.py             37  IR-001..IR-006 counterexamples + positive controls
+
 ### New test modules (round 3, 81 methods)
 
     test_integrated_003_authority.py    25  R-01/G-1, T-N1..T-N13, N1..N5, delegation/expiry/
@@ -308,6 +383,27 @@ outcomes against the round-2 candidate, **22 are behavioural reproductions** (th
 did not exist, or named a different reason) and **15 are API or shape differences** — missing
 classes, changed signatures, and two whole modules that cannot import `TrustedObserver`
 because the prior tree has no such component. Only the 22 are evidence of a defect.
+
+### Round 4 measurements, before and after
+
+Measured by `tests/ir_004_probe.py` against both trees, not asserted:
+
+| finding | round-3 candidate `1710826` | round-4 candidate |
+|---|---|---|
+| IR-001 edit the binding **and** recompute its digest | **ADMITTED** with `allowed_targets=[{pr:999}]` | refused `BINDING_NOT_THE_AUTHORITATIVE_RECORD:allowed_targets` |
+| IR-002 dishonest adapter fabricates a matching listing | **`confirmed`** | `issued_or_uncertain` |
+| IR-003 lower-level `clear_gate()` on a failed-halt gate | **CLEARED**, gate gone | refused `SAFETY_GATE_NEEDS_VERIFIED_RECOVERY` |
+| IR-004 one-second rollback past the last renewal | lease **live: True** | live: `False` |
+| IR-005 explicit halt → negative observation → confirming one | `halted` → `halted_unknown_effect` → **`active`** | `halted` → `halted` → `halted` |
+| IR-006 re-intend after a terminal failure on the old grant | **PERMITTED** a new attempt | refused `REISSUE_NOT_AUTHORISED` |
+
+Classification of the 27 round-4 counterexample outcomes against the round-3 candidate:
+**15 behavioural reproductions** (every one of the six findings is represented) and **12 API or
+shape differences** — a new method, a new keyword argument, a new state field. Only the 15 are
+evidence of a defect. One test that *looked* like a reproduction was not: the declared
+precondition case was initially refused on the prior tree by the unrelated target-head gate, so
+it was rewritten to pin the head and vary only the declared precondition, which isolates the
+gate under test and genuinely reproduces.
 
 ## Limitations, unchanged or newly stated
 

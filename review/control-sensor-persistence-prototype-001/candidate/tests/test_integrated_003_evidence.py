@@ -56,10 +56,19 @@ class B1ObservedEvidenceTests(unittest.TestCase):
         return base
 
     def test_no_attempt_id_is_ever_sent_to_the_observation_source(self):
-        """The structural half of G-2: the prober asks only about the marker, so a returned
-        attempt is observed content and never an echo of the question."""
+        """The structural half of G-2, strengthened by IR-002.
+
+        The prober never tells the observation source which attempt it hopes to find -- and
+        the trusted observer no longer goes through the adapter's reporting surface at all,
+        so there is nothing for a dishonest adapter to echo back.  Both halves are asserted:
+        the adapter's probe is not used by the trusted path, and if it is used directly its
+        inputs carry only the marker.
+        """
+        before = len(self.ext.asked)
         self.ex.probe_once(self.fence, "REQ-1", "E1", "m-e1", owner_token=self.token)
-        self.assertTrue(self.ext.asked, "the adapter was asked something")
+        self.assertEqual(len(self.ext.asked), before,
+                         "the trusted observer must not query the untrusted adapter")
+        self.ext.probe("m-e1")                      # the untrusted surface, used directly
         for asked in self.ext.asked:
             self.assertEqual(set(asked), {"marker"})
             self.assertNotIn("attempt_id", asked)

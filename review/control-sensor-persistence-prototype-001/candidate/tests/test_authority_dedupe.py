@@ -66,7 +66,7 @@ class AuthorityTests(unittest.TestCase):
 
     def test_a_well_formed_approved_request_admits_with_its_bindings(self):
         auth = authorized()
-        admit_authorized(self.chan, self.fence, auth)
+        admit_authorized(self.chan, self.fence, auth, trust_anchor=ANCHOR)
         rec = self.chan.snapshot()["requests"]["REQ-1"]
         self.assertEqual(rec["source_review_id"], 6424744262)
         self.assertEqual(rec["scope"]["expected_main_sha"], MAIN)
@@ -106,7 +106,7 @@ class AuthorityTests(unittest.TestCase):
     # --- dedupe --------------------------------------------------------------
     def test_a_duplicate_request_id_is_refused_once_seen(self):
         auth = authorized()
-        admit_authorized(self.chan, self.fence, auth)
+        admit_authorized(self.chan, self.fence, auth, trust_anchor=ANCHOR)
         for step in ("in_progress", "reporting", "completed"):   # P-02 finite machine
             self.chan.set_request_state(self.fence, "REQ-1", step)
         with self.assertRaises(ch.AlreadyAdmitted) as ctx:
@@ -114,7 +114,7 @@ class AuthorityTests(unittest.TestCase):
         self.assertIn("ALREADY_SEEN", str(ctx.exception))
 
     def test_the_same_request_id_with_a_different_review_id_is_a_conflict(self):
-        admit_authorized(self.chan, self.fence, authorized())
+        admit_authorized(self.chan, self.fence, authorized(), trust_anchor=ANCHOR)
         for step in ("in_progress", "reporting", "completed"):   # P-02 finite machine
             self.chan.set_request_state(self.fence, "REQ-1", step)
         # P-01: a different review id needs its own approval, so the anchor must name it;
@@ -122,7 +122,7 @@ class AuthorityTests(unittest.TestCase):
         other_anchor = anchor_with(source_review_id=999, nonce="anchor-req-1-other")
         other = authorized(candidate(source_review_id=999), anchor=other_anchor)
         with self.assertRaises(ch.AlreadyAdmitted) as ctx:
-            admit_authorized(self.chan, self.fence, other)
+            admit_authorized(self.chan, self.fence, other, trust_anchor=other_anchor)
         self.assertIn("CONFLICTING_IDENTITY", str(ctx.exception))
 
     def test_duplicate_and_late_events_across_pagination_are_idempotent(self):
@@ -143,7 +143,7 @@ class AuthorityTests(unittest.TestCase):
 
     # --- effect counting ------------------------------------------------------
     def test_every_fake_effect_is_counted_and_an_uncertain_one_is_never_replayed(self):
-        admit_authorized(self.chan, self.fence, authorized())
+        admit_authorized(self.chan, self.fence, authorized(), trust_anchor=ANCHOR)
         ex = Executor(self.chan, self.ext, observer=self.observer)
         ex.issue(self.fence, "REQ-1", "E1", kind="report_comment", target={"pr": 41},
                  expected_state={"state": "posted"},
@@ -163,7 +163,7 @@ class AuthorityTests(unittest.TestCase):
         self.assertEqual(len(eff["probes"]), 4)
 
     def test_a_confirmed_effect_is_not_reissued_by_a_second_run(self):
-        admit_authorized(self.chan, self.fence, authorized())
+        admit_authorized(self.chan, self.fence, authorized(), trust_anchor=ANCHOR)
         ex = Executor(self.chan, self.ext, observer=self.observer)
         ex.issue(self.fence, "REQ-1", "E1", kind="report_comment", target={"pr": 41},
                  expected_state={"state": "posted"},

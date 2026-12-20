@@ -110,6 +110,7 @@ class A1CanonicalAuthorizationTests(unittest.TestCase):
         other = ch.Channel(self.chan.doc, clock=self.chan.clock,
                            expected_main_sha=OTHER_HEAD_SHA)
         other.held_token = self.chan.held_token
+        other.register_record_source(self.chan.record_source)   # same approval, other baseline
         refusal(self, ch.StaleApprovalSha, "APPROVAL_BASELINE_DRIFT",
                 other.admit, self.fence, "REQ-1", 9010, grant=grant,
                 owner_token=self.chan.held_token)

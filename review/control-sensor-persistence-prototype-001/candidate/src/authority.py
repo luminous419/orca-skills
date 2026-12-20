@@ -139,6 +139,20 @@ class TrustAnchor:
     def is_revoked(self, request_id: str) -> bool:
         return str(request_id) in self.revoked
 
+    def as_record_source(self):
+        """The channel's trusted record source (IR-001).
+
+        Admission resolves the authoritative record from the APPROVER's own store rather than
+        from whatever object the caller is carrying, so a caller that edits its copy -- and
+        recomputes its digest to match -- no longer agrees with the approval.
+        """
+        def source(request_id: str):
+            record = self.approval_for(request_id)
+            if record is None or self.is_revoked(request_id):
+                return None
+            return canonical_authorization(record)
+        return source
+
 
 def _require_declared(record: dict[str, Any], names) -> None:
     """R-01: missing and explicitly empty are DIFFERENT refusals, and both refuse."""
@@ -283,8 +297,16 @@ def grant_for(chan: ch.Channel, auth: Any) -> ch.Grant:
 
 
 def admit_authorized(chan: ch.Channel, fence: int, auth: Any, *,
+                     trust_anchor: TrustAnchor | None = None,
                      owner_token: str | None = None) -> dict[str, Any]:
-    """Only a minted Authorization admits, and the capability travels WITH it (P-01/R-01)."""
+    """Only a minted Authorization admits, and the capability travels WITH it (P-01/R-01).
+
+    IR-001: when the approver's anchor is supplied it is installed as the channel's trusted
+    record source, so admission verifies against the approval itself and not against the
+    caller's copy of it.
+    """
+    if trust_anchor is not None and hasattr(chan, "register_record_source"):
+        chan.register_record_source(trust_anchor.as_record_source())
     grant = grant_for(chan, auth)
     return chan.admit(fence, auth.request_id, auth.source_review_id,
                       grant=grant, scope=auth.scope, owner_token=owner_token)

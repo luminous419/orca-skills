@@ -132,7 +132,7 @@ _MISSING = object()
 
 
 def authorization(chan, request_id, review_id, scope=None, record_over=None,
-                  revoked=None, delegation=_MISSING):
+                  revoked=None, delegation=_MISSING, with_anchor=False):
     """Run the real approval chain: trust anchor -> authorize()."""
     import authority as auth_mod
     scope = dict(scope or SCOPE)
@@ -154,13 +154,33 @@ def authorization(chan, request_id, review_id, scope=None, record_over=None,
                  "scope": {**scope, "expected_main_sha": scope.get("expected_main_sha",
                                                                    MAIN_SHA),
                            "stop_after_report": True}}
-    return auth_mod.authorize(candidate, expected_main_sha=MAIN_SHA, trust_anchor=anchor)
+    auth = auth_mod.authorize(candidate, expected_main_sha=MAIN_SHA, trust_anchor=anchor)
+    return (auth, anchor) if with_anchor else auth
+
+
+def install_records(chan, records):
+    """Install the channel's trusted record source (IR-001).
+
+    The source is INDEPENDENT of whatever object the caller is holding: admission resolves
+    the authoritative record from here and compares the presented binding against it, so a
+    caller that edits its own copy -- digest included -- no longer matches.
+    """
+    if hasattr(chan, "register_record_source"):
+        store = dict(records)
+        chan.register_record_source(lambda rid: store.get(str(rid)))
+    return chan
 
 
 def grant(chan, request_id, review_id, scope=None, **kw):
-    """Mint a real admission grant: trust anchor -> authorize() -> grant_for()."""
+    """Mint a real admission grant: trust anchor -> authorize() -> grant_for().
+
+    The same canonical record is also installed as the channel's trusted record source, so
+    the two sides are independent copies of one approval rather than one mutable object.
+    """
     import authority as auth_mod
-    auth = authorization(chan, request_id, review_id, scope, **kw)
+    auth, anchor = authorization(chan, request_id, review_id, scope, with_anchor=True, **kw)
+    if _CANONICAL_TREE and hasattr(chan, "register_record_source"):
+        chan.register_record_source(anchor.as_record_source())
     return auth_mod.grant_for(chan, auth)
 
 
@@ -209,7 +229,10 @@ def clear_gate(chan, decision=None, authenticated_by="user (terminal session)", 
     if marker is None:
         return None
     if decision is None:
-        decision = ("verified_outcome" if marker.get("safety_transition")
+        # IR-003: a safety gate is cleared conservatively by default.  "verified_outcome" is
+        # only available when the marked write is actually the document on disk, which a halt
+        # that failed BEFORE its first replace can never satisfy.
+        decision = ("accept_and_remain_halted" if marker.get("safety_transition")
                     else "accept_current_state")
     record = recovery_record(doc, decision, **over)
     if _CANONICAL_TREE:
@@ -218,3 +241,33 @@ def clear_gate(chan, decision=None, authenticated_by="user (terminal session)", 
     return doc.reconcile_pending(reconciliation={
         "decided_by": record["decided_by"], "decision": "accept_current_state",
         "evidence": "offline prototype test"})
+
+
+def reissue(chan, request_id, effect_id, canonical_key, ordinal, *, nonce=None,
+            expires_at=4_000_000_000.0, install=True, install_key=None):
+    """An attempt-specific reissue authorization (IR-006).
+
+    A terminal failure is not permission for another attempt: a fresh one needs its own
+    record, naming this request, this canonical effect identity and the attempt ordinal, with
+    an unused nonce.  The record is installed on the channel's trusted record source under the
+    reissue key, so the ledger resolves it independently of the caller's copy.
+    """
+    record = {"request_id": str(request_id), "canonical_key": canonical_key,
+              "attempt_ordinal": int(ordinal),
+              "nonce": nonce or next_nonce(f"reissue-{request_id}-{effect_id}"),
+              "expires_at": expires_at}
+    if install and hasattr(chan, "register_record_source"):
+        existing = chan.record_source
+        key = install_key or f"{request_id}#reissue:{int(ordinal)}"
+
+        def source(rid, _existing=existing, _key=key, _record=dict(record)):
+            if str(rid) == _key:
+                return dict(_record)
+            return _existing(rid) if _existing is not None else None
+        chan.register_record_source(source)
+    return record
+
+
+def canonical_key_of(chan, request_id, effect_id):
+    eff = chan.snapshot()["requests"][request_id]["effects"][effect_id]
+    return eff["canonical_key"]

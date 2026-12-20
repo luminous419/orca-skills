@@ -7,7 +7,8 @@ from store import DurableDocument, Hooks
 from ports import FakeExternal, Barrier, DefinitiveRejection, TrustedObserver
 from executor import Executor, PAUSE_BEFORE_MARKER, PAUSE_AFTER_MARKER, StaleOwnerStopped
 from harness import (fresh_channel, SCOPE, MAIN_SHA, admit as admit_fixture,
-                     trusted_observer, OBSERVER_ID)
+                     trusted_observer, OBSERVER_ID, reissue as reissue_auth,
+                     canonical_key_of)
 
 
 class EffectBoundaryTests(unittest.TestCase):
@@ -189,9 +190,20 @@ class EffectBoundaryTests(unittest.TestCase):
             self.chan.snapshot()["requests"]["REQ-1"]["effects"]["E1"]["outcome"],
             ch.DEFINITIVELY_REJECTED)
         self.assertEqual(self.chan.snapshot()["channel_state"], ch.ACTIVE)
+        # Candidate 005 (IR-006): a terminal failure is not itself permission for another
+        # attempt.  A fresh one needs its own attempt-specific authorization, resolved from
+        # the trusted record source -- which is what this test now exercises before the
+        # reissue it always asserted.
+        fresh = reissue_auth(self.chan, "REQ-1", "E1",
+                             canonical_key_of(self.chan, "REQ-1", "E1"), 1)
         self.chan.record_intent(self.fence, "REQ-1", "E1", kind="pr_merge",
                                 target={"pr": 42}, expected_state={"state": "merged"},
-                                preconditions={"head_sha": MAIN_SHA})
+                                preconditions={"head_sha": MAIN_SHA},
+                                reissue=fresh, owner_token=self.token)
+        eff = self.chan.snapshot()["requests"]["REQ-1"]["effects"]["E1"]
+        self.assertEqual(len(eff["attempt_history"]), 1,
+                         "the previous attempt and its evidence are preserved")
+        self.assertEqual(eff["attempt_history"][0]["outcome"], ch.DEFINITIVELY_REJECTED)
 
     def test_conflicting_positive_results_halt(self):
         ex = self._executor()

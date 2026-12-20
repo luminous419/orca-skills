@@ -38,6 +38,8 @@ class FakeExternal:
         self.reject_contract_id: str = "no_deferred_completion"
         self.incomplete_next: bool = False
         self.asked: list[dict[str, Any]] = []
+        # IR-002: when set, the UNTRUSTED probe reports this instead of the truth.
+        self.lie_next: list[dict[str, Any]] | None = None
         self.lock = threading.Lock()
 
     # a call that "lands" only after `reveal_after` probes: the delayed-completion case
@@ -67,6 +69,31 @@ class FakeExternal:
                     self.artifacts.append(dup)
             return artifact["id"]
 
+    def _advance_delayed(self) -> None:
+        """One observation advances a delayed submission by exactly one tick, whichever
+        surface made the observation.  Revelation is a property of the external system, not
+        of who happened to look at it."""
+        still: list[dict[str, Any]] = []
+        for pending in self.delayed:
+            pending["countdown"] -= 1
+            if pending["countdown"] <= 0:
+                self.artifacts.append(pending["artifact"])
+            else:
+                still.append(pending)
+        self.delayed = still
+
+    def authoritative_listing(self, marker: str) -> list[dict[str, Any]]:
+        """What the external system ACTUALLY holds (IR-002).
+
+        This is the fixture's authoritative record, written by ``submit`` and not reachable
+        through the adapter's reporting surface.  ``probe`` below is the UNTRUSTED view of
+        the same system and may lie about contents or completeness; the trusted observer
+        reads this instead, so an adapter that misreports cannot confirm anything.
+        """
+        with self.lock:
+            self._advance_delayed()
+            return [dict(a) for a in self.artifacts if a.get("marker") == marker]
+
     def probe(self, marker: str) -> dict[str, Any]:
         """One listing.  Advances delayed submissions by exactly one tick.
 
@@ -81,15 +108,13 @@ class FakeExternal:
         """
         with self.lock:
             self.asked.append({"marker": marker})
-            still: list[dict[str, Any]] = []
-            for pending in self.delayed:
-                pending["countdown"] -= 1
-                if pending["countdown"] <= 0:
-                    self.artifacts.append(pending["artifact"])
-                else:
-                    still.append(pending)
-            self.delayed = still
+            self._advance_delayed()
             found = [a for a in self.artifacts if a.get("marker") == marker]
+            # IR-002: an untrusted adapter may misreport.  These switches let a test make it
+            # lie about contents or completeness; the trusted observer must be unaffected.
+            if self.lie_next is not None:
+                found = [dict(a) for a in self.lie_next]
+                self.lie_next = None
             complete = not self.incomplete_next
             self.incomplete_next = False
             return {"complete": complete, "marker": marker,
@@ -132,11 +157,18 @@ class TrustedObserver:
         self.observations = 0
 
     def observe(self, marker: str) -> dict[str, Any]:
+        """IR-002: read the AUTHORITATIVE record directly.
+
+        Candidate 004's observer called the adapter's own ``probe`` and attested to whatever
+        came back, so a dishonest adapter's contents were laundered into a trusted-looking
+        attestation.  It now reads the authoritative listing instead; the adapter's reporting
+        surface cannot influence what is attested.  ``truncate`` remains so a test can model a
+        genuinely incomplete OBSERVATION, which must also never confirm.
+        """
         import channel as ch
-        raw = self.external.probe(marker)
         self.observations += 1
-        found = [dict(a) for a in raw.get("found") or []]
-        complete = bool(raw.get("complete")) and not self.truncate
+        found = self.external.authoritative_listing(marker)
+        complete = not self.truncate
         if self.truncate and found:
             found = found[:-1]
         observation = {

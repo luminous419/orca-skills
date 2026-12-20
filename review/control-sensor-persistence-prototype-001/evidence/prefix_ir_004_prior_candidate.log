@@ -1,0 +1,299 @@
+FFFFFEE....F.FE.FFFFF..F..FFEEEEEEEEE
+======================================================================
+ERROR: test_a_revoked_record_disappears_from_the_source (test_ir_004_findings.IR001TrustedRecordTests.test_a_revoked_record_disappears_from_the_source)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_ir_004_findings.py", line 94, in test_a_revoked_record_disappears_from_the_source
+    self.chan.register_record_source(revoked.as_record_source())
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'Channel' object has no attribute 'register_record_source'
+
+======================================================================
+ERROR: test_admission_without_any_trusted_record_source_is_refused (test_ir_004_findings.IR001TrustedRecordTests.test_admission_without_any_trusted_record_source_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_ir_004_findings.py", line 77, in test_admission_without_any_trusted_record_source_is_refused
+    self.chan.register_record_source(None)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'Channel' object has no attribute 'register_record_source'
+
+======================================================================
+ERROR: test_a_forged_receipt_cannot_disarm_a_safety_gate (test_ir_004_findings.IR003RecoveryGateTests.test_a_forged_receipt_cannot_disarm_a_safety_gate)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_ir_004_findings.py", line 230, in test_a_forged_receipt_cannot_disarm_a_safety_gate
+    refusal(self, RecoveryRequired, "SAFETY_GATE_NEEDS_VERIFIED_RECOVERY",
+  File "<candidate>/tests/test_ir_004_findings.py", line 29, in refusal
+    fn(*args, **kw)
+TypeError: DurableDocument.clear_gate() got an unexpected keyword argument 'receipt'
+
+======================================================================
+ERROR: test_a_record_whose_own_ordinal_disagrees_with_the_history_is_refused (test_ir_004_findings.IR006ReissueAuthorityTests.test_a_record_whose_own_ordinal_disagrees_with_the_history_is_refused)
+Installed where this attempt looks for it, but declaring the wrong ordinal: the
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_ir_004_findings.py", line 448, in test_a_record_whose_own_ordinal_disagrees_with_the_history_is_refused
+    refusal(self, ch.NoApproval, "REISSUE_ORDINAL_MISMATCH",
+  File "<candidate>/tests/test_ir_004_findings.py", line 29, in refusal
+    fn(*args, **kw)
+  File "<candidate>/tests/test_ir_004_findings.py", line 405, in _intend_again
+    return self.chan.record_intent(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: Channel.record_intent() got an unexpected keyword argument 'reissue'
+
+======================================================================
+ERROR: test_a_reissue_authorization_for_another_ordinal_is_not_this_attempts_record (test_ir_004_findings.IR006ReissueAuthorityTests.test_a_reissue_authorization_for_another_ordinal_is_not_this_attempts_record)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_ir_004_findings.py", line 439, in test_a_reissue_authorization_for_another_ordinal_is_not_this_attempts_record
+    refusal(self, ch.NoApproval, "NO_AUTHORITATIVE_REISSUE_RECORD",
+  File "<candidate>/tests/test_ir_004_findings.py", line 29, in refusal
+    fn(*args, **kw)
+  File "<candidate>/tests/test_ir_004_findings.py", line 405, in _intend_again
+    return self.chan.record_intent(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: Channel.record_intent() got an unexpected keyword argument 'reissue'
+
+======================================================================
+ERROR: test_a_reissue_for_a_different_logical_effect_is_refused (test_ir_004_findings.IR006ReissueAuthorityTests.test_a_reissue_for_a_different_logical_effect_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_ir_004_findings.py", line 433, in test_a_reissue_for_a_different_logical_effect_is_refused
+    refusal(self, ch.NoApproval, "REISSUE_EFFECT_MISMATCH",
+  File "<candidate>/tests/test_ir_004_findings.py", line 29, in refusal
+    fn(*args, **kw)
+  File "<candidate>/tests/test_ir_004_findings.py", line 405, in _intend_again
+    return self.chan.record_intent(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: Channel.record_intent() got an unexpected keyword argument 'reissue'
+
+======================================================================
+ERROR: test_a_reissue_nonce_cannot_be_replayed (test_ir_004_findings.IR006ReissueAuthorityTests.test_a_reissue_nonce_cannot_be_replayed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_ir_004_findings.py", line 468, in test_a_reissue_nonce_cannot_be_replayed
+    self._intend_again(reissue=record)
+  File "<candidate>/tests/test_ir_004_findings.py", line 405, in _intend_again
+    return self.chan.record_intent(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: Channel.record_intent() got an unexpected keyword argument 'reissue'
+
+======================================================================
+ERROR: test_a_revoked_reissue_authorization_is_refused (test_ir_004_findings.IR006ReissueAuthorityTests.test_a_revoked_reissue_authorization_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_ir_004_findings.py", line 462, in test_a_revoked_reissue_authorization_is_refused
+    refusal(self, ch.NoApproval, "REISSUE_REVOKED",
+  File "<candidate>/tests/test_ir_004_findings.py", line 29, in refusal
+    fn(*args, **kw)
+  File "<candidate>/tests/test_ir_004_findings.py", line 405, in _intend_again
+    return self.chan.record_intent(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: Channel.record_intent() got an unexpected keyword argument 'reissue'
+
+======================================================================
+ERROR: test_an_expired_reissue_authorization_is_refused (test_ir_004_findings.IR006ReissueAuthorityTests.test_an_expired_reissue_authorization_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_ir_004_findings.py", line 455, in test_an_expired_reissue_authorization_is_refused
+    refusal(self, ch.NoApproval, "REISSUE_EXPIRED",
+  File "<candidate>/tests/test_ir_004_findings.py", line 29, in refusal
+    fn(*args, **kw)
+  File "<candidate>/tests/test_ir_004_findings.py", line 405, in _intend_again
+    return self.chan.record_intent(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: Channel.record_intent() got an unexpected keyword argument 'reissue'
+
+======================================================================
+ERROR: test_an_uncertain_outcome_is_not_reissuable_at_all (test_ir_004_findings.IR006ReissueAuthorityTests.test_an_uncertain_outcome_is_not_reissuable_at_all)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_ir_004_findings.py", line 482, in test_an_uncertain_outcome_is_not_reissuable_at_all
+    refusal(self, ch.MutationForbidden, "CHANNEL_STATE:halted_unknown_effect",
+  File "<candidate>/tests/test_ir_004_findings.py", line 29, in refusal
+    fn(*args, **kw)
+  File "<candidate>/tests/test_ir_004_findings.py", line 405, in _intend_again
+    return self.chan.record_intent(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: Channel.record_intent() got an unexpected keyword argument 'reissue'
+
+======================================================================
+ERROR: test_positive_control_a_fresh_authorization_permits_exactly_one_new_attempt (test_ir_004_findings.IR006ReissueAuthorityTests.test_positive_control_a_fresh_authorization_permits_exactly_one_new_attempt)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_ir_004_findings.py", line 490, in test_positive_control_a_fresh_authorization_permits_exactly_one_new_attempt
+    self._intend_again(reissue=record)
+  File "<candidate>/tests/test_ir_004_findings.py", line 405, in _intend_again
+    return self.chan.record_intent(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: Channel.record_intent() got an unexpected keyword argument 'reissue'
+
+======================================================================
+ERROR: test_the_original_grant_does_not_authorise_the_next_attempt (test_ir_004_findings.IR006ReissueAuthorityTests.test_the_original_grant_does_not_authorise_the_next_attempt)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_ir_004_findings.py", line 427, in test_the_original_grant_does_not_authorise_the_next_attempt
+    refusal(self, ch.NoApproval, "NO_AUTHORITATIVE_REISSUE_RECORD",
+  File "<candidate>/tests/test_ir_004_findings.py", line 29, in refusal
+    fn(*args, **kw)
+  File "<candidate>/tests/test_ir_004_findings.py", line 405, in _intend_again
+    return self.chan.record_intent(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: Channel.record_intent() got an unexpected keyword argument 'reissue'
+
+======================================================================
+FAIL: test_a_consistently_mutated_binding_no_longer_passes (test_ir_004_findings.IR001TrustedRecordTests.test_a_consistently_mutated_binding_no_longer_passes)
+The residual hole candidate 004 left: it recomputed the digest from the binding
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_ir_004_findings.py", line 51, in test_a_consistently_mutated_binding_no_longer_passes
+    refusal(self, ch.NoApproval, "BINDING_NOT_THE_AUTHORITATIVE_RECORD:allowed_targets",
+  File "<candidate>/tests/test_ir_004_findings.py", line 28, in refusal
+    with case.assertRaises(exc_type) as ctx:
+AssertionError: NoApproval not raised
+
+======================================================================
+FAIL: test_a_consistently_mutated_operation_list_no_longer_passes (test_ir_004_findings.IR001TrustedRecordTests.test_a_consistently_mutated_operation_list_no_longer_passes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_ir_004_findings.py", line 62, in test_a_consistently_mutated_operation_list_no_longer_passes
+    refusal(self, ch.NoApproval, "BINDING_NOT_THE_AUTHORITATIVE_RECORD:allowed_operations",
+  File "<candidate>/tests/test_ir_004_findings.py", line 28, in refusal
+    with case.assertRaises(exc_type) as ctx:
+AssertionError: NoApproval not raised
+
+======================================================================
+FAIL: test_a_consistently_mutated_risk_class_no_longer_passes (test_ir_004_findings.IR001TrustedRecordTests.test_a_consistently_mutated_risk_class_no_longer_passes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_ir_004_findings.py", line 71, in test_a_consistently_mutated_risk_class_no_longer_passes
+    refusal(self, ch.NoApproval, "BINDING_NOT_THE_AUTHORITATIVE_RECORD:risk_class",
+  File "<candidate>/tests/test_ir_004_findings.py", line 28, in refusal
+    with case.assertRaises(exc_type) as ctx:
+AssertionError: NoApproval not raised
+
+======================================================================
+FAIL: test_a_precondition_the_approval_declared_is_enforced_not_merely_carried (test_ir_004_findings.IR001TrustedRecordTests.test_a_precondition_the_approval_declared_is_enforced_not_merely_carried)
+Isolated from the target-head gate on purpose.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_ir_004_findings.py", line 112, in test_a_precondition_the_approval_declared_is_enforced_not_merely_carried
+    refusal(self, ch.OutOfScope, "PRECONDITION_NOT_AS_APPROVED:head_sha",
+  File "<candidate>/tests/test_ir_004_findings.py", line 28, in refusal
+    with case.assertRaises(exc_type) as ctx:
+AssertionError: OutOfScope not raised
+
+======================================================================
+FAIL: test_a_record_the_approver_does_not_hold_is_refused (test_ir_004_findings.IR001TrustedRecordTests.test_a_record_the_approver_does_not_hold_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_ir_004_findings.py", line 85, in test_a_record_the_approver_does_not_hold_is_refused
+    refusal(self, ch.NoApproval, "NO_AUTHORITATIVE_RECORD",
+  File "<candidate>/tests/test_ir_004_findings.py", line 28, in refusal
+    with case.assertRaises(exc_type) as ctx:
+AssertionError: NoApproval not raised
+
+======================================================================
+FAIL: test_an_adapters_completeness_claim_cannot_make_a_listing_complete (test_ir_004_findings.IR002IndependentEvidenceTests.test_an_adapters_completeness_claim_cannot_make_a_listing_complete)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_ir_004_findings.py", line 178, in test_an_adapters_completeness_claim_cannot_make_a_listing_complete
+    self.assertEqual(self._effect_outcome(), ch.CONFIRMED,
+AssertionError: 'issued_or_uncertain' != 'confirmed'
+- issued_or_uncertain
++ confirmed
+ : completeness is a property of the OBSERVATION, not of the adapter
+
+======================================================================
+FAIL: test_a_citation_that_disagrees_with_the_document_on_disk_is_refused (test_ir_004_findings.IR003RecoveryGateTests.test_a_citation_that_disagrees_with_the_document_on_disk_is_refused)
+``verified_outcome`` used to compare the operator's claim only against the marker,
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_ir_004_findings.py", line 239, in test_a_citation_that_disagrees_with_the_document_on_disk_is_refused
+    exc = refusal(self, RecoveryRequired, "RECOVERY_", chan.doc.reconcile_pending,
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<candidate>/tests/test_ir_004_findings.py", line 28, in refusal
+    with case.assertRaises(exc_type) as ctx:
+AssertionError: RecoveryRequired not raised
+
+======================================================================
+FAIL: test_positive_control_authenticated_recovery_commits_the_safe_state (test_ir_004_findings.IR003RecoveryGateTests.test_positive_control_authenticated_recovery_commits_the_safe_state)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_ir_004_findings.py", line 263, in test_positive_control_authenticated_recovery_commits_the_safe_state
+    self.assertTrue(state.get("halt_latched"))
+AssertionError: None is not true
+
+======================================================================
+FAIL: test_the_lower_level_clear_cannot_disarm_a_safety_gate (test_ir_004_findings.IR003RecoveryGateTests.test_the_lower_level_clear_cannot_disarm_a_safety_gate)
+Candidate 004 exposed ``clear_gate()`` with no argument at all.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_ir_004_findings.py", line 224, in test_the_lower_level_clear_cannot_disarm_a_safety_gate
+    refusal(self, RecoveryRequired, "SAFETY_GATE_NEEDS_VERIFIED_RECOVERY",
+  File "<candidate>/tests/test_ir_004_findings.py", line 28, in refusal
+    with case.assertRaises(exc_type) as ctx:
+AssertionError: RecoveryRequired not raised
+
+======================================================================
+FAIL: test_a_rollback_to_exactly_the_renewal_instant_also_fails_closed (test_ir_004_findings.IR004ClockTests.test_a_rollback_to_exactly_the_renewal_instant_also_fails_closed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_ir_004_findings.py", line 287, in test_a_rollback_to_exactly_the_renewal_instant_also_fails_closed
+    self.assertFalse(self.chan.lease_live(self.chan.snapshot()))
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_a_small_rollback_just_past_the_last_renewal_fails_closed (test_ir_004_findings.IR004ClockTests.test_a_small_rollback_just_past_the_last_renewal_fails_closed)
+The boundary candidate 004 missed: a rollback small enough to leave the elapsed
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_ir_004_findings.py", line 280, in test_a_small_rollback_just_past_the_last_renewal_fails_closed
+    refusal(self, ch.LeaseExpired, "LEASE_NOT_LIVE",
+  File "<candidate>/tests/test_ir_004_findings.py", line 28, in refusal
+    with case.assertRaises(exc_type) as ctx:
+AssertionError: LeaseExpired not raised
+
+======================================================================
+FAIL: test_an_admission_cannot_ride_an_invalid_clock_either (test_ir_004_findings.IR004ClockTests.test_an_admission_cannot_ride_an_invalid_clock_either)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_ir_004_findings.py", line 291, in test_an_admission_cannot_ride_an_invalid_clock_either
+    refusal(self, ch.LeaseExpired, "LEASE_NOT_LIVE",
+  File "<candidate>/tests/test_ir_004_findings.py", line 28, in refusal
+    with case.assertRaises(exc_type) as ctx:
+AssertionError: LeaseExpired not raised
+
+======================================================================
+FAIL: test_a_recovery_observation_does_not_erase_the_stop (test_ir_004_findings.IR005ExplicitStopTests.test_a_recovery_observation_does_not_erase_the_stop)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_ir_004_findings.py", line 371, in test_a_recovery_observation_does_not_erase_the_stop
+    self.assertTrue(reopened.snapshot().get("halt_latched"))
+AssertionError: None is not true
+
+======================================================================
+FAIL: test_resolving_an_effect_does_not_resume_an_explicitly_halted_channel (test_ir_004_findings.IR005ExplicitStopTests.test_resolving_an_effect_does_not_resume_an_explicitly_halted_channel)
+Candidate 004 recomputed the channel state from effect outcomes alone, so an
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_ir_004_findings.py", line 337, in test_resolving_an_effect_does_not_resume_an_explicitly_halted_channel
+    self.assertEqual(self.chan.snapshot()["channel_state"], ch.HALTED,
+AssertionError: 'halted_unknown_effect' != 'halted'
+- halted_unknown_effect
++ halted
+ : an outstanding effect must not overwrite an explicit STOP
+
+======================================================================
+FAIL: test_a_previous_failure_is_not_permission_for_a_new_attempt (test_ir_004_findings.IR006ReissueAuthorityTests.test_a_previous_failure_is_not_permission_for_a_new_attempt)
+Behaviour-based, so it runs on the predecessor candidate too: the call below uses
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_ir_004_findings.py", line 415, in test_a_previous_failure_is_not_permission_for_a_new_attempt
+    with self.assertRaises(ch.ChannelError) as ctx:
+AssertionError: ChannelError not raised
+
+----------------------------------------------------------------------
+Ran 37 tests in 1.318s
+
+FAILED (failures=15, errors=12)

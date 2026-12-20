@@ -441,9 +441,24 @@ class Channel:
         # R-01: fixture revocation list, keyed by approval nonce.  A real deployment would
         # resolve this from the authoritative record store; here it is injected.
         self.revoked_nonces: set[str] = set()
+        # IR-001: the INDEPENDENTLY INJECTED trusted record source.  Candidate 004 verified a
+        # grant only against itself -- it recomputed the digest from the binding the caller
+        # held -- so a caller that mutated the binding AND recomputed the digest passed every
+        # check.  Admission now resolves the authoritative record for the request id from
+        # here and compares field by field, so the caller's copy is never the authority.
+        self.record_source: Any = None
         # R-02: observers this channel independently trusts.  The SUBMIT adapter is never
         # one of them: an adapter may be trusted to be deterministic, never to be honest.
         self.trusted_observers: dict[str, Any] = {}
+
+    def register_record_source(self, source: Any) -> None:
+        """Install the trusted record source (IR-001).
+
+        ``source(request_id)`` returns the canonical authorization record the approver holds,
+        or ``None``.  It is a FIXTURE: no credential, key or service is involved, and this
+        models only the behaviour an authoritative record store would have to exhibit.
+        """
+        self.record_source = source
 
     def trust_observer(self, observer_id: str, secret: str) -> None:
         """Register an independently trusted observation source (fixture).
@@ -651,12 +666,23 @@ class Channel:
 
     # -- ownership ---------------------------------------------------------
     def lease_live(self, state: dict[str, Any]) -> bool:
+        """IR-004: a lease is live only on an UNAMBIGUOUS time observation.
+
+        Candidate 004 refused a large rollback only because the result still looked expired.
+        A SMALL rollback -- now slightly earlier than the last renewal -- produced a negative
+        elapsed time and therefore looked live, so an invalid clock reading could extend
+        authority at exactly the boundary that matters.  Any observation at or before the
+        recorded renewal is now treated as ambiguous and fails closed.
+        """
         owner = state["owner"]
         if not owner["owner_id"]:
             return False
         if owner["renewed_at"] < self.boot_at:
             return False            # predates boot: lapsed-but-unproven, never "alive"
-        return (self.clock.time() - owner["renewed_at"]) < owner["lease_seconds"]
+        now = self.clock.time()
+        if now < owner["renewed_at"]:
+            return False            # the clock went backwards: ambiguous, never "alive"
+        return (now - owner["renewed_at"]) < owner["lease_seconds"]
 
     def claim(self, owner_id: str) -> dict[str, Any]:
         """Takeover installs a strictly greater fence in the same transaction (I3)."""
@@ -735,6 +761,23 @@ class Channel:
             raise NoApproval(
                 f"GRANT_REVIEW_MISMATCH:{b['source_review_id']}!={review_id}")
         chan = state["channel"]
+        # IR-001: self-consistency is not authority.  A caller that edits the binding AND
+        # recomputes its digest is still self-consistent, so the authoritative record is
+        # resolved INDEPENDENTLY and the binding must equal it field by field.
+        if self.record_source is None:
+            raise NoApproval(
+                "NO_TRUSTED_RECORD_SOURCE:admission cannot verify a grant against anything")
+        authoritative = self.record_source(str(request_id))
+        if not authoritative:
+            raise NoApproval(f"NO_AUTHORITATIVE_RECORD:{request_id}")
+        canon_authoritative = canonical_binding(authoritative)
+        canon_presented = canonical_binding(b)
+        for name in GRANT_FIELDS:
+            if canon_presented[name] != canon_authoritative[name]:
+                raise NoApproval(
+                    f"BINDING_NOT_THE_AUTHORITATIVE_RECORD:{name}")
+        if b.get("approval_digest") != digest_of(canon_authoritative):
+            raise NoApproval("APPROVAL_DIGEST_NOT_THE_RECORD")
         if b["type"] not in TYPE_OPERATIONS:
             raise NoApproval(f"GRANT_UNKNOWN_TYPE:{b['type']!r}")
         if not set(b["allowed_operations"]) <= set(TYPE_OPERATIONS[b["type"]]):
@@ -894,6 +937,12 @@ class Channel:
         if wanted not in permitted:
             raise OutOfScope(f"TARGET_NOT_PERMITTED:{wanted}")
         pre = normalize_preconditions(kind, preconditions)
+        # IR-001: preconditions the approval DECLARED are enforced, not merely carried.
+        approved_pre = auth.get("preconditions") or {}
+        for key, value in approved_pre.items():
+            if pre.get(key) != value:
+                raise OutOfScope(
+                    f"PRECONDITION_NOT_AS_APPROVED:{key}:{pre.get(key)!r}!={value!r}")
         baseline = auth.get("approval_baseline_sha")
         target_head = auth.get("target_head_sha")
         if pre.get("head_sha") is not None and pre["head_sha"] != target_head:
@@ -923,17 +972,71 @@ class Channel:
                     for eid, eff in rec["effects"].items()
                     if eff["outcome"] in (ISSUED_OR_UNCERTAIN, CONFLICTING)
                     or (eff.get("conflict_seen") and not eff.get("conflict_reconciled"))]
+        # IR-005: an EXPLICIT stop is latched and lives in its own field.  Candidate 004
+        # recomputed ``channel_state`` from effect outcomes alone, so an explicit halt raised
+        # while an effect was outstanding was overwritten by halted_unknown_effect and then
+        # promoted back to active once that effect resolved -- an independent STOP erased by
+        # attempt-induced uncertainty.  The latch is never cleared here.
+        latched = bool(state.get("halt_latched")) or bool(state.get("activation_barred"))
+        if latched:
+            if state["channel_state"] not in (HALTED, FROZEN):
+                state["channel_state"] = HALTED
+            return
         if blocking:
-            if not state.get("activation_barred"):
-                state["channel_state"] = HALTED_UNKNOWN_EFFECT
-        elif (state["channel_state"] == HALTED_UNKNOWN_EFFECT
-                and not state.get("activation_barred")):
+            state["channel_state"] = HALTED_UNKNOWN_EFFECT
+        elif state["channel_state"] == HALTED_UNKNOWN_EFFECT:
             state["channel_state"] = ACTIVE
+
+    def _check_reissue(self, state: dict[str, Any], request_id: str, effect_id: str,
+                       key: str, prior: dict[str, Any],
+                       reissue: dict[str, Any] | None) -> dict[str, Any]:
+        """IR-006: a terminal FAILURE does not authorise another attempt.
+
+        Candidate 004 let any effect whose outcome was ``not_issued_proven`` or
+        ``definitively_rejected`` be re-intended under the ORIGINAL grant: the previous
+        failure was itself the permission.  A fresh attempt now needs its own authorization,
+        resolved from the trusted record source, naming this exact request, this canonical
+        effect identity and the attempt ordinal it authorises, with an unused nonce.
+        """
+        if self.record_source is None:
+            raise NoApproval("NO_TRUSTED_RECORD_SOURCE:a reissue cannot be authorised")
+        if not reissue:
+            raise NoApproval(
+                f"REISSUE_NOT_AUTHORISED:{effect_id}:a terminal failure is not permission")
+        authoritative = self.record_source(
+            f"{request_id}#reissue:{len(prior.get('attempt_history') or []) + 1}")
+        if not authoritative:
+            raise NoApproval(f"NO_AUTHORITATIVE_REISSUE_RECORD:{effect_id}")
+        for field_name in ("request_id", "canonical_key", "attempt_ordinal", "nonce",
+                           "expires_at"):
+            if authoritative.get(field_name) in (None, "", [], {}):
+                raise NoApproval(f"REISSUE_RECORD_INCOMPLETE:{field_name}")
+            if reissue.get(field_name) != authoritative.get(field_name):
+                raise NoApproval(f"REISSUE_NOT_THE_AUTHORITATIVE_RECORD:{field_name}")
+        if str(authoritative["request_id"]) != str(request_id):
+            raise NoApproval(
+                f"REISSUE_REQUEST_MISMATCH:{authoritative['request_id']}!={request_id}")
+        if authoritative["canonical_key"] != key:
+            raise NoApproval("REISSUE_EFFECT_MISMATCH:this is not that logical effect")
+        expected_ordinal = len(prior.get("attempt_history") or []) + 1
+        if int(authoritative["attempt_ordinal"]) != expected_ordinal:
+            raise NoApproval(
+                f"REISSUE_ORDINAL_MISMATCH:{authoritative['attempt_ordinal']}!="
+                f"{expected_ordinal}")
+        if float(authoritative["expires_at"]) <= float(self.clock.time()):
+            raise NoApproval(f"REISSUE_EXPIRED:{authoritative['expires_at']}")
+        if str(authoritative["nonce"]) in self.revoked_nonces:
+            raise NoApproval(f"REISSUE_REVOKED:{authoritative['nonce']}")
+        used = state.get("used_nonces") or {}
+        if str(authoritative["nonce"]) in used:
+            raise NoApproval(f"REISSUE_REPLAYED:{authoritative['nonce']}")
+        return dict(authoritative)
 
     def record_intent(self, fence: int, request_id: str, effect_id: str, *,
                       kind: str, target: dict[str, Any],
                       expected_state: dict[str, Any],
                       preconditions: dict[str, Any] | None = None,
+                      reissue: dict[str, Any] | None = None,
                       owner_token: str | None = None) -> dict[str, Any]:
         def mutate(state):
             self._assert_mutation_allowed(state)
@@ -943,6 +1046,8 @@ class Channel:
             self._assert_in_scope(rec, kind, target, preconditions)
             keys = dict(rec.get("effect_keys") or {})
             key = canonical_effect_key(kind, target, expected_state, preconditions)
+            reissue_record = None
+            history: list[dict[str, Any]] = []
             prior_id = keys.get(key)
             if prior_id is not None and prior_id != effect_id:
                 prior = effects.get(prior_id, {})
@@ -951,6 +1056,8 @@ class Channel:
                     raise MutationForbidden(
                         f"DUPLICATE_CANONICAL_EFFECT:{effect_id}~{prior_id}:"
                         f"{prior.get('outcome')}")
+                reissue_record = self._check_reissue(state, request_id, effect_id, key,
+                                                     prior, reissue)
             if effect_id in effects:
                 prior = effects[effect_id]
                 if prior["outcome"] not in FRESH_EFFECT_ALLOWED_FROM:
@@ -958,6 +1065,26 @@ class Channel:
                         f"EFFECT_NOT_REISSUABLE:{effect_id}:{prior['outcome']}")
                 if prior.get("conflict_seen") and not prior.get("conflict_reconciled"):
                     raise ConflictUnresolved(f"CONFLICT_STANDS:{effect_id}")
+                if reissue_record is None:
+                    reissue_record = self._check_reissue(state, request_id, effect_id, key,
+                                                         prior, reissue)
+                # IR-006: the previous attempt and its evidence are PRESERVED, never
+                # overwritten, so a reissue cannot erase what the earlier one recorded.
+                history = list(prior.get("attempt_history") or [])
+                history.append({
+                    "attempt_id": prior.get("attempt_id"),
+                    "marked_attempt_id": prior.get("marked_attempt_id"),
+                    "outcome": prior.get("outcome"),
+                    "probes": list(prior.get("probes") or []),
+                    "artifact": prior.get("artifact"),
+                    "dispatch_consumed": bool(prior.get("dispatch_consumed")),
+                    "conflict_seen": bool(prior.get("conflict_seen")),
+                    "superseded_at": self.clock.time(),
+                })
+            if reissue_record is not None:
+                used = dict(state.get("used_nonces") or {})
+                used[str(reissue_record["nonce"])] = f"{request_id}#{effect_id}"
+                state["used_nonces"] = used
             attempt = str(uuid.uuid4().hex)            # unique attempt identity per intent
             effects[effect_id] = {
                 "kind": kind, "target": dict(target),
@@ -969,6 +1096,11 @@ class Channel:
                 "issue_attempted": False,
                 "outcome": PENDING,
                 "probes": [], "artifact": None,
+                "attempt_history": history,
+                "reissue_authorization": (
+                    {"nonce": reissue_record["nonce"],
+                     "attempt_ordinal": reissue_record["attempt_ordinal"]}
+                    if reissue_record else None),
             }
             keys[key] = effect_id
             rec["effects"] = effects; rec["effect_keys"] = keys
@@ -1111,8 +1243,9 @@ class Channel:
                 safe["halt_reason"] = f"recovery:{reconciliation['decision']}"
                 safe["halted_at"] = self.clock.time()
                 safe["recovered_by"] = authenticated_by
+                safe["halt_latched"] = True                       # IR-005
                 self.doc.commit(safe, previous=current, safety_transition=True)
-            self.doc.clear_gate()
+            self.doc.clear_gate(receipt=self.doc._recovery_receipt)
             return marker
 
     def _verified_citation(self, eff: dict[str, Any], probe_ref: str) -> dict[str, Any]:
@@ -1405,6 +1538,10 @@ class Channel:
             state["channel_state"] = HALTED
             state["halt_reason"] = reason
             state["halted_at"] = self.clock.time()
+            # IR-005: latch it, so no later recomputation from effect outcomes can erase an
+            # explicit STOP.  Nothing in this prototype clears the latch: resuming is a
+            # separate, authenticated decision that is deliberately out of scope here.
+            state["halt_latched"] = True
             return state
         with self.doc.section.locked():
             state = self.doc.read()

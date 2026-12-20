@@ -280,6 +280,9 @@ class DurableDocument:
         self.hooks = hooks or Hooks()
         self.section = FileCriticalSection(self.current, clock=clock)
         self._replaced_in_commit = False
+        # IR-003: minted by validate_recovery once the citation has been checked against the
+        # marker and against the document on disk.  Only that object clears a safety gate.
+        self._recovery_receipt: Any = None
 
     # -- recovery gate -----------------------------------------------------
     def pending_marker(self) -> dict[str, Any] | None:
@@ -339,7 +342,7 @@ class DurableDocument:
         ``Channel.reconcile_recovery``); this method never writes a generation itself.
         """
         marker = self.validate_recovery(reconciliation, authenticated_by=authenticated_by)
-        self._clear_pending()
+        self.clear_gate(receipt=self._recovery_receipt)
         return marker
 
     def validate_recovery(self, reconciliation: dict[str, Any], *,
@@ -383,6 +386,30 @@ class DurableDocument:
                 raise RecoveryRequired(
                     f"RECOVERY_STATE_NOT_THE_SAFE_ONE:{ev['observed_channel_state']}!="
                     f"{marker.get('channel_state')}")
+            # IR-003: the operator's citation is a CLAIM.  Check it against the document that
+            # is actually on disk, so "verified" means verified rather than asserted.
+            actual = self.read_unverified_current()
+            if actual is None:
+                raise RecoveryRequired("RECOVERY_NO_DOCUMENT_TO_VERIFY")
+            if int(actual.get("generation", -1)) != int(ev["generation"]):
+                raise RecoveryRequired(
+                    f"RECOVERY_GENERATION_NOT_ON_DISK:{actual.get('generation')}!="
+                    f"{ev['generation']}")
+            if int(actual.get("owner", {}).get("fence", -1)) != int(ev["fence"]):
+                raise RecoveryRequired(
+                    f"RECOVERY_FENCE_NOT_ON_DISK:"
+                    f"{actual.get('owner', {}).get('fence')}!={ev['fence']}")
+            if digest_of(actual) != marker.get("marker_digest"):
+                raise RecoveryRequired(
+                    "RECOVERY_DOCUMENT_IS_NOT_THE_MARKED_ONE:the write the gate is about is "
+                    "not the document on disk")
+            if actual.get("channel_state") != ev["observed_channel_state"]:
+                raise RecoveryRequired(
+                    f"RECOVERY_STATE_NOT_ON_DISK:{actual.get('channel_state')}!="
+                    f"{ev['observed_channel_state']}")
+            self._recovery_receipt = object()
+        elif decision == "accept_and_remain_halted":
+            self._recovery_receipt = object()
         return marker
 
     def read_unverified_current(self) -> dict[str, Any] | None:
@@ -390,8 +417,22 @@ class DurableDocument:
         use only: a caller must NOT treat this as authority."""
         return _read_doc(self.current)
 
-    def clear_gate(self) -> None:
-        """Clear the gate after the safe state has been durably committed."""
+    def clear_gate(self, *, receipt: Any = None) -> None:
+        """Clear the gate after the safe state has been durably committed.
+
+        IR-003: candidate 004 left this reachable with no argument at all, so a lower-level
+        caller could disarm a SAFETY gate without any authentication or verification.  A
+        safety marker now requires the receipt that ``validate_recovery`` issues, which is
+        minted only after the operator's citation has been checked against the marker AND
+        against the document actually on disk.
+        """
+        marker = self.pending_marker()
+        if marker is not None and marker.get("safety_transition"):
+            if receipt is None or receipt is not self._recovery_receipt:
+                raise RecoveryRequired(
+                    "SAFETY_GATE_NEEDS_VERIFIED_RECOVERY:a safety gate cannot be cleared "
+                    "without a verified recovery receipt")
+        self._recovery_receipt = None
         self._clear_pending()
 
     # -- identity watermark ------------------------------------------------
