@@ -69,6 +69,19 @@ portability measure and is **not** evidence about macOS durability.
 | the ten counterexamples vs ORIGINAL (`evidence/prefix_findings_original_snapshot.log`) | `Ran 26` `FAILED (failures=24)` |
 | candidate, full suite x3 (`evidence/candidate_full_run_{1,2,3}.log`) | `Ran 84` `OK` each |
 | candidate, per module | findings 26, storage 19, ownership 16, authority 12, effect boundary 11 — all OK |
+| fake-effect counts, both trees (`evidence/effect_counts_{original,candidate}.log`) | see below |
+
+### Fake-effect counts, measured rather than asserted
+
+`candidate/tests/effect_counts_probe.py` runs the four unsafe sequences against each tree and
+counts what the in-memory fake actually received:
+
+| sequence | original | candidate |
+|---|---|---|
+| P-01 merge under a VERIFY_ONLY request | completed, **1** merge call | refused `OutOfScope`, **0** calls |
+| P-02 effect after the request completed | completion accepted, **1** call | refused `InvalidTransition` at completion |
+| P-08 effect on an expired lease | completed, **1** call | refused `LeaseExpired`, **0** calls |
+| P-10 same logical effect under a new id | completed, **2** calls / **2** artifacts | refused, **1** call / **1** artifact |
 
 84 = the 58 original tests (none deleted) + 26 new counterexamples. Two of the 26 pass
 against the original as well and are reported as such rather than claimed as finds:

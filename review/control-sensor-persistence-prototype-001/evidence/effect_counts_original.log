@@ -1,0 +1,10 @@
+P-01 merge under VERIFY_ONLY: completed without refusal
+   fake merge calls: 1
+P-02 direct completion: accepted; state = completed
+P-02 effect after completion: completed without refusal
+   fake calls after completion: 1
+P-08 issue on an expired lease: completed without refusal
+   fake calls with an expired lease: 1
+P-10 outcome of E1: confirmed
+P-10 same effect under a new id: completed without refusal
+   fake calls total: 2 | artifacts with that marker: 2
