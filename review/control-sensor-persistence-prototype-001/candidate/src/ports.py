@@ -33,7 +33,11 @@ class FakeExternal:
         self.calls: list[dict[str, Any]] = []
         self.delayed: list[dict[str, Any]] = []
         self.reject_next: str | None = None
+        # The contract the adapter claims.  "no_deferred_completion" is the only one the
+        # ledger recognises; anything else decides nothing (R-02).
+        self.reject_contract_id: str = "no_deferred_completion"
         self.incomplete_next: bool = False
+        self.asked: list[dict[str, Any]] = []
         self.lock = threading.Lock()
 
     # a call that "lands" only after `reveal_after` probes: the delayed-completion case
@@ -44,7 +48,10 @@ class FakeExternal:
             if self.reject_next is not None:
                 contract = self.reject_next
                 self.reject_next = None
-                raise DefinitiveRejection(contract)
+                exc = DefinitiveRejection(contract)
+                exc.contract_id = self.reject_contract_id
+                exc.attempt_id = artifact.get("attempt_id")
+                raise exc
             stamped = dict(artifact)
             stamped.setdefault("kind", kind)
             for key, value in target.items():
@@ -60,14 +67,20 @@ class FakeExternal:
                     self.artifacts.append(dup)
             return artifact["id"]
 
-    def probe(self, marker: str, *, attempt_id: str | None = None) -> dict[str, Any]:
-        """One complete listing.  Advances delayed submissions by exactly one tick.
+    def probe(self, marker: str) -> dict[str, Any]:
+        """One listing.  Advances delayed submissions by exactly one tick.
 
-        The result now states what question was asked (``marker``), where the answer came
-        from (``source``) and whether the listing was complete, so the ledger can judge
-        whether the evidence belongs to the effect at all (P-04).
+        R-02/G-2 correction: this adapter NO LONGER TAKES AN ATTEMPT ID.  Candidate 003
+        passed the committed attempt in and the adapter handed the same value back, so the
+        ledger was comparing itself against its own question.  The attempt now travels
+        outward only -- stamped into the artifact at creation -- and a listing returns it as
+        observed content or not at all.
+
+        This adapter is UNTRUSTED.  It returns raw content and self-asserted bookkeeping; it
+        cannot attest to anything, which is why a separate trusted observer exists.
         """
         with self.lock:
+            self.asked.append({"marker": marker})
             still: list[dict[str, Any]] = []
             for pending in self.delayed:
                 pending["countdown"] -= 1
@@ -79,22 +92,75 @@ class FakeExternal:
             found = [a for a in self.artifacts if a.get("marker") == marker]
             complete = not self.incomplete_next
             self.incomplete_next = False
-            # R-02: the result is now a fully attributed record -- which question was
-            # asked, for which committed attempt, where the answer came from and when.
             return {"complete": complete, "marker": marker,
-                    "attempt_id": attempt_id,
-                    "source": {"source": "fake_external.probe",
-                               "observed_at": len(self.calls),
-                               "listing_size": len(self.artifacts)},
+                    "cursor": "END" if complete else "TRUNCATED",
+                    "self_asserted_source": "fake_external.probe",
+                    "observed_at": len(self.calls),
                     "found": [dict(a) for a in found]}
 
     @property
     def call_count(self) -> int:
         return len(self.calls)
 
+    @property
+    def probe_inputs(self) -> list[dict[str, Any]]:
+        """What the prober actually asked for, so a test can assert that no attempt id was
+        ever SENT to the adapter (the structural half of R-02)."""
+        return list(self.asked)
+
+
+class TrustedObserver:
+    """An independently trusted observation source (FIXTURE).
+
+    It reads the same in-memory table the adapter writes, but it is a DIFFERENT component
+    with its own identity, and it attests to exactly what it saw: the marker it listed, the
+    artifacts it found, whether the listing terminated, and when.  The submit adapter cannot
+    produce that attestation, so an adapter that fabricates or echoes content still cannot
+    make the ledger confirm anything.
+
+    The "secret" is a fixture token, not a key.  Nothing is signed, no credential is read,
+    and this models only the BEHAVIOUR an authenticated observation channel would need; it
+    is not a cryptographic or host-level guarantee.
+    """
+
+    def __init__(self, external: "FakeExternal", *, observer_id: str = "trusted_observer_1",
+                 secret: str = "fixture-observer-token", truncate: bool = False) -> None:
+        self.external = external
+        self.observer_id = observer_id
+        self.secret = secret
+        self.truncate = truncate
+        self.observations = 0
+
+    def observe(self, marker: str) -> dict[str, Any]:
+        import channel as ch
+        raw = self.external.probe(marker)
+        self.observations += 1
+        found = [dict(a) for a in raw.get("found") or []]
+        complete = bool(raw.get("complete")) and not self.truncate
+        if self.truncate and found:
+            found = found[:-1]
+        observation = {
+            "observer_id": self.observer_id,
+            "marker": marker,
+            "found": found,
+            "complete": complete,
+            "cursor": "END" if complete else "TRUNCATED",
+            "observed_at": self.observations,
+        }
+        observation["attestation"] = ch.attestation_for(observation, self.secret)
+        return {"observation": observation}
+
 
 class DefinitiveRejection(Exception):
-    """A terminal downstream rejection whose contract excludes deferred completion."""
+    """A downstream rejection whose contract claims to exclude deferred completion.
+
+    R-02: this is the ADAPTER's claim, not proof.  It carries the contract id and the exact
+    attempt it refers to so the ledger can bind it, and the ledger still requires an
+    independently observed, complete listing before it treats the effect as terminal.
+    """
+
+    contract_id: str | None = None
+    attempt_id: str | None = None
 
 
 class Barrier:

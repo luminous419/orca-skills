@@ -314,21 +314,85 @@ class DurableDocument:
         except OSError as exc:
             raise DurabilityUncertain(f"PENDING_CLEAR_SYNC_FAILED:{exc}") from exc
 
-    def reconcile_pending(self, *, reconciliation: dict[str, Any]) -> dict[str, Any]:
-        """Clear the recovery gate ONLY on an explicit human reconciliation record.
+    SAFETY_DECISIONS = ("verified_outcome", "accept_and_remain_halted")
+    ORDINARY_DECISIONS = ("accept_current_state",) + SAFETY_DECISIONS
+
+    def reconcile_pending(self, *, reconciliation: dict[str, Any],
+                          authenticated_by: str | None = None) -> dict[str, Any]:
+        """Clear the recovery gate ONLY on an explicit, authenticated human reconciliation.
 
         No elapsed time, no retry, no successful later write and no new lease clears it.
+
+        R-03 correction.  ``accept_current_state`` is exactly the laundering the review
+        named: for an UNFULFILLED SAFETY TRANSITION the state that survives is the
+        permissive one, so accepting it would let a reopened store carry on as if the halt
+        had never been attempted.  A safety marker therefore admits only two decisions:
+
+          * ``verified_outcome`` -- the operator cites the exact generation, fence and
+            document digest the marker names and states the channel state actually observed;
+            the gate clears only if those match the marker.
+          * ``accept_and_remain_halted`` -- the ambiguity is accepted and the channel is
+            left halted; the caller is told, through the returned marker, that it must
+            durably commit the halted state before any further work.
+
+        The safe state is committed by the caller BEFORE the gate is cleared (see
+        ``Channel.reconcile_recovery``); this method never writes a generation itself.
         """
+        marker = self.validate_recovery(reconciliation, authenticated_by=authenticated_by)
+        self._clear_pending()
+        return marker
+
+    def validate_recovery(self, reconciliation: dict[str, Any], *,
+                          authenticated_by: str | None = None) -> dict[str, Any]:
+        """Every check ``reconcile_pending`` makes, WITHOUT clearing the gate, so a caller
+        can durably commit the safe state first and clear the gate only afterwards."""
         marker = self.pending_marker()
         if marker is None:
             raise StoreError("NO_PENDING_MARKER")
         for field in ("decided_by", "decision", "evidence"):
             if not reconciliation.get(field):
                 raise RecoveryRequired(f"RECONCILIATION_INCOMPLETE:{field}")
-        if reconciliation["decision"] != "accept_current_state":
-            raise RecoveryRequired(f"RECONCILIATION_REFUSED:{reconciliation['decision']}")
-        self._clear_pending()
+        if not authenticated_by:
+            raise RecoveryRequired(
+                "RECOVERY_NOT_AUTHENTICATED:an unauthenticated caller cannot clear the gate")
+        decision = reconciliation["decision"]
+        safety = bool(marker.get("safety_transition"))
+        if decision not in (self.SAFETY_DECISIONS if safety else self.ORDINARY_DECISIONS):
+            if safety and decision == "accept_current_state":
+                raise RecoveryRequired(
+                    "SAFETY_GATE_NOT_LAUNDERABLE:an unfulfilled safety transition cannot be "
+                    "cleared by accepting the state that survived it")
+            raise RecoveryRequired(f"RECONCILIATION_REFUSED:{decision}")
+        if decision == "verified_outcome":
+            ev = reconciliation["evidence"]
+            if not isinstance(ev, dict):
+                raise RecoveryRequired("RECOVERY_EVIDENCE_NOT_A_RECORD")
+            for field in ("generation", "fence", "marker_digest", "observed_channel_state"):
+                if ev.get(field) in (None, "", [], {}):
+                    raise RecoveryRequired(f"RECOVERY_EVIDENCE_INCOMPLETE:{field}")
+            if int(ev["generation"]) != int(marker.get("target_generation", -1)):
+                raise RecoveryRequired(
+                    f"RECOVERY_GENERATION_MISMATCH:{ev['generation']}!="
+                    f"{marker.get('target_generation')}")
+            if int(ev["fence"]) != int(marker.get("fence", -1)):
+                raise RecoveryRequired(
+                    f"RECOVERY_FENCE_MISMATCH:{ev['fence']}!={marker.get('fence')}")
+            if ev["marker_digest"] != marker.get("marker_digest"):
+                raise RecoveryRequired("RECOVERY_MARKER_DIGEST_MISMATCH")
+            if safety and ev["observed_channel_state"] != marker.get("channel_state"):
+                raise RecoveryRequired(
+                    f"RECOVERY_STATE_NOT_THE_SAFE_ONE:{ev['observed_channel_state']}!="
+                    f"{marker.get('channel_state')}")
         return marker
+
+    def read_unverified_current(self) -> dict[str, Any] | None:
+        """The raw current document, bypassing the recovery gate.  Diagnostic and recovery
+        use only: a caller must NOT treat this as authority."""
+        return _read_doc(self.current)
+
+    def clear_gate(self) -> None:
+        """Clear the gate after the safe state has been durably committed."""
+        self._clear_pending()
 
     # -- identity watermark ------------------------------------------------
     def read_identity(self) -> dict[str, Any] | None:
@@ -346,16 +410,43 @@ class DurableDocument:
             raise Corrupt("IDENTITY_MALFORMED")
         return raw
 
+    @staticmethod
+    def history_digest_of(requests: dict[str, Any]) -> str:
+        """R-04: a canonical digest of EVERY recorded request and effect, unresolved ones
+        included.  Dropping an unresolved effect to make a terminal-only reconciliation look
+        complete therefore changes this digest and is detected."""
+        canon = {}
+        for rid, rec in sorted((requests or {}).items()):
+            canon[str(rid)] = {
+                "source_review_id": int(rec.get("source_review_id", 0)),
+                "state": rec.get("state"),
+                "effects": {str(eid): {"outcome": eff.get("outcome"),
+                                       "attempt_id": eff.get("attempt_id"),
+                                       "marked_attempt_id": eff.get("marked_attempt_id"),
+                                       "canonical_key": eff.get("canonical_key"),
+                                       "conflict_seen": bool(eff.get("conflict_seen"))}
+                            for eid, eff in sorted((rec.get("effects") or {}).items())},
+            }
+        return digest_of(canon)
+
     def _bump_identity(self, doc: dict[str, Any]) -> None:
-        """Monotonic watermark.  Never decreases, so a fence can never be reused."""
+        """Monotonic watermark.  Never decreases, so a fence can never be reused.
+
+        R-04: it also records how many requests the store held and a digest of their
+        identities and effect outcomes, so a later reconciliation that omits or substitutes
+        history can be refused instead of being taken at face value.
+        """
         existing = self.read_identity() or {}
         fence = int(doc.get("owner", {}).get("fence", 0))
+        requests = doc.get("requests") or {}
         info = {
             "channel": doc.get("channel", existing.get("channel")),
             "high_fence": max(int(existing.get("high_fence", 0)), fence),
             "high_generation": max(int(existing.get("high_generation", 0)),
                                    int(doc.get("generation", 0))),
             "first_seen_at": existing.get("first_seen_at", doc.get("boot_at", 0.0)),
+            "request_count": len(requests),
+            "history_digest": self.history_digest_of(requests),
         }
         self.root.mkdir(parents=True, exist_ok=True)
         fd = os.open(str(self.identity), os.O_CREAT | os.O_WRONLY | os.O_TRUNC, 0o600)
@@ -450,6 +541,11 @@ class DurableDocument:
             "fence": int(doc.get("owner", {}).get("fence", 0)),
             "channel_state": doc.get("channel_state"),
             "safety_transition": bool(safety_transition),
+            # R-03: the exact write this gate is about, so a reconciliation has to cite the
+            # generation, fence and document digest it claims to have verified, rather than
+            # asserting "the current state looks fine".
+            "marker_digest": digest_of(doc),
+            "prev_digest": doc["prev_digest"],
         })
         self._replaced_in_commit = False
         try:

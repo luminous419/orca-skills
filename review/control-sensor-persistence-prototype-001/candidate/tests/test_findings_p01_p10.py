@@ -20,10 +20,11 @@ from pathlib import Path
 import authority as auth_mod
 import channel as ch
 from executor import Executor
-from ports import FakeExternal, LegacyPoller
+from ports import TrustedObserver, FakeExternal, LegacyPoller
 from store import FileCriticalSection, LockTimeout
 import store as store_mod
-from harness import fresh_channel, admit as admit_fixture
+from harness import (fresh_channel, admit as admit_fixture, trusted_observer,
+                     attested)
 
 MAIN = "7be8828cc697d5dc702cd30488dd3df2489f24a4"
 
@@ -71,15 +72,27 @@ def walk_to_completed(chan, fence, request_id):
     return
 
 
+def _observer(chan, ext):
+    """A trusted observation source for this channel (R-02).
+
+    Evidence is only evidence if an independently trusted observer attests to it; the submit
+    adapter can never do that for its own results.
+    """
+    trusted_observer(chan)
+    return TrustedObserver(ext)
+
+
+def _attempt(chan, request_id, effect_id):
+    eff = chan.snapshot()["requests"][request_id]["effects"][effect_id]
+    return eff.get("marked_attempt_id", eff.get("attempt_id"))
+
+
 def reconcile_if_gated(chan):
     """Clear an interruption gate, when the tree has one, with a complete human record."""
     doc = chan.doc
     if hasattr(doc, "pending_marker") and doc.pending_marker() is not None:
-        doc.reconcile_pending(reconciliation={
-            "decided_by": "user (control channel review)",
-            "decision": "accept_current_state",
-            "evidence": "offline prototype test",
-        })
+        from harness import clear_gate
+        clear_gate(chan)
 
 
 class P01AuthorityBindingTests(unittest.TestCase):
@@ -91,7 +104,7 @@ class P01AuthorityBindingTests(unittest.TestCase):
         ext = FakeExternal()
         admit_fixture(chan, fence, "REQ-V", 5001, VERIFY_SCOPE)
         with self.assertRaises(refusals()):
-            Executor(chan, ext).issue(
+            Executor(chan, ext, observer=_observer(chan, ext)).issue(
                 fence, "REQ-V", "E-MERGE", kind="merge", target={"pr": 999},
                 expected_state={"state": "merged", "marker": "m-merge"},
                 artifact={"id": "merge-1", "marker": "m-merge", "state": "merged"})
@@ -129,7 +142,7 @@ class P02RequestStateMachineTests(unittest.TestCase):
         self.assertIn(self.chan.snapshot()["requests"]["REQ-1"]["state"],
                       ch.TERMINAL_REQUEST_STATES)
         with self.assertRaises(refusals()):
-            Executor(self.chan, self.ext).issue(
+            Executor(self.chan, self.ext, observer=_observer(self.chan, self.ext)).issue(
                 self.fence, "REQ-1", "E-LATE", kind="report_comment", target={"pr": 41},
                 expected_state={"state": "posted", "marker": "late"},
                 artifact={"id": "late-1", "marker": "late", "state": "posted"})
@@ -141,7 +154,7 @@ class P02RequestStateMachineTests(unittest.TestCase):
             self.chan.set_request_state(self.fence, "REQ-1", "in_progress")
 
     def test_a_request_with_an_unresolved_effect_cannot_be_completed(self):
-        Executor(self.chan, self.ext).issue(
+        Executor(self.chan, self.ext, observer=_observer(self.chan, self.ext)).issue(
             self.fence, "REQ-1", "E1", kind="report_comment", target={"pr": 41},
             expected_state={"state": "posted", "marker": "m1"},
             artifact={"id": "c1", "marker": "m1", "state": "posted"}, reveal_after=99)
@@ -172,7 +185,7 @@ class P04ProbeEvidenceTests(unittest.TestCase):
         self.fence = self.chan.claim("A")["owner"]["fence"]
         self.ext = FakeExternal()
         admit_fixture(self.chan, self.fence, "REQ-1", 6101, DEV_SCOPE)
-        Executor(self.chan, self.ext).issue(
+        Executor(self.chan, self.ext, observer=_observer(self.chan, self.ext)).issue(
             self.fence, "REQ-1", "E1", kind="report_comment", target={"pr": 41},
             expected_state={"state": "posted", "marker": "m-e1"},
             artifact={"id": "c1", "marker": "m-e1", "state": "posted"}, reveal_after=99)
@@ -211,7 +224,7 @@ class P05StickyConflictTests(unittest.TestCase):
         fence = chan.claim("A")["owner"]["fence"]
         ext = FakeExternal()
         admit_fixture(chan, fence, "REQ-1", 6201, DEV_SCOPE)
-        ex = Executor(chan, ext)
+        ex = Executor(chan, ext, observer=_observer(chan, ext))
         ex.issue(fence, "REQ-1", "E1", kind="report_comment", target={"pr": 41},
                  expected_state={"state": "posted", "marker": "m-dup"},
                  artifact={"id": "c1", "marker": "m-dup", "state": "posted"},
@@ -220,10 +233,11 @@ class P05StickyConflictTests(unittest.TestCase):
         self.assertEqual(chan.snapshot()["requests"]["REQ-1"]["effects"]["E1"]["outcome"],
                          ch.CONFLICTING)
         # a later probe that happens to see exactly one artifact must NOT clear it
-        chan.record_probe(fence, "REQ-1", "E1", {
-            "complete": True, "marker": "m-dup", "source": "fake_external.probe",
-            "found": [{"id": "c1", "marker": "m-dup", "state": "posted", "pr": 41,
-                       "kind": "report_comment"}]})
+        chan.record_probe(fence, "REQ-1", "E1", attested(
+            "m-dup", [{"id": "c1", "marker": "m-dup", "state": "posted", "pr": 41,
+                       "kind": "report_comment",
+                       "attempt_id": _attempt(chan, "REQ-1", "E1")}]),
+            owner_token=chan.held_token)
         state = chan.snapshot()
         self.assertEqual(state["requests"]["REQ-1"]["effects"]["E1"]["outcome"],
                          ch.CONFLICTING, "a conflict is not cleared by a cleaner look")
@@ -234,16 +248,17 @@ class P05StickyConflictTests(unittest.TestCase):
         fence = chan.claim("A")["owner"]["fence"]
         ext = FakeExternal()
         admit_fixture(chan, fence, "REQ-1", 6202, DEV_SCOPE)
-        ex = Executor(chan, ext)
+        ex = Executor(chan, ext, observer=_observer(chan, ext))
         ex.issue(fence, "REQ-1", "E1", kind="report_comment", target={"pr": 41},
                  expected_state={"state": "posted", "marker": "m-dup"},
                  artifact={"id": "c1", "marker": "m-dup", "state": "posted"},
                  duplicate=True)
         ex.probe_once(fence, "REQ-1", "E1", "m-dup")
-        chan.record_probe(fence, "REQ-1", "E1", {
-            "complete": True, "marker": "m-dup", "source": "fake_external.probe",
-            "found": [{"id": "c1", "marker": "m-dup", "state": "posted", "pr": 41,
-                       "kind": "report_comment"}]})
+        chan.record_probe(fence, "REQ-1", "E1", attested(
+            "m-dup", [{"id": "c1", "marker": "m-dup", "state": "posted", "pr": 41,
+                       "kind": "report_comment",
+                       "attempt_id": _attempt(chan, "REQ-1", "E1")}]),
+            owner_token=chan.held_token)
         with self.assertRaises(refusals()):
             ex.issue(fence, "REQ-1", "E2", kind="report_comment", target={"pr": 41},
                      expected_state={"state": "posted", "marker": "m-second"},
@@ -365,7 +380,7 @@ class P08LeaseAuthorityTests(unittest.TestCase):
         admit_fixture(chan, fence, "REQ-1", 6502, DEV_SCOPE)
         chan.clock.advance(10_000)
         with self.assertRaises(refusals()):
-            Executor(chan, ext).issue(
+            Executor(chan, ext, observer=_observer(chan, ext)).issue(
                 fence, "REQ-1", "E1", kind="report_comment", target={"pr": 41},
                 expected_state={"state": "posted", "marker": "m1"},
                 artifact={"id": "c1", "marker": "m1", "state": "posted"})
@@ -434,7 +449,7 @@ class P10CanonicalEffectTests(unittest.TestCase):
         fence = chan.claim("A")["owner"]["fence"]
         ext = FakeExternal()
         admit_fixture(chan, fence, "REQ-1", 6601, DEV_SCOPE)
-        ex = Executor(chan, ext)
+        ex = Executor(chan, ext, observer=_observer(chan, ext))
         target = {"pr": 41}
         expected = {"state": "posted", "marker": "REPORT_ONLY / REQ-1"}
         ex.issue(fence, "REQ-1", "E1", kind="report_comment", target=target,
@@ -458,7 +473,7 @@ class P10CanonicalEffectTests(unittest.TestCase):
         fence = chan.claim("A")["owner"]["fence"]
         ext = FakeExternal()
         admit_fixture(chan, fence, "REQ-1", 6602, DEV_SCOPE)
-        ex = Executor(chan, ext)
+        ex = Executor(chan, ext, observer=_observer(chan, ext))
         target = {"pr": 41}
         expected = {"state": "posted", "marker": "m-unc"}
         ex.issue(fence, "REQ-1", "E1", kind="report_comment", target=target,

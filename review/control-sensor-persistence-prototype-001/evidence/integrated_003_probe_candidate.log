@@ -1,0 +1,7 @@
+--- NEW CANDIDATE (004) ---
+observer fixture available: True
+widened_targets_admission: refused by NotAuthorized: SCOPE_NOT_THE_APPROVAL:allowed_targets
+echoed_evidence_outcome: issued_or_uncertain
+double_dispatch_second_attempt: refused by DispatchRefused
+double_dispatch_fake_calls: 1
+safety_gate_laundering: refused by RecoveryRequired: SAFETY_GATE_NOT_LAUNDERABLE:an unfulfilled safety transition cannot be cleared by accepting the state that survived it

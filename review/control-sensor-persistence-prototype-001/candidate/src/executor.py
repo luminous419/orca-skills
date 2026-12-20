@@ -33,71 +33,26 @@ class StaleOwnerStopped(Exception):
     """A stale owner aborted before entering the call.  No external call was made."""
 
 
-class DispatchRefused(Exception):
-    """The committed ledger does not authorise this dispatch.  No call was made."""
+# R-06: the dispatch gate now lives in the ledger, as one conditional durable transaction
+# (``Channel.consume_dispatch``).  The executor re-exports the refusal so existing callers
+# and tests keep one name for "the ledger refused and no call was made".
+DispatchRefused = ch.DispatchRefused
 
 
 class Executor:
-    def __init__(self, chan: ch.Channel, external: Any, *, barriers: dict[str, Any] | None = None) -> None:
+    def __init__(self, chan: ch.Channel, external: Any, *,
+                 barriers: dict[str, Any] | None = None, observer: Any = None) -> None:
         self.chan = chan
         self.external = external
         self.barriers = barriers or {}
+        # R-02: the independently trusted observation source, when one exists.  The submit
+        # adapter is never it.
+        self.observer = observer
 
     def _pause(self, name: str) -> None:
         bar = self.barriers.get(name)
         if bar is not None:
             bar.wait()
-
-    def _gate(self, request_id: str, effect_id: str, kind: str,
-              target: dict[str, Any], expected_state: dict[str, Any],
-              preconditions: dict[str, Any] | None, attempt_id: str) -> None:
-        """Last check before the call, read from the committed document, not from arguments.
-
-        R-06: it is not enough that the arguments look permissible.  The committed ledger
-        must still say that THIS effect is the canonical owner of this operation identity,
-        that it was marked for THIS attempt, and that its outcome is the uncertain state the
-        marker just wrote -- not confirmed, not conflicting, not superseded by a later
-        attempt.  This narrows the window between the check and the call; it does NOT close
-        it, and nothing here should be read as claiming that it does.
-        """
-        state = self.chan.snapshot()
-        rec = state["requests"].get(request_id)
-        if rec is None:
-            raise DispatchRefused(f"UNKNOWN_REQUEST:{request_id}")
-        if rec["state"] in ch.TERMINAL_REQUEST_STATES:
-            raise DispatchRefused(f"REQUEST_TERMINAL:{request_id}:{rec['state']}")
-        auth = rec.get("authorization") or {}
-        if not auth:
-            raise DispatchRefused("NO_AUTHORIZATION_BOUND")
-        if kind not in auth.get("allowed_operations", []):
-            raise DispatchRefused(
-                f"OPERATION_NOT_PERMITTED:{auth.get('type')}:{kind}")
-        if not any(all(target.get(k) == v for k, v in allowed.items())
-                   for allowed in auth.get("allowed_targets", [])):
-            raise DispatchRefused(f"TARGET_NOT_PERMITTED:{target}")
-        pre = dict(preconditions or {})
-        if kind in ch.SHA_BOUND_OPERATIONS and not pre.get("head_sha"):
-            raise DispatchRefused(f"PRECONDITION_ABSENT:{kind}")
-        if pre.get("head_sha") is not None and pre["head_sha"] != auth.get("expected_main_sha"):
-            raise DispatchRefused(
-                f"PRECONDITION_SHA_MISMATCH:{pre['head_sha']}!={auth.get('expected_main_sha')}")
-        eff = rec["effects"].get(effect_id)
-        if eff is None:
-            raise DispatchRefused(f"NO_INTENT_RECORDED:{effect_id}")
-        key = ch.canonical_effect_key(kind, target, expected_state, pre)
-        owner_of_key = (rec.get("effect_keys") or {}).get(key)
-        if owner_of_key != effect_id:
-            raise DispatchRefused(f"NOT_CANONICAL_OWNER:{effect_id}~{owner_of_key}")
-        if eff.get("attempt_id") != attempt_id:
-            raise DispatchRefused(
-                f"SUPERSEDED_ATTEMPT:{effect_id}:{eff.get('attempt_id')}!={attempt_id}")
-        if eff.get("marked_attempt_id") != attempt_id:
-            raise DispatchRefused(
-                f"ATTEMPT_NOT_MARKED:{effect_id}:{eff.get('marked_attempt_id')}")
-        if eff.get("outcome") != ch.ISSUED_OR_UNCERTAIN:
-            raise DispatchRefused(f"NOT_DISPATCHABLE:{effect_id}:{eff.get('outcome')}")
-        if eff.get("conflict_seen") and not eff.get("conflict_reconciled"):
-            raise DispatchRefused(f"CONFLICT_STANDS:{effect_id}")
 
     def issue(self, fence: int, request_id: str, effect_id: str, *, kind: str,
               target: dict[str, Any], expected_state: dict[str, Any],
@@ -116,26 +71,42 @@ class Executor:
         except (ch.FenceStale, ch.MutationForbidden) as exc:
             raise StaleOwnerStopped(str(exc)) from exc
         self._pause(PAUSE_AFTER_MARKER)
-        self._gate(request_id, effect_id, kind, target, expected_state, preconditions,
-                   attempt_id)
-        # the artifact carries the state it was created against, so a later probe can tell
-        # whether the thing it found belongs to THIS attempt (R-02)
-        stamped = {**artifact, **dict(preconditions or {})}
+        # R-06: one conditional durable transaction checks every condition AND consumes the
+        # dispatch capability.  A stale owner, a concurrent caller holding the same attempt
+        # and a delayed caller holding a superseded one are all refused here, and the
+        # consumption stamp is durable before the call below is entered.
+        self.chan.consume_dispatch(fence, request_id, effect_id, attempt_id=attempt_id,
+                                   kind=kind, target=target,
+                                   expected_state=expected_state,
+                                   preconditions=preconditions, owner_token=owner_token)
+        # R-02: the artifact carries the state it was created against AND the exact attempt,
+        # so a later independent observation returns the attempt as OBSERVED content instead
+        # of echoing back a value the prober supplied.
+        stamped = {**artifact, **dict(preconditions or {}), "attempt_id": attempt_id}
         try:
             return self.external.submit(kind, target, stamped,
                                         reveal_after=reveal_after, duplicate=duplicate)
-        except DefinitiveRejection as exc:
-            self.chan.record_definitive_rejection(fence, request_id, effect_id,
-                                                  contract=str(exc),
-                                                  owner_token=owner_token)
+        except DefinitiveRejection:
+            # R-02 correction: candidate 003 recorded the adapter's own exception text as a
+            # TERMINAL outcome.  An adapter is untrusted, so its claim cannot by itself end
+            # an effect; the attempt stays uncertain and halted until an authenticated owner
+            # records the rejection with a recognised contract AND an independently observed
+            # complete listing showing that nothing of this attempt exists.
             raise
 
     def probe_once(self, fence: int, request_id: str, effect_id: str, marker: str, *,
-                   owner_token: str | None = None) -> dict[str, Any]:
-        """The probe is asked about a specific committed attempt, and the result says so."""
-        eff = self.chan.snapshot()["requests"][request_id]["effects"][effect_id]
-        attempt_id = eff.get("marked_attempt_id", eff.get("attempt_id"))
-        result = self.external.probe(marker, attempt_id=attempt_id)
+                   owner_token: str | None = None, observer: Any = None) -> dict[str, Any]:
+        """Observe, then record.
+
+        R-02/G-2: the prober asks ONLY about the marker.  It does not tell the observation
+        source which attempt it hopes to find, so a returned attempt id is something the
+        observer saw rather than something it was handed.  When an independently trusted
+        observer is supplied the ledger can verify the result; with the bare adapter it
+        cannot, and the evidence is recorded and refused.
+        """
+        source = observer if observer is not None else (self.observer or self.external)
+        result = (source.observe(marker) if hasattr(source, "observe")
+                  else source.probe(marker))
         self.chan.record_probe(fence, request_id, effect_id, result,
                                owner_token=owner_token)
         return result

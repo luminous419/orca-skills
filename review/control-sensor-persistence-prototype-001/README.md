@@ -6,20 +6,22 @@ nothing here is installed, nothing here runs in CI, and this branch must never b
 
 | | |
 |---|---|
-| REQUEST_ID | `CONTROL-SENSOR-PERSISTENCE-FIX-002` (round 1: `-FIX-001`) |
+| REQUEST_ID | `CONTROL-SENSOR-PERSISTENCE-INTEGRATED-FIX-003` (round 2: `-FIX-002`, round 1: `-FIX-001`) |
 | Type | `EXECUTE_ONCE / ISOLATED_PROTOTYPE_CORRECTION_AND_REVIEW_ONLY_PR` |
+| Source review (round 3) | https://github.com/luminous419/orca-skills/pull/41#pullrequestreview-6430575599 |
 | Source review (round 2) | https://github.com/luminous419/orca-skills/pull/41#pullrequestreview-6428822253 |
 | Source review (round 1) | https://github.com/luminous419/orca-skills/pull/41#pullrequestreview-6428711663 |
 | Predecessor | `CONTROL-SENSOR-PERSISTENCE-EVIDENCE-001` — https://github.com/luminous419/orca-skills/pull/41#issuecomment-7881442597 |
 | Original candidate report | https://github.com/luminous419/orca-skills/pull/41#issuecomment-7870373310 (review [6424744262](https://github.com/luminous419/orca-skills/pull/41#pullrequestreview-6424744262)) |
-| Design rounds | reports 7869877685, 7869995876, 7870152366 |
+| Design rounds | reports 7869877685, 7869995876, 7870152366, 7884896114, 7887086664, 7887708648 |
+| Authority for round 3 | a direct terminal delegation from the user (ORCA-BOUNDED-AUTOAPPROVAL-V1, MEDIUM) plus the design PASS carried by review 6430575599 — not the review's authorship |
 | Baseline main | `7be8828cc697d5dc702cd30488dd3df2489f24a4` (this branch's base) |
 | Original archive SHA-256 | `d844c0f3f1254028534432d9e595e362cd82f9e09452370370ba8a9d60aaf078` |
 
 ## Layout
 
     original/src, original/tests   the exact reviewed snapshot, byte-for-byte
-    candidate/src, candidate/tests the corrected candidate (002)
+    candidate/src, candidate/tests the corrected candidate (004)
     evidence/                      raw test logs, sanitised of local paths only
     MANIFEST.sha256                SHA-256 of every file in this directory
 
@@ -103,17 +105,99 @@ four test modules became that fixture (R-01), `pr_merge` effects now pin `head_s
 and two state-loss reconciliations became identity records (R-04). No test was deleted and no
 assertion was relaxed.
 
+## Round 3: the integrated correction (R-01/G-1, R-02/G-2, R-03, R-04, R-05/G-3, R-06)
+
+The third independent review returned **DESIGN PASS for isolated prototype implementation
+only** with consolidated, binding acceptance conditions, and **FAIL for the implementation as
+it stood**. Three design-only reports had by then named seven gaps that round 2 left open.
+This round closes them in the isolated prototype. It is still not product code, still not
+installed, still NOT FOR MERGE, and it is not an implementation PASS of any kind.
+
+**R-01 / G-1 — capability derives from the record, and from nothing else.** `authority.py`
+now defines ONE canonical authorization projection (`CANONICAL_FIELDS`). The anchor record is
+the only source of every authoritative field; a request may restate them and is refused if it
+differs, but it can never supply or widen one. The three implicit defaults are gone
+(`or TYPE_OPERATIONS[...]`, `or [{"pr": channel.pr}]`, `expected_main_sha or scope["sha"]`),
+MISSING is a different refusal from an explicitly EMPTY capability, and `approval_digest` is
+recomputed by the CHANNEL from the record the verifier returns rather than taken from the
+caller — so a legitimately minted approval can no longer be presented beside a binding that
+names a different target. The binding is re-verified again at admission, so mutating it after
+minting is refused too. `approval_baseline_sha` and `target_head_sha` are separate fields with
+separate refusals. The approval verifier is sealed after its single registration. Targets are
+matched by EXACT normalized equality per operation, never by partial matching. Expiry,
+revocation, a one-use nonce with replay detection, a risk class, and the distinction between a
+standing scope delegation and the per-request grant minted from it are all modelled.
+
+**R-02 / G-2 — observed evidence, not an echo.** `FakeExternal.probe` no longer takes an
+attempt id at all: the attempt travels outward only, stamped into the artifact at creation, so
+a listing returns it as observed content. The submit adapter is now explicitly UNTRUSTED and a
+separate `TrustedObserver` attests to what it listed; the ledger verifies the attestation and
+requires a terminating cursor before it will treat a listing as complete. A caller-supplied
+`attempt_id` in a result is recorded and refused as self-asserted. An adapter's own rejection
+exception is no longer a terminal outcome: a definitive rejection needs a recognised contract
+id, the exact attempt, and a cited complete observation showing nothing of that attempt
+exists. Both conflict dispositions now require a cited, re-verified observation of this exact
+attempt — including `treat_as_failed`, which the predecessor report had wrongly classed as
+reduce-only.
+
+**R-03 — the safety gate cannot be laundered.** `reconcile_pending` finally READS
+`marker["safety_transition"]`, which `commit` had been persisting all along. For a safety
+marker `accept_current_state` is refused outright; the only decisions are `verified_outcome`,
+which must cite the marker's exact generation, fence, document digest and observed channel
+state, and `accept_and_remain_halted`, which durably commits the halted state as a new
+generation BEFORE the gate is cleared. Recovery also requires an authenticated caller. The
+boundary matrix is tested at each durable boundary x {ordinary, safety}; the pending CLEAR has
+its own ordering contract and its own test. The case where the gate's own write never reaches
+the device leaves nothing on disk, and this round asserts exactly that and claims no
+automatic detection for it.
+
+**R-04 — recovery identity, both directions and completeness.** The watermark now records
+`request_count` and a `history_digest` over every request AND effect, unresolved ones
+included, so a reconciliation that omits, substitutes, or quietly drops an unresolved effect
+is refused instead of believed. Recovery validates request→review as well as review→request,
+so one request id under two reviews can no longer be collapsed silently while the reverse
+index keeps both. A store rebuilt from an operator's assertion comes back HALTED and
+`activation_barred`, each reconstructed request stamped `operator_asserted_unverified`: it
+grants no capability at all and erases no uncertainty.
+
+**R-05 / G-3 — authentication for everything that restores authority.** `renew` requires the
+owner token (it prolongs authority), and so do the probe record, not-issued proof, definitive
+rejection, both conflict outcomes and the recovery reconciliation. **Only `halt` is
+reduce-only**: it is fence-checked and deliberately needs neither a live lease nor the token,
+so an owner that has lost its lease can still fail closed. `frozen` is terminal — there is no
+transition out of it — and a takeover of a halted, frozen or recovered channel installs a
+fence and grants nothing. A clock rollback within one boot, and a lease renewed before this
+boot, both fail closed rather than extending anything.
+
+**R-06 — one-use dispatch as a conditional durable transition.** The executor's read-then-act
+gate is gone. `Channel.consume_dispatch` checks owner identity, token, fence, live lease,
+channel state, request liveness, approved operation/target/baseline/head, canonical effect
+identity, the exact marked attempt, the absence of a standing conflict, and that the marker
+has not already been consumed — and writes the consumption stamp — all inside ONE locked
+durable transaction. The only acceptable channel state is the uncertainty THIS attempt
+introduced: a generic halt, or somebody else's unresolved effect, is refused by name. A crash
+between the stamp and the call leaves the effect uncertain and not redispatchable. What this
+buys is at most one ADMITTED dispatch per attempt locally. External DELIVERY is a different
+claim and is not made; the window between the last check and a real call is narrowed and not
+closed, and nothing here claims distributed exactly-once.
+
+**The CI blocker.** `README.md:116` carried a single trailing space, which tripped the repo's
+own source-whitespace gate (`test_run_logging.RetainedReportWhitespaceExemptionTests`) and
+failed all six lanes on `5f48a7e`. It is fixed in this round. The other failure in that run —
+`test_os48_pr36_locks.PR36F3MarkerDescriptorTests.test_l5_…`, in two py3.12 jobs — is a
+pre-existing product test outside this directory; it was neither touched nor rerun.
+
 ## Reproducing, offline, with no network and no credentials
 
     cd review/control-sensor-persistence-prototype-001
-    # the corrected candidate: everything passes (112 tests)
+    # the corrected candidate: everything passes (193 tests)
     PYTHONPATH="$PWD/candidate/src:$PWD/candidate/tests" \
       python3 -m unittest discover -s candidate/tests -p 'test_*.py'
     # the same counterexamples against the ORIGINAL bytes: they fail, which is the evidence
     PYTHONPATH="$PWD/original/src:$PWD/candidate/tests" \
       python3 -m unittest test_findings_p01_p10
     # and the residual ones against the round-1 candidate, from this branch's git history:
-    #   git show 6e5b90c:review/control-sensor-persistence-prototype-001/candidate/src/... 
+    #   git show 6e5b90c:review/control-sensor-persistence-prototype-001/candidate/src/...
 
 Recorded environment: CPython 3.11.8 (Clang 14.0.6), macOS 26.5.2, arm64. `F_FULLFSYNC` is
 present (constant 51) and the call succeeds, so the default full-flush path was exercised
@@ -130,6 +214,10 @@ portability measure and is **not** evidence about macOS durability.
 | candidate, full suite x3 (`evidence/candidate_full_run_{1,2,3}.log`) | `Ran 84` `OK` each |
 | candidate, per module | findings 26, storage 19, ownership 16, authority 12, effect boundary 11 — all OK |
 | fake-effect counts, both trees (`evidence/effect_counts_{original,candidate}.log`) | see below |
+| **round 3** candidate, full suite x3 (`evidence/c004_full_run_{1,2,3}.log`) | `Ran 193` `OK` each |
+| **round 3** counterexamples vs the round-2 candidate (`evidence/prefix_integrated_003_prior_candidate.log`) | `Ran 47` `FAILED (failures=22, errors=15)` |
+| **round 3** unsafe-sequence probe, both trees (`evidence/integrated_003_probe_{prior,candidate}.log`) | see below |
+| **round 3** platform facts (`evidence/c004_platform.log`) | CPython 3.11.8, macOS 26.5.2 arm64, `F_FULLFSYNC` 51 returns 0 |
 
 ### Fake-effect counts, measured rather than asserted
 
@@ -165,7 +253,61 @@ and in every case the original assertion is retained after the new gate:
 * `test_ownership_handoff.py` — the poller is given the clock because the quiet window is
   derived (P-09); the "queued callback is harmless" test now asserts the honest model, in
   which such a callback still admits and therefore invalidates the stop proof.
-* `test_effect_boundary.py` — unchanged.
+* `test_effect_boundary.py` — unchanged in rounds 1 and 2.
+
+### Round 3
+
+No test was deleted and no assertion was relaxed; the 112 tests of round 2 all still run and
+all still pass. Four of them had expectations that the new gates make obsolete, and each is
+replaced by a STRICTER claim rather than a weaker one:
+
+* `test_effect_boundary.test_definitive_rejection_allows_a_fresh_effect` — previously accepted
+  the ADAPTER's own exception text as a terminal outcome. It now asserts that the attempt
+  stays uncertain and halted on the adapter's word alone, and that a fresh effect becomes
+  legal only after an authenticated owner records the rejection with a recognised contract and
+  a cited complete observation. Same point, more required of it.
+* `test_findings_r01_r06.R01…test_the_approved_sha_is_enforced_at_the_effect_boundary` — the
+  refusal is now `TARGET_HEAD_MISMATCH` rather than `PRECONDITION_SHA_MISMATCH`, because the
+  approval baseline and the target head are no longer the same field.
+* `test_findings_r01_r06.R04…test_recovery_rebuilds_both_directions_of_identity` — a recovered
+  store is now non-activatable, so the refusal that fires first is the channel state. The test
+  asserts what actually happens, plus the new `activation_barred` and provenance stamp, rather
+  than the replay refusals it could no longer reach.
+* `test_storage.test_both_absent_after_previous_initialisation_versus_deliberate_new_init` —
+  now also asserts that a SUBSTITUTED history is refused by the watermark, and recovers with
+  an explicitly empty history the watermark agrees with.
+
+Fixture changes, all of which make the suites stricter: `harness.py` builds the canonical
+anchor record (every authoritative field, separate baseline and head, expiry, nonce) and
+registers the trusted observer; every suite that confirms an effect now observes through
+`TrustedObserver` instead of the submit adapter; every restoring transition in the tests
+presents the owner token.
+
+### New test modules (round 3, 81 methods)
+
+    test_integrated_003_authority.py    25  R-01/G-1, T-N1..T-N13, N1..N5, delegation/expiry/
+                                            revocation/nonce/sealing, normalized targets
+    test_integrated_003_evidence.py     18  R-02/G-2, N6..N9, dishonest adapter, corrected P6
+    test_integrated_003_safety.py       17  R-03 gate, the crash boundary matrix, R-04 N11..N13
+    test_integrated_003_dispatch.py     18  R-06 one-use dispatch, R-05/G-3, X1/X4/X6
+    test_integrated_003_two_process.py   3  two REAL processes on a filesystem barrier
+
+### Round 3 measurements, before and after
+
+Measured by `tests/integrated_003_probe.py` against both trees, not asserted:
+
+| unsafe sequence | round-2 candidate `5f48a7e` | round-3 candidate |
+|---|---|---|
+| admit a request whose targets the anchor never approved | **ADMITTED** with `allowed_targets=[{pr:41},{pr:42},{pr:999}]` | refused `SCOPE_NOT_THE_APPROVAL:allowed_targets` |
+| confirm on a result whose attempt the prober supplied | **`confirmed`** | `issued_or_uncertain` |
+| drive ONE marked attempt through dispatch twice | **2 fake calls** | second refused `DispatchRefused`, **1 fake call** |
+| clear a gate armed by a FAILED HALT with `accept_current_state` | **CLEARED** (the flag was persisted but never read) | refused `SAFETY_GATE_NOT_LAUNDERABLE` |
+
+Counterexample classification, so the evidence is not inflated: of the 37 round-3 counterexample
+outcomes against the round-2 candidate, **22 are behavioural reproductions** (the gate simply
+did not exist, or named a different reason) and **15 are API or shape differences** — missing
+classes, changed signatures, and two whole modules that cannot import `TrustedObserver`
+because the prior tree has no such component. Only the 22 are evidence of a defect.
 
 ## Limitations, unchanged or newly stated
 

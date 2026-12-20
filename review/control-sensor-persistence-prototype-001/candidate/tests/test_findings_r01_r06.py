@@ -18,8 +18,10 @@ import authority as auth_mod
 import channel as ch
 import store as store_mod
 from executor import Executor
-from ports import FakeExternal
-from harness import fresh_channel, admit as admit_fixture, grant as fixture_grant, MAIN_SHA
+from ports import FakeExternal, TrustedObserver
+from harness import (fresh_channel, admit as admit_fixture, grant as fixture_grant,
+                     MAIN_SHA, trusted_observer, attested, clear_gate,
+                     OTHER_HEAD_SHA)
 
 OTHER_SHA = "0000000000000000000000000000000000000000"
 
@@ -38,7 +40,17 @@ def refusal(case, exc_type, fragment, fn, *args, **kw):
 
 
 def provenance(ext):
+    """What the UNTRUSTED adapter says about itself.  Kept so the counterexamples can show
+    that a self-asserted source is not provenance (R-02)."""
     return {"source": "fake_external.probe", "observed_at": len(ext.calls)}
+
+
+def artifact_of(attempt, **over):
+    """An artifact as the adapter stamps it at creation: it carries the exact attempt."""
+    base = {"id": "c1", "marker": "m-e1", "state": "posted", "pr": 41,
+            "kind": "report_comment", "attempt_id": attempt}
+    base.update(over)
+    return base
 
 
 def attempt_of(chan, request_id, effect_id):
@@ -76,7 +88,9 @@ class R01ApprovalBindingTests(unittest.TestCase):
 
     def test_the_approved_sha_is_enforced_at_the_effect_boundary(self):
         admit_fixture(self.chan, self.fence, "REQ-1", 7002, FIXTURE_SCOPE)
-        refusal(self, ch.StaleApprovalSha, "PRECONDITION_SHA_MISMATCH",
+        # Candidate 004 (R-01): the approval BASELINE and the TARGET HEAD are separate
+        # facts, so a merge pinned to a head the approval never named has its own refusal.
+        refusal(self, ch.StaleApprovalSha, "TARGET_HEAD_MISMATCH",
                 self.chan.record_intent, self.fence, "REQ-1", "E-STALE",
                 kind="pr_merge", target={"pr": 42},
                 expected_state={"state": "merged", "marker": "m-stale"},
@@ -109,7 +123,9 @@ class R02ProbeEvidenceTests(unittest.TestCase):
         self.fence = self.chan.claim("A")["owner"]["fence"]
         self.ext = FakeExternal()
         admit_fixture(self.chan, self.fence, "REQ-1", 7101, FIXTURE_SCOPE)
-        Executor(self.chan, self.ext).issue(
+        trusted_observer(self.chan)
+        self.observer = TrustedObserver(self.ext)
+        Executor(self.chan, self.ext, observer=self.observer).issue(
             self.fence, "REQ-1", "E1", kind="report_comment", target={"pr": 41},
             expected_state={"state": "posted", "marker": "m-e1"},
             artifact={"id": "c1", "marker": "m-e1", "state": "posted"}, reveal_after=99)
@@ -119,59 +135,60 @@ class R02ProbeEvidenceTests(unittest.TestCase):
         return self.chan.snapshot()["requests"]["REQ-1"]["effects"]["E1"]["outcome"]
 
     def test_an_artifact_that_does_not_state_its_operation_is_not_evidence(self):
-        self.chan.record_probe(self.fence, "REQ-1", "E1", {
-            "complete": True, "marker": "m-e1", "attempt_id": self.attempt,
-            "source": provenance(self.ext),
-            "found": [{"id": "c1", "marker": "m-e1", "state": "posted", "pr": 41}]})
+        a = artifact_of(self.attempt); a.pop("kind")
+        self.chan.record_probe(self.fence, "REQ-1", "E1",
+                               attested("m-e1", [a]), owner_token=self.chan.held_token)
         self.assertEqual(self._effect_outcome(), ch.ISSUED_OR_UNCERTAIN)
 
     def test_an_artifact_missing_a_target_key_is_not_evidence(self):
-        self.chan.record_probe(self.fence, "REQ-1", "E1", {
-            "complete": True, "marker": "m-e1", "attempt_id": self.attempt,
-            "source": provenance(self.ext),
-            "found": [{"id": "c1", "marker": "m-e1", "state": "posted",
-                       "kind": "report_comment"}]})
+        a = artifact_of(self.attempt); a.pop("pr")
+        self.chan.record_probe(self.fence, "REQ-1", "E1",
+                               attested("m-e1", [a]), owner_token=self.chan.held_token)
         self.assertEqual(self._effect_outcome(), ch.ISSUED_OR_UNCERTAIN)
 
     def test_a_bare_string_is_not_provenance(self):
-        self.chan.record_probe(self.fence, "REQ-1", "E1", {
-            "complete": True, "marker": "m-e1", "attempt_id": self.attempt,
-            "source": "trust me",
-            "found": [{"id": "c1", "marker": "m-e1", "state": "posted", "pr": 41,
-                       "kind": "report_comment"}]})
+        """Candidate 004 (R-02/G-2) strengthens the same point: the adapter's own
+        self-description is not provenance at all, attested or otherwise, so the RAW adapter
+        result -- the thing candidate 003 accepted -- is now not evidence."""
+        raw = self.ext.probe("m-e1")
+        raw["source"] = "trust me"
+        raw["found"] = [artifact_of(self.attempt)]
+        self.chan.record_probe(self.fence, "REQ-1", "E1", raw,
+                               owner_token=self.chan.held_token)
         self.assertEqual(self._effect_outcome(), ch.ISSUED_OR_UNCERTAIN)
+        self.assertIn("EVIDENCE_NOT_OBSERVED",
+                      self.chan.snapshot()["requests"]["REQ-1"]["effects"]["E1"][
+                          "last_probe_assessment"]["rejected_for"])
 
     def test_evidence_for_another_attempt_is_not_evidence_for_this_one(self):
-        self.chan.record_probe(self.fence, "REQ-1", "E1", {
-            "complete": True, "marker": "m-e1", "attempt_id": "some-other-attempt",
-            "source": provenance(self.ext),
-            "found": [{"id": "c1", "marker": "m-e1", "state": "posted", "pr": 41,
-                       "kind": "report_comment"}]})
+        """The attempt is now OBSERVED in the artifact, not echoed back from the question,
+        so an artifact stamped for a different attempt cannot confirm this one."""
+        self.chan.record_probe(
+            self.fence, "REQ-1", "E1",
+            attested("m-e1", [artifact_of("some-other-attempt")]),
+            owner_token=self.chan.held_token)
         self.assertEqual(self._effect_outcome(), ch.ISSUED_OR_UNCERTAIN)
 
     def test_a_reconciliation_cannot_accept_incomplete_evidence(self):
-        self.chan.record_probe(self.fence, "REQ-1", "E1", {
-            "complete": True, "marker": "m-e1", "attempt_id": self.attempt,
-            "source": provenance(self.ext),
-            "found": [{"id": "c1", "marker": "m-e1", "state": "posted", "pr": 41,
-                       "kind": "report_comment"},
-                      {"id": "c1-dup", "marker": "m-e1", "state": "posted", "pr": 41,
-                       "kind": "report_comment"}]})
+        self.chan.record_probe(
+            self.fence, "REQ-1", "E1",
+            attested("m-e1", [artifact_of(self.attempt),
+                              artifact_of(self.attempt, id="c1-dup")]),
+            owner_token=self.chan.held_token)
         self.assertEqual(self._effect_outcome(), ch.CONFLICTING)
         refusal(self, ch.ConflictUnresolved, "RECONCILIATION_EVIDENCE",
                 self.chan.reconcile_conflict, self.fence, "REQ-1", "E1",
+                owner_token=self.chan.held_token,
                 reconciliation={"decided_by": "user", "decision": "accept_artifact",
                                 "evidence": "looked fine to me",
                                 "authoritative_artifact": "c1"})
 
     def test_positive_control_complete_evidence_with_foreign_noise_still_confirms(self):
-        self.chan.record_probe(self.fence, "REQ-1", "E1", {
-            "complete": True, "marker": "m-e1", "attempt_id": self.attempt,
-            "source": provenance(self.ext),
-            "found": [{"id": "someone-else", "marker": "m-e1", "state": "posted",
-                       "pr": 999, "kind": "report_comment"},
-                      {"id": "c1", "marker": "m-e1", "state": "posted", "pr": 41,
-                       "kind": "report_comment"}]})
+        self.chan.record_probe(
+            self.fence, "REQ-1", "E1",
+            attested("m-e1", [artifact_of(self.attempt, id="someone-else", pr=999),
+                              artifact_of(self.attempt)]),
+            owner_token=self.chan.held_token)
         self.assertEqual(self._effect_outcome(), ch.CONFIRMED,
                          "unrelated noise must not block a genuine confirmation")
 
@@ -265,11 +282,19 @@ class R04LossIdentityTests(unittest.TestCase):
         self.assertEqual(state["requests"]["REQ-OLD"]["source_review_id"], 7301,
                          "the real source identity must survive, not a placeholder")
         self.assertEqual(state["review_index"], {"7301": "REQ-OLD"})
+        # Candidate 004 (R-04): a store rebuilt from an operator's assertion is NOT
+        # activatable.  It comes back halted and barred, so the refusal that actually fires
+        # first is the channel state -- asserted as it is, not as it reads best -- and the
+        # replay checks below therefore can never even be reached.
+        self.assertEqual(state["channel_state"], ch.HALTED)
+        self.assertTrue(state["activation_barred"])
+        self.assertEqual(state["requests"]["REQ-OLD"]["provenance"],
+                         "operator_asserted_unverified")
         fence = reopened.claim("B")["owner"]["fence"]
-        # neither direction may be replayed
-        refusal(self, ch.AlreadyAdmitted, "ALREADY_SEEN",
+        # neither direction may be replayed, and no capability is granted at all
+        refusal(self, ch.NotActive, "CHANNEL_STATE:halted",
                 admit_fixture, reopened, fence, "REQ-OLD", 7301, FIXTURE_SCOPE)
-        refusal(self, ch.IdentityReused, "REVIEW_ALREADY_AUTHORISED",
+        refusal(self, ch.NotActive, "CHANNEL_STATE:halted",
                 admit_fixture, reopened, fence, "REQ-NEW", 7301, FIXTURE_SCOPE)
 
     def test_a_second_loss_after_recovery_is_still_not_a_fresh_start(self):
@@ -359,7 +384,9 @@ class R06DispatchIdentityTests(unittest.TestCase):
         self.fence = self.chan.claim("A")["owner"]["fence"]
         self.ext = FakeExternal()
         admit_fixture(self.chan, self.fence, "REQ-1", 7501, FIXTURE_SCOPE)
-        self.ex = Executor(self.chan, self.ext)
+        trusted_observer(self.chan)
+        self.observer = TrustedObserver(self.ext)
+        self.ex = Executor(self.chan, self.ext, observer=self.observer)
 
     def test_decorating_the_expected_state_does_not_buy_a_second_effect(self):
         marker = "REPORT_ONLY / REQ-1"
@@ -397,7 +424,9 @@ class R06DispatchIdentityTests(unittest.TestCase):
         self.assertEqual(self.ext.call_count, 1)
 
     def test_a_stale_dispatch_of_a_superseded_attempt_is_refused(self):
-        """The executor's own gate must refuse an attempt the ledger has moved past."""
+        """Candidate 004 (R-06): the gate is no longer a read the executor performs and then
+        acts on -- it is the ledger's own conditional durable transaction, so the refusal is
+        asserted where the capability is actually consumed."""
         import executor as ex_mod
         marker = "m-super"
         self.chan.record_intent(self.fence, "REQ-1", "E1", kind="report_comment",
@@ -405,15 +434,17 @@ class R06DispatchIdentityTests(unittest.TestCase):
                                 expected_state={"state": "posted", "marker": marker})
         stale_attempt = attempt_of(self.chan, "REQ-1", "E1")
         self.chan.mark_issue_attempted(self.fence, "REQ-1", "E1")
-        self.chan.record_probe(self.fence, "REQ-1", "E1", {
-            "complete": True, "marker": marker,
-            "attempt_id": attempt_of(self.chan, "REQ-1", "E1"),
-            "source": provenance(self.ext),
-            "found": [{"id": "c1", "marker": marker, "state": "posted", "pr": 41,
-                       "kind": "report_comment"}]})
+        self.chan.record_probe(
+            self.fence, "REQ-1", "E1",
+            attested(marker, [{"id": "c1", "marker": marker, "state": "posted", "pr": 41,
+                               "kind": "report_comment",
+                               "attempt_id": attempt_of(self.chan, "REQ-1", "E1")}]),
+            owner_token=self.chan.held_token)
         refusal(self, ex_mod.DispatchRefused, "NOT_DISPATCHABLE",
-                self.ex._gate, "REQ-1", "E1", "report_comment", {"pr": 41},
-                {"state": "posted", "marker": marker}, None, stale_attempt)
+                self.chan.consume_dispatch, self.fence, "REQ-1", "E1",
+                attempt_id=stale_attempt, kind="report_comment", target={"pr": 41},
+                expected_state={"state": "posted", "marker": marker},
+                owner_token=self.chan.held_token)
         self.assertEqual(self.ext.call_count, 0)
 
     def test_positive_control_a_genuinely_different_effect_is_allowed(self):

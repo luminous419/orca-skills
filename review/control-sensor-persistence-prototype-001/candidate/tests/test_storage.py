@@ -7,7 +7,7 @@ from pathlib import Path
 import channel as ch
 from store import (DurableDocument, Hooks, Corrupt, LineageBroken, DurabilityUncertain,
                    RecoveryRequired, StateLost, StoreError, digest_of, SCHEMA_VERSION)
-from harness import fresh_channel, SCOPE, _new_root, admit as admit_fixture
+from harness import fresh_channel, SCOPE, _new_root, admit as admit_fixture, clear_gate
 
 ACCEPT_CURRENT = {"decided_by": "user (control channel review)",
                   "decision": "accept_current_state",
@@ -65,7 +65,7 @@ class StorageTests(unittest.TestCase):
         # assertions about what is visible follow unchanged, after that reconciliation.
         with self.assertRaises(RecoveryRequired):
             chan.snapshot()
-        chan.doc.reconcile_pending(reconciliation=ACCEPT_CURRENT)
+        clear_gate(chan)
         state = chan.snapshot()
         self.assertEqual(state["generation"], before + 1, "the NEW generation is visible")
         self.assertIn("REQ-1", state["requests"])
@@ -171,13 +171,23 @@ class StorageTests(unittest.TestCase):
         fresh = fresh_channel(self, root=root, reuse=True)
         with self.assertRaises(StateLost):
             fresh.initialize("r", 41)
+        # Candidate 004 (R-04): the watermark also records HOW MUCH history there was, so a
+        # reconciliation is checked for completeness and not merely for consistency.  This
+        # store held no requests, so a SUBSTITUTED record is refused and only an explicitly
+        # empty history -- which the watermark agrees with -- is accepted.
+        substituted = {"decided_by": "user", "decision": "accept_state_loss",
+                       "evidence": "PR #41 reports",
+                       # R-04: a history is records with REAL identity, not bare ids
+                       "reconciled_requests": [
+                           {"request_id": "REQ-GONE", "source_review_id": 4242,
+                            "final_state": "completed",
+                            "evidence": "PR #41 report comment 0000"}]}
+        with self.assertRaises(StoreError) as ctx:
+            fresh.reinitialize_after_loss("luminous419/orca-skills", 41,
+                                          reconciliation=substituted)
+        self.assertIn("RECONCILIATION_HISTORY_INCOMPLETE", str(ctx.exception))
         reconciliation = {"decided_by": "user", "decision": "accept_state_loss",
-                          "evidence": "PR #41 reports",
-                          # R-04: a history is records with REAL identity, not bare ids
-                          "reconciled_requests": [
-                              {"request_id": "REQ-GONE", "source_review_id": 4242,
-                               "final_state": "completed",
-                               "evidence": "PR #41 report comment 0000"}]}
+                          "evidence": "PR #41 reports", "reconciled_requests": []}
         with self.assertRaises(StoreError):            # the watermark names the channel
             fresh.reinitialize_after_loss("some/other-repo", 41,
                                           reconciliation=reconciliation)
@@ -231,7 +241,7 @@ class StorageTests(unittest.TestCase):
         with self.assertRaises(RecoveryRequired):
             reopened.claim("B")
         # and the original observation still holds once a human has reconciled it
-        chan.doc.reconcile_pending(reconciliation=ACCEPT_CURRENT)
+        clear_gate(chan)
         self.assertEqual(chan.snapshot()["channel_state"], ch.ACTIVE)
 
     def test_halt_visible_but_durability_uncertain_is_reported_not_assumed(self):
@@ -243,7 +253,7 @@ class StorageTests(unittest.TestCase):
             chan.halt(fence, "rollback")
         with self.assertRaises(RecoveryRequired):       # P-06 gate, then the original claim
             chan.snapshot()
-        chan.doc.reconcile_pending(reconciliation=ACCEPT_CURRENT)
+        clear_gate(chan)
         self.assertEqual(chan.snapshot()["channel_state"], ch.HALTED)
 
     def test_fail_closed_across_restart_when_ambiguous(self):
@@ -257,7 +267,7 @@ class StorageTests(unittest.TestCase):
         # P-06: the restart itself is now gated, which is the point of the finding.
         with self.assertRaises(RecoveryRequired):
             reloaded.snapshot()
-        reloaded.doc.reconcile_pending(reconciliation=ACCEPT_CURRENT)
+        clear_gate(reloaded)
         state = reloaded.snapshot()
         self.assertIn("REQ-1", state["requests"])      # the write WAS visible
         self.assertEqual(state["requests"]["REQ-1"]["state"], "claimed")

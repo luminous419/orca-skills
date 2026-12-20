@@ -4,17 +4,34 @@ import unittest
 
 import channel as ch
 from store import DurableDocument, Hooks
-from ports import FakeExternal, Barrier, DefinitiveRejection
+from ports import FakeExternal, Barrier, DefinitiveRejection, TrustedObserver
 from executor import Executor, PAUSE_BEFORE_MARKER, PAUSE_AFTER_MARKER, StaleOwnerStopped
-from harness import fresh_channel, SCOPE, MAIN_SHA, admit as admit_fixture
+from harness import (fresh_channel, SCOPE, MAIN_SHA, admit as admit_fixture,
+                     trusted_observer, OBSERVER_ID)
 
 
 class EffectBoundaryTests(unittest.TestCase):
     def setUp(self):
         self.chan, self.root = fresh_channel(self)
         self.ext = FakeExternal()
-        self.fence = self.chan.claim("owner-A")["owner"]["fence"]
+        # R-02: evidence must come from an independently trusted observer, never from the
+        # submit adapter's own assertions.  The observer reads the same table but is a
+        # different component with its own identity and attestation.
+        self.observer = TrustedObserver(self.ext)
+        trusted_observer(self.chan)
+        owner = self.chan.claim("owner-A")["owner"]
+        self.fence = owner["fence"]
+        # R-05: a restarted owner authenticates with the lease token it persisted.  A fence
+        # alone is not authentication, so every reopened-channel call below presents it.
+        self.token = owner["lease_token"]
         admit_fixture(self.chan, self.fence, "REQ-1", 111, SCOPE)
+
+    def _executor(self, chan=None, **kw):
+        target = chan if chan is not None else self.chan
+        if chan is not None:
+            trusted_observer(target)
+            target.held_token = self.token          # the same owner, restarted
+        return Executor(target, self.ext, observer=self.observer, **kw)
 
     def _artifact(self, marker="REPORT_ONLY / REQ-1", state="posted", ident="c1"):
         return {"id": ident, "marker": marker, "state": state}
@@ -22,7 +39,7 @@ class EffectBoundaryTests(unittest.TestCase):
     # --- the two distinct stale-owner pauses ------------------------------
     def test_stale_owner_paused_before_the_marker_never_calls(self):
         bar = Barrier()
-        ex = Executor(self.chan, self.ext, barriers={PAUSE_BEFORE_MARKER: bar})
+        ex = self._executor(barriers={PAUSE_BEFORE_MARKER: bar})
         err = {}
 
         def run():
@@ -56,7 +73,7 @@ class EffectBoundaryTests(unittest.TestCase):
 
     def test_stale_owner_paused_after_the_marker_is_uncertain_not_absent(self):
         bar = Barrier()
-        ex = Executor(self.chan, self.ext, barriers={PAUSE_AFTER_MARKER: bar})
+        ex = self._executor(barriers={PAUSE_AFTER_MARKER: bar})
         done = {}
 
         def run():
@@ -90,11 +107,12 @@ class EffectBoundaryTests(unittest.TestCase):
         reloaded = fresh_channel(self, root=self.root, reuse=True)
         eff = reloaded.snapshot()["requests"]["REQ-1"]["effects"]["E1"]
         self.assertFalse(eff["issue_attempted"])
-        reloaded.record_not_issued(self.fence, "REQ-1", "E1")
+        reloaded.record_not_issued(self.fence, "REQ-1", "E1",
+                                   owner_token=self.token)
         self.assertEqual(self.ext.call_count, 0)
 
     def test_crash_after_issue_before_ledger_write_reconciles_without_reissue(self):
-        ex = Executor(self.chan, self.ext)
+        ex = self._executor()
         ex.issue(self.fence, "REQ-1", "E1", kind="report_comment", target={"pr": 41},
                  expected_state={"state": "posted"}, artifact=self._artifact())
         self.assertEqual(self.ext.call_count, 1)
@@ -102,7 +120,7 @@ class EffectBoundaryTests(unittest.TestCase):
         self.assertEqual(
             reloaded.snapshot()["requests"]["REQ-1"]["effects"]["E1"]["outcome"],
             ch.ISSUED_OR_UNCERTAIN)
-        ex2 = Executor(reloaded, self.ext)
+        ex2 = self._executor(reloaded)
         ex2.probe_once(self.fence, "REQ-1", "E1", "REPORT_ONLY / REQ-1")
         self.assertEqual(
             reloaded.snapshot()["requests"]["REQ-1"]["effects"]["E1"]["outcome"], ch.CONFIRMED)
@@ -110,13 +128,13 @@ class EffectBoundaryTests(unittest.TestCase):
 
     # --- delayed completion after negative probes --------------------------
     def test_three_negative_probes_then_late_completion(self):
-        ex = Executor(self.chan, self.ext)
+        ex = self._executor()
         ex.issue(self.fence, "REQ-1", "E1", kind="report_comment", target={"pr": 41},
                  expected_state={"state": "posted"}, artifact=self._artifact(),
                  reveal_after=4)
         for _ in range(3):
             res = ex.probe_once(self.fence, "REQ-1", "E1", "REPORT_ONLY / REQ-1")
-            self.assertEqual(res["found"], [])
+            self.assertEqual(res["observation"]["found"], [])
             self.assertEqual(
                 self.chan.snapshot()["requests"]["REQ-1"]["effects"]["E1"]["outcome"],
                 ch.ISSUED_OR_UNCERTAIN, "a negative probe must never promote to absent")
@@ -126,7 +144,7 @@ class EffectBoundaryTests(unittest.TestCase):
         self.assertEqual(self.ext.call_count, 1)
 
     def test_elapsed_time_and_negative_lookup_and_approval_alone_cannot_clear_unknown(self):
-        ex = Executor(self.chan, self.ext)
+        ex = self._executor()
         ex.issue(self.fence, "REQ-1", "E1", kind="report_comment", target={"pr": 41},
                  expected_state={"state": "posted"}, artifact=self._artifact(),
                  reveal_after=99)
@@ -140,21 +158,43 @@ class EffectBoundaryTests(unittest.TestCase):
 
     # --- rejection vs unknown ----------------------------------------------
     def test_definitive_rejection_allows_a_fresh_effect(self):
+        """Candidate 004 (R-02) strengthens this case rather than changing its point.
+
+        The original accepted the ADAPTER's own exception text as a terminal outcome.  An
+        adapter is untrusted, so its claim alone no longer ends an effect: the attempt stays
+        uncertain and halted until an authenticated owner records the rejection with a
+        contract the ledger recognises AND an independently observed complete listing showing
+        that nothing of this exact attempt exists.  Only then is a fresh effect legal, which
+        is what this test was always about.
+        """
         self.ext.reject_next = "merge refused: head no longer matches"
-        ex = Executor(self.chan, self.ext)
+        ex = self._executor()
         with self.assertRaises(DefinitiveRejection):
             ex.issue(self.fence, "REQ-1", "E1", kind="pr_merge", target={"pr": 42},
                      preconditions={"head_sha": MAIN_SHA},
                      expected_state={"state": "merged"}, artifact=self._artifact())
         eff = self.chan.snapshot()["requests"]["REQ-1"]["effects"]["E1"]
-        self.assertEqual(eff["outcome"], ch.DEFINITIVELY_REJECTED)
+        self.assertEqual(eff["outcome"], ch.ISSUED_OR_UNCERTAIN,
+                         "an adapter's claim is not by itself a terminal outcome")
+        self.assertEqual(self.chan.snapshot()["channel_state"], ch.HALTED_UNKNOWN_EFFECT)
+        attempt = eff["marked_attempt_id"]
+        observation = ex.probe_once(self.fence, "REQ-1", "E1",
+                                    "REPORT_ONLY / REQ-1")["observation"]
+        self.chan.record_definitive_rejection(
+            self.fence, "REQ-1", "E1", contract="merge refused: head no longer matches",
+            evidence={"contract_id": "no_deferred_completion", "attempt_id": attempt,
+                      "probe_ref": observation["attestation"]},
+            owner_token=self.token)
+        self.assertEqual(
+            self.chan.snapshot()["requests"]["REQ-1"]["effects"]["E1"]["outcome"],
+            ch.DEFINITIVELY_REJECTED)
         self.assertEqual(self.chan.snapshot()["channel_state"], ch.ACTIVE)
         self.chan.record_intent(self.fence, "REQ-1", "E1", kind="pr_merge",
                                 target={"pr": 42}, expected_state={"state": "merged"},
                                 preconditions={"head_sha": MAIN_SHA})
 
     def test_conflicting_positive_results_halt(self):
-        ex = Executor(self.chan, self.ext)
+        ex = self._executor()
         ex.issue(self.fence, "REQ-1", "E1", kind="report_comment", target={"pr": 41},
                  expected_state={"state": "posted"}, artifact=self._artifact(),
                  duplicate=True)
@@ -164,7 +204,7 @@ class EffectBoundaryTests(unittest.TestCase):
         self.assertEqual(self.chan.snapshot()["channel_state"], ch.HALTED_UNKNOWN_EFFECT)
 
     def test_mismatched_positive_result_is_conflicting_not_confirmed(self):
-        ex = Executor(self.chan, self.ext)
+        ex = self._executor()
         ex.issue(self.fence, "REQ-1", "E1", kind="pr_merge", target={"pr": 42},
                  preconditions={"head_sha": MAIN_SHA},
                  expected_state={"state": "merged"},
@@ -175,7 +215,7 @@ class EffectBoundaryTests(unittest.TestCase):
 
     # --- replacement executor ----------------------------------------------
     def test_a_replacement_owner_cannot_mutate_while_an_effect_is_uncertain(self):
-        ex = Executor(self.chan, self.ext)
+        ex = self._executor()
         ex.issue(self.fence, "REQ-1", "E1", kind="report_comment", target={"pr": 41},
                  expected_state={"state": "posted"}, artifact=self._artifact(),
                  reveal_after=99)
@@ -190,7 +230,7 @@ class EffectBoundaryTests(unittest.TestCase):
         self.assertEqual(self.chan.snapshot()["channel_state"], ch.HALTED_UNKNOWN_EFFECT)
 
     def test_no_status_report_effect_without_authorization_while_halted(self):
-        ex = Executor(self.chan, self.ext)
+        ex = self._executor()
         ex.issue(self.fence, "REQ-1", "E1", kind="report_comment", target={"pr": 41},
                  expected_state={"state": "posted"}, artifact=self._artifact(),
                  reveal_after=99)
