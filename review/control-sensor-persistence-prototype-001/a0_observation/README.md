@@ -93,6 +93,67 @@ authentication or trusted provenance.
 Limits: 64 KiB body, 128 KiB encoded frame, 8 MiB ledger, 10,000 revisions.
 Canonical encoded size is checked before writing; no truncation is used to fit.
 
+## A06 classification grammar (classification correction 001)
+
+The source observation bytes never change. This view remains untrusted, inert
+metadata with no admission or execution semantics. The rules below replace the
+underspecified grammar at baseline 068d50e; they do not change the storage model.
+
+- Lines are separated by LF, with CRLF also accepted. Other vertical separators
+  or a bare CR make request classification ambiguous (UNCLASSIFIED, or CONFLICT
+  when another conflict exists). A recognized report still takes precedence.
+- A request declaration must occupy a complete, unindented line: plain
+  REQUEST_ID: ID or balanced bold **REQUEST_ID: ID**. Zero or more ASCII spaces
+  or tabs may follow the colon. The ID uses the existing 1–200-character ASCII
+  grammar. No trailing whitespace, heading prefix or leading indentation is
+  accepted as a valid request declaration.
+- Emphasis must enclose the whole declaration with exactly two stars on each
+  side. Single, unbalanced, mismatched or triple stars and label-only bold
+  **REQUEST_ID:** ID are unsupported. An identifier on a later line is never
+  bound to REQUEST_ID:.
+- The first nonblank physical line can be REPORT_ONLY / ID or
+  **REPORT_ONLY / ID**, optionally prefixed by one through six heading hashes
+  and a space. Up to three leading spaces and trailing horizontal whitespace
+  are tolerated for this report header; indented code is excluded. A recognized
+  report suppresses all later request declarations. A report-shaped but invalid
+  first header also prevents candidate promotion; it remains UNCLASSIFIED or
+  CONFLICT rather than guessing a request.
+- Backtick or tilde fences of at least three identical characters, with up to
+  three leading spaces and any info suffix, exclude their entire contents.
+  Closing requires the same character, at least the opener length, and only
+  horizontal whitespace afterward. A wrong or missing close excludes the rest
+  of the body. This is deliberately conservative even for malformed Markdown.
+- Blockquotes (a greater-than marker after up to three spaces) and indented code
+  (four spaces or a tab within the first four indentation positions) start an excluded region through the next blank
+  line. Unprefixed continuation lines stay excluded. This conservative rule can
+  reject some renderable Markdown; put a blank line before a real declaration
+  following such examples. Properly closed fences do not require that blank.
+- Outside excluded examples, declaration-shaped lines with an unsupported
+  heading, up to three leading spaces, or malformed emphasis still count toward
+  ambiguity. Two or more valid/ambiguous declarations yield CONFLICT, including
+  repeated identical IDs. Exactly one supported declaration in a review is
+  required for REQUEST_CANDIDATE_METADATA. Non-review claims stay inert.
+- Existing multiple-event and full-history request-ID conflicts remain visible.
+  Quoted/fenced example IDs never enter that conflict calculation. A later
+  malformed revision cannot erase conflicts established by earlier valid ones.
+
+This is a bounded exclusion scanner, not a Markdown parser. There is no new
+dependency, default workflow, authority inference or live sensor integration.
+Tests cover positive real balanced-bold conventions, negative grammar boundaries,
+report precedence, closed/unclosed examples, ambiguity, historical conflicts and
+unchanged source bytes.
+
+Correction request: AUTO-issue_comment-7899850949-068d50e3e987-A0-FIX,
+[review 6434233133](https://github.com/luminous419/orca-skills/pull/41#pullrequestreview-6434233133).
+The prior independent static review returned
+[HOLD](https://github.com/luminous419/orca-skills/pull/41#issuecomment-7899850949).
+Fresh evidence in `evidence/classification_fix_001/` records 17 new test methods
+against the original classifier: 41 expected assertion failures, zero errors.
+The corrected full A0 suite has 92 passing tests, and the unchanged candidate
+regression has 230 passing tests. These are Coordinator-run results, not an
+independent execution PASS. The current A0 manifest covers 18 files, excluding
+itself. Earlier A0 evidence files remain byte-identical to baseline 068d50e.
+
 ## API and file lifecycle
 
 ```text
@@ -176,7 +237,9 @@ PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=candidate/src:candidate/tests \
   python3 -B -m unittest discover -s candidate/tests -p 'test_*.py' -v
 ```
 
-`evidence/a0_tests.log` records 75 passing tests. The embedded mutation controls
+The unchanged baseline `evidence/a0_tests.log` records 75 passing tests at
+068d50e. Fresh correction results are under `evidence/classification_fix_001/`;
+they are not substituted into the earlier evidence. The embedded mutation controls
 actually disable append, dedupe and revision preservation independently: each
 produces exactly one expected assertion failure and zero errors. The outer suite
 passes only when it detects those failures. Corresponding unmutated controls must
@@ -205,8 +268,10 @@ behavior. The legacy 230-test regression is run separately and recorded in
 `evidence/candidate_regression.log`; product CI is a separate result and does not
 discover the A0 suite.
 
-No independent Claude reviewer was run in this implementation. External independent
-code review remains required. Do not treat these test results as that review.
+The original implementation did not run an independent Claude reviewer. The later
+separate static review of 068d50e returned HOLD; its reviewer did not execute tests.
+Independent review of the corrected exact SHA remains a separate gate and its
+result is reported on PR #41. Do not treat Coordinator tests as that review.
 
 ## Rollback and unresolved work
 
