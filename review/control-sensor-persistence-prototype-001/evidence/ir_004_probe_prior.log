@@ -1,0 +1,8 @@
+--- PRIOR CANDIDATE (1710826) ---
+observer fixture available: True
+ir001_consistent_mutation: ADMITTED with allowed_targets=[{'pr': 999}]
+ir002_lying_adapter_outcome: confirmed
+ir003_lower_level_clear: CLEARED; gate now None
+ir004_small_rollback_lease_live: True
+ir005_state_halt_then_negative_then_confirming: halted -> halted_unknown_effect -> active
+ir006_unauthorised_reissue: PERMITTED a new attempt (f7ed80e1 -> dbfafc62) on the old grant alone

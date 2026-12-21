@@ -1,0 +1,8 @@
+P-01 merge under VERIFY_ONLY: refused by OutOfScope
+   fake merge calls: 0
+P-02 direct completion: refused by InvalidTransition
+P-08 issue on an expired lease: refused by LeaseExpired
+   fake calls with an expired lease: 0
+P-10 outcome of E1: confirmed
+P-10 same effect under a new id: refused by MutationForbidden
+   fake calls total: 1 | artifacts with that marker: 1

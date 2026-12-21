@@ -1,0 +1,37 @@
+{
+  "request": "AUTO-issue_comment-7899850949-068d50e3e987-A0-FIX",
+  "source_review": 6434233133,
+  "baseline": "068d50e3e987a214938d1a2358b38603635f956f",
+  "scope": "A0 classification.py, test_classification.py, README, manifest and new classification_fix_001 evidence only",
+  "baseline_new_test_methods": 17,
+  "baseline_expected_assertion_failures": 41,
+  "baseline_errors": 0,
+  "corrected_a0_tests": 92,
+  "candidate_regression_tests": 230,
+  "old_manifest_files_verified": 81,
+  "baseline_evidence_unchanged": [
+    "review/control-sensor-persistence-prototype-001/a0_observation/evidence/a0_tests.log",
+    "review/control-sensor-persistence-prototype-001/a0_observation/evidence/candidate_regression.log",
+    "review/control-sensor-persistence-prototype-001/a0_observation/evidence/scope_audit.json"
+  ],
+  "storage_model_exports_unchanged": true,
+  "source_files": {
+    "src/a0_observation/__init__.py": "11f6d1691ade94969d914bac63d8d703df00ecc37ff7353804fb4d616082e6ee",
+    "src/a0_observation/classification.py": "b6e318fd0b2c1e27684b22e88a81d911ed61539ad67d9682009c8331ed36d929",
+    "src/a0_observation/ledger.py": "3ba03ce4a35267680b80b35e8ed430bf91efa344e6f40aecdbb0717a84bc6670",
+    "src/a0_observation/model.py": "2df61451bc1f496dc963c6f021920d1bda709783e54aeccf8195dc486058656b"
+  },
+  "source_tree_digest": "348eb608802b9e53cec012bfe286bbb8e7ea03f6c6049d755f93391d31704405",
+  "source_tree_digest_definition": "SHA256(concatenated sorted relative source path + NUL + file SHA256 + LF)",
+  "test_executor": "implementing Codex coordinator; independent reviewer execution not claimed",
+  "python": "3.11.8 (main, Feb 26 2024, 15:36:12) [Clang 14.0.6 ]",
+  "platform": "macOS-26.5.2-arm64-arm-64bit",
+  "historical_logs": "parent A0 evidence/*.log and scope_audit.json describe baseline 068d50e and are preserved",
+  "independent_review": "separate corrected-exact-SHA Claude review will be reported on PR41, not claimed here",
+  "ci": "normal-push exact-SHA result will be reported on PR41; product CI does not discover A0",
+  "baseline_log_format": {
+    "transformation": "Only trailing ASCII space/tab removed per line for repository whitespace gate; raw output retained in local session evidence",
+    "raw_sha256": "797ffff56d01cdedfb3fcc4b794b6d2ecb480cb62ee0bbc4429e8f0a532cd054",
+    "committed_log_sha256": "52397eb41ebe4607e75d1d4015d823e163873a2ab78afb30aac3910539308ad6"
+  }
+}

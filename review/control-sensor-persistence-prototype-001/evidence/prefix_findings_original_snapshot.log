@@ -1,0 +1,227 @@
+test_an_authorization_cannot_be_minted_by_a_caller (test_findings_p01_p10.P01AuthorityBindingTests.test_an_authorization_cannot_be_minted_by_a_caller) ... FAIL
+test_same_login_prose_alone_does_not_authorize (test_findings_p01_p10.P01AuthorityBindingTests.test_same_login_prose_alone_does_not_authorize) ... FAIL
+test_verify_only_request_cannot_merge_an_unrelated_pr (test_findings_p01_p10.P01AuthorityBindingTests.test_verify_only_request_cannot_merge_an_unrelated_pr) ... FAIL
+test_a_request_with_an_unresolved_effect_cannot_be_completed (test_findings_p01_p10.P02RequestStateMachineTests.test_a_request_with_an_unresolved_effect_cannot_be_completed) ... FAIL
+test_a_terminal_state_is_immutable (test_findings_p01_p10.P02RequestStateMachineTests.test_a_terminal_state_is_immutable) ... FAIL
+test_claimed_cannot_jump_straight_to_completed (test_findings_p01_p10.P02RequestStateMachineTests.test_claimed_cannot_jump_straight_to_completed) ... FAIL
+test_no_effect_may_be_issued_after_the_request_completed (test_findings_p01_p10.P02RequestStateMachineTests.test_no_effect_may_be_issued_after_the_request_completed) ... FAIL
+test_the_same_review_cannot_authorize_a_second_request_id (test_findings_p01_p10.P03SourceIdentityTests.test_the_same_review_cannot_authorize_a_second_request_id) ... FAIL
+test_a_foreign_artifact_with_the_right_state_does_not_confirm (test_findings_p01_p10.P04ProbeEvidenceTests.test_a_foreign_artifact_with_the_right_state_does_not_confirm) ... FAIL
+test_a_probe_for_the_wrong_marker_never_confirms (test_findings_p01_p10.P04ProbeEvidenceTests.test_a_probe_for_the_wrong_marker_never_confirms) ... FAIL
+test_an_incomplete_listing_never_confirms (test_findings_p01_p10.P04ProbeEvidenceTests.test_an_incomplete_listing_never_confirms) ... FAIL
+test_a_later_single_positive_result_does_not_clear_a_conflict (test_findings_p01_p10.P05StickyConflictTests.test_a_later_single_positive_result_does_not_clear_a_conflict) ... FAIL
+test_no_fresh_mutation_while_a_conflict_stands (test_findings_p01_p10.P05StickyConflictTests.test_no_fresh_mutation_while_a_conflict_stands) ... FAIL
+test_a_halt_that_cannot_be_persisted_blocks_every_later_owner (test_findings_p01_p10.P06RecoveryGateTests.test_a_halt_that_cannot_be_persisted_blocks_every_later_owner) ... FAIL
+test_an_ambiguous_write_is_not_cleared_by_time_or_a_retry (test_findings_p01_p10.P06RecoveryGateTests.test_an_ambiguous_write_is_not_cleared_by_time_or_a_retry) ... FAIL
+test_a_missing_previous_of_an_established_store_does_not_validate (test_findings_p01_p10.P07StateLossTests.test_a_missing_previous_of_an_established_store_does_not_validate) ... FAIL
+test_deleting_the_state_does_not_reset_the_fence_or_readmit_an_old_request (test_findings_p01_p10.P07StateLossTests.test_deleting_the_state_does_not_reset_the_fence_or_readmit_an_old_request) ... FAIL
+test_an_expired_owner_cannot_admit_even_without_a_replacement (test_findings_p01_p10.P08LeaseAuthorityTests.test_an_expired_owner_cannot_admit_even_without_a_replacement) ... FAIL
+test_an_expired_owner_cannot_issue_an_effect (test_findings_p01_p10.P08LeaseAuthorityTests.test_an_expired_owner_cannot_issue_an_effect) ... FAIL
+test_an_expired_owner_cannot_renew_itself_back_to_authority (test_findings_p01_p10.P08LeaseAuthorityTests.test_an_expired_owner_cannot_renew_itself_back_to_authority) ... FAIL
+test_supplement_two_file_descriptions_really_contend_for_the_lock (test_findings_p01_p10.P08LeaseAuthorityTests.test_supplement_two_file_descriptions_really_contend_for_the_lock)
+Supplementary, not a counterexample: genuine flock contention between two ... ok
+test_a_caller_cannot_supply_a_quiet_window_it_did_not_observe (test_findings_p01_p10.P09StopProofTests.test_a_caller_cannot_supply_a_quiet_window_it_did_not_observe) ... FAIL
+test_a_queued_callback_prevents_the_stop_proof (test_findings_p01_p10.P09StopProofTests.test_a_queued_callback_prevents_the_stop_proof) ... FAIL
+test_cancelling_the_job_does_not_by_itself_make_the_session_monitor_only (test_findings_p01_p10.P09StopProofTests.test_cancelling_the_job_does_not_by_itself_make_the_session_monitor_only) ... FAIL
+test_a_renamed_effect_does_not_buy_a_second_dispatch (test_findings_p01_p10.P10CanonicalEffectTests.test_a_renamed_effect_does_not_buy_a_second_dispatch) ... FAIL
+test_an_uncertain_effect_cannot_be_reissued_under_a_new_name (test_findings_p01_p10.P10CanonicalEffectTests.test_an_uncertain_effect_cannot_be_reissued_under_a_new_name) ... ok
+
+======================================================================
+FAIL: test_an_authorization_cannot_be_minted_by_a_caller (test_findings_p01_p10.P01AuthorityBindingTests.test_an_authorization_cannot_be_minted_by_a_caller)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_findings_p01_p10.py", line 102, in test_an_authorization_cannot_be_minted_by_a_caller
+    with self.assertRaises(auth_mod.NotAuthorized):
+AssertionError: NotAuthorized not raised
+
+======================================================================
+FAIL: test_same_login_prose_alone_does_not_authorize (test_findings_p01_p10.P01AuthorityBindingTests.test_same_login_prose_alone_does_not_authorize)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_findings_p01_p10.py", line 110, in test_same_login_prose_alone_does_not_authorize
+    with self.assertRaises(auth_mod.NotAuthorized):
+AssertionError: NotAuthorized not raised
+
+======================================================================
+FAIL: test_verify_only_request_cannot_merge_an_unrelated_pr (test_findings_p01_p10.P01AuthorityBindingTests.test_verify_only_request_cannot_merge_an_unrelated_pr)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_findings_p01_p10.py", line 93, in test_verify_only_request_cannot_merge_an_unrelated_pr
+    with self.assertRaises(refusals()):
+AssertionError: (<class 'channel.MutationForbidden'>, <class 'channel.FenceStale'>, <class 'channel.AlreadyAdmitted'>, <class 'channel.NotActive'>, <class 'authority.NotAuthorized'>) not raised
+
+======================================================================
+FAIL: test_a_request_with_an_unresolved_effect_cannot_be_completed (test_findings_p01_p10.P02RequestStateMachineTests.test_a_request_with_an_unresolved_effect_cannot_be_completed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_findings_p01_p10.py", line 148, in test_a_request_with_an_unresolved_effect_cannot_be_completed
+    with self.assertRaises(refusals()):
+AssertionError: (<class 'channel.MutationForbidden'>, <class 'channel.FenceStale'>, <class 'channel.AlreadyAdmitted'>, <class 'channel.NotActive'>, <class 'authority.NotAuthorized'>) not raised
+
+======================================================================
+FAIL: test_a_terminal_state_is_immutable (test_findings_p01_p10.P02RequestStateMachineTests.test_a_terminal_state_is_immutable)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_findings_p01_p10.py", line 140, in test_a_terminal_state_is_immutable
+    with self.assertRaises(refusals()):
+AssertionError: (<class 'channel.MutationForbidden'>, <class 'channel.FenceStale'>, <class 'channel.AlreadyAdmitted'>, <class 'channel.NotActive'>, <class 'authority.NotAuthorized'>) not raised
+
+======================================================================
+FAIL: test_claimed_cannot_jump_straight_to_completed (test_findings_p01_p10.P02RequestStateMachineTests.test_claimed_cannot_jump_straight_to_completed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_findings_p01_p10.py", line 124, in test_claimed_cannot_jump_straight_to_completed
+    with self.assertRaises(refusals()):
+AssertionError: (<class 'channel.MutationForbidden'>, <class 'channel.FenceStale'>, <class 'channel.AlreadyAdmitted'>, <class 'channel.NotActive'>, <class 'authority.NotAuthorized'>) not raised
+
+======================================================================
+FAIL: test_no_effect_may_be_issued_after_the_request_completed (test_findings_p01_p10.P02RequestStateMachineTests.test_no_effect_may_be_issued_after_the_request_completed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_findings_p01_p10.py", line 131, in test_no_effect_may_be_issued_after_the_request_completed
+    with self.assertRaises(refusals()):
+AssertionError: (<class 'channel.MutationForbidden'>, <class 'channel.FenceStale'>, <class 'channel.AlreadyAdmitted'>, <class 'channel.NotActive'>, <class 'authority.NotAuthorized'>) not raised
+
+======================================================================
+FAIL: test_the_same_review_cannot_authorize_a_second_request_id (test_findings_p01_p10.P03SourceIdentityTests.test_the_same_review_cannot_authorize_a_second_request_id)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_findings_p01_p10.py", line 162, in test_the_same_review_cannot_authorize_a_second_request_id
+    with self.assertRaises(refusals()):
+AssertionError: (<class 'channel.MutationForbidden'>, <class 'channel.FenceStale'>, <class 'channel.AlreadyAdmitted'>, <class 'channel.NotActive'>, <class 'authority.NotAuthorized'>) not raised
+
+======================================================================
+FAIL: test_a_foreign_artifact_with_the_right_state_does_not_confirm (test_findings_p01_p10.P04ProbeEvidenceTests.test_a_foreign_artifact_with_the_right_state_does_not_confirm)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_findings_p01_p10.py", line 188, in test_a_foreign_artifact_with_the_right_state_does_not_confirm
+    self.assertNotEqual(self._effect()["outcome"], ch.CONFIRMED)
+AssertionError: 'confirmed' == 'confirmed'
+
+======================================================================
+FAIL: test_a_probe_for_the_wrong_marker_never_confirms (test_findings_p01_p10.P04ProbeEvidenceTests.test_a_probe_for_the_wrong_marker_never_confirms)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_findings_p01_p10.py", line 203, in test_a_probe_for_the_wrong_marker_never_confirms
+    self.assertNotEqual(self._effect()["outcome"], ch.CONFIRMED)
+AssertionError: 'confirmed' == 'confirmed'
+
+======================================================================
+FAIL: test_an_incomplete_listing_never_confirms (test_findings_p01_p10.P04ProbeEvidenceTests.test_an_incomplete_listing_never_confirms)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_findings_p01_p10.py", line 195, in test_an_incomplete_listing_never_confirms
+    self.assertNotEqual(self._effect()["outcome"], ch.CONFIRMED)
+AssertionError: 'confirmed' == 'confirmed'
+
+======================================================================
+FAIL: test_a_later_single_positive_result_does_not_clear_a_conflict (test_findings_p01_p10.P05StickyConflictTests.test_a_later_single_positive_result_does_not_clear_a_conflict)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_findings_p01_p10.py", line 228, in test_a_later_single_positive_result_does_not_clear_a_conflict
+    self.assertEqual(state["requests"]["REQ-1"]["effects"]["E1"]["outcome"],
+AssertionError: 'confirmed' != 'conflicting'
+- confirmed
++ conflicting
+ : a conflict is not cleared by a cleaner look
+
+======================================================================
+FAIL: test_no_fresh_mutation_while_a_conflict_stands (test_findings_p01_p10.P05StickyConflictTests.test_no_fresh_mutation_while_a_conflict_stands)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_findings_p01_p10.py", line 247, in test_no_fresh_mutation_while_a_conflict_stands
+    with self.assertRaises(refusals()):
+AssertionError: (<class 'channel.MutationForbidden'>, <class 'channel.FenceStale'>, <class 'channel.AlreadyAdmitted'>, <class 'channel.NotActive'>, <class 'authority.NotAuthorized'>) not raised
+
+======================================================================
+FAIL: test_a_halt_that_cannot_be_persisted_blocks_every_later_owner (test_findings_p01_p10.P06RecoveryGateTests.test_a_halt_that_cannot_be_persisted_blocks_every_later_owner)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_findings_p01_p10.py", line 283, in test_a_halt_that_cannot_be_persisted_blocks_every_later_owner
+    with self.assertRaises(store_refusals()):
+AssertionError: (<class 'store.Corrupt'>, <class 'store.DurabilityUncertain'>, <class 'store.LineageBroken'>, <class 'store.StoreError'>) not raised
+
+======================================================================
+FAIL: test_an_ambiguous_write_is_not_cleared_by_time_or_a_retry (test_findings_p01_p10.P06RecoveryGateTests.test_an_ambiguous_write_is_not_cleared_by_time_or_a_retry)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_findings_p01_p10.py", line 300, in test_an_ambiguous_write_is_not_cleared_by_time_or_a_retry
+    with self.assertRaises(store_refusals()):
+AssertionError: (<class 'store.Corrupt'>, <class 'store.DurabilityUncertain'>, <class 'store.LineageBroken'>, <class 'store.StoreError'>) not raised
+
+======================================================================
+FAIL: test_a_missing_previous_of_an_established_store_does_not_validate (test_findings_p01_p10.P07StateLossTests.test_a_missing_previous_of_an_established_store_does_not_validate)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_findings_p01_p10.py", line 336, in test_a_missing_previous_of_an_established_store_does_not_validate
+    with self.assertRaises(store_refusals()):
+AssertionError: (<class 'store.Corrupt'>, <class 'store.DurabilityUncertain'>, <class 'store.LineageBroken'>, <class 'store.StoreError'>) not raised
+
+======================================================================
+FAIL: test_deleting_the_state_does_not_reset_the_fence_or_readmit_an_old_request (test_findings_p01_p10.P07StateLossTests.test_deleting_the_state_does_not_reset_the_fence_or_readmit_an_old_request)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_findings_p01_p10.py", line 318, in test_deleting_the_state_does_not_reset_the_fence_or_readmit_an_old_request
+    with self.assertRaises(store_refusals()):
+AssertionError: (<class 'store.Corrupt'>, <class 'store.DurabilityUncertain'>, <class 'store.LineageBroken'>, <class 'store.StoreError'>) not raised
+
+======================================================================
+FAIL: test_an_expired_owner_cannot_admit_even_without_a_replacement (test_findings_p01_p10.P08LeaseAuthorityTests.test_an_expired_owner_cannot_admit_even_without_a_replacement)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_findings_p01_p10.py", line 347, in test_an_expired_owner_cannot_admit_even_without_a_replacement
+    with self.assertRaises(refusals()):
+AssertionError: (<class 'channel.MutationForbidden'>, <class 'channel.FenceStale'>, <class 'channel.AlreadyAdmitted'>, <class 'channel.NotActive'>, <class 'authority.NotAuthorized'>) not raised
+
+======================================================================
+FAIL: test_an_expired_owner_cannot_issue_an_effect (test_findings_p01_p10.P08LeaseAuthorityTests.test_an_expired_owner_cannot_issue_an_effect)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_findings_p01_p10.py", line 364, in test_an_expired_owner_cannot_issue_an_effect
+    with self.assertRaises(refusals()):
+AssertionError: (<class 'channel.MutationForbidden'>, <class 'channel.FenceStale'>, <class 'channel.AlreadyAdmitted'>, <class 'channel.NotActive'>, <class 'authority.NotAuthorized'>) not raised
+
+======================================================================
+FAIL: test_an_expired_owner_cannot_renew_itself_back_to_authority (test_findings_p01_p10.P08LeaseAuthorityTests.test_an_expired_owner_cannot_renew_itself_back_to_authority)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_findings_p01_p10.py", line 355, in test_an_expired_owner_cannot_renew_itself_back_to_authority
+    with self.assertRaises(refusals()):
+AssertionError: (<class 'channel.MutationForbidden'>, <class 'channel.FenceStale'>, <class 'channel.AlreadyAdmitted'>, <class 'channel.NotActive'>, <class 'authority.NotAuthorized'>) not raised
+
+======================================================================
+FAIL: test_a_caller_cannot_supply_a_quiet_window_it_did_not_observe (test_findings_p01_p10.P09StopProofTests.test_a_caller_cannot_supply_a_quiet_window_it_did_not_observe)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_findings_p01_p10.py", line 422, in test_a_caller_cannot_supply_a_quiet_window_it_did_not_observe
+    self.assertFalse(proof["proven"],
+AssertionError: True is not false : no tick was ever observed, so no quiet window can be proven
+
+======================================================================
+FAIL: test_a_queued_callback_prevents_the_stop_proof (test_findings_p01_p10.P09StopProofTests.test_a_queued_callback_prevents_the_stop_proof)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_findings_p01_p10.py", line 407, in test_a_queued_callback_prevents_the_stop_proof
+    self.assertFalse(proof["proven"],
+AssertionError: True is not false : a queued callback is in-flight work, not a harmless label
+
+======================================================================
+FAIL: test_cancelling_the_job_does_not_by_itself_make_the_session_monitor_only (test_findings_p01_p10.P09StopProofTests.test_cancelling_the_job_does_not_by_itself_make_the_session_monitor_only)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_findings_p01_p10.py", line 413, in test_cancelling_the_job_does_not_by_itself_make_the_session_monitor_only
+    self.assertFalse(legacy.monitor_only,
+AssertionError: True is not false : monitor-only is a separate observed fact, not a side effect
+
+======================================================================
+FAIL: test_a_renamed_effect_does_not_buy_a_second_dispatch (test_findings_p01_p10.P10CanonicalEffectTests.test_a_renamed_effect_does_not_buy_a_second_dispatch)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_findings_p01_p10.py", line 443, in test_a_renamed_effect_does_not_buy_a_second_dispatch
+    with self.assertRaises(refusals()):
+AssertionError: (<class 'channel.MutationForbidden'>, <class 'channel.FenceStale'>, <class 'channel.AlreadyAdmitted'>, <class 'channel.NotActive'>, <class 'authority.NotAuthorized'>) not raised
+
+----------------------------------------------------------------------
+Ran 26 tests in 0.888s
+
+FAILED (failures=24)

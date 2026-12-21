@@ -1,0 +1,8 @@
+--- NEW CANDIDATE (005) ---
+observer fixture available: True
+ir001_consistent_mutation: refused by NoApproval: BINDING_NOT_THE_AUTHORITATIVE_RECORD:allowed_targets
+ir002_lying_adapter_outcome: issued_or_uncertain
+ir003_lower_level_clear: refused by RecoveryRequired: SAFETY_GATE_NEEDS_VERIFIED_RECOVERY:a safety gate cannot be cleared without a verified recovery receipt
+ir004_small_rollback_lease_live: False
+ir005_state_halt_then_negative_then_confirming: halted -> halted -> halted
+ir006_unauthorised_reissue: refused by NoApproval: REISSUE_NOT_AUTHORISED:E1:a terminal failure is not permission

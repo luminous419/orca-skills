@@ -1,0 +1,6 @@
+--- PRIOR CANDIDATE (5f48a7e) ---
+observer fixture available: False
+widened_targets_admission: ADMITTED with allowed_targets=[{'pr': 41}, {'pr': 42}, {'pr': 999}]
+echoed_evidence_outcome: confirmed
+double_dispatch_fake_calls: 2
+safety_gate_laundering: CLEARED; channel_state now halted

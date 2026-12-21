@@ -1,0 +1,385 @@
+FFFEFFFEEFFFFFFFEFEEEFFF.EEEF.E.EEE....FFFEF...
+======================================================================
+ERROR: test_n3_a_caller_supplied_digest_is_never_trusted (test_integrated_003_authority.A1CanonicalAuthorizationTests.test_n3_a_caller_supplied_digest_is_never_trusted)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_integrated_003_authority.py", line 77, in test_n3_a_caller_supplied_digest_is_never_trusted
+    binding = {name: auth.record[name] for name in ch.GRANT_FIELDS}
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<candidate>/tests/test_integrated_003_authority.py", line 77, in <dictcomp>
+    binding = {name: auth.record[name] for name in ch.GRANT_FIELDS}
+                     ^^^^^^^^^^^
+AttributeError: 'Authorization' object has no attribute 'record'
+
+======================================================================
+ERROR: test_p1_positive_control_an_anchor_matched_grant_admits (test_integrated_003_authority.A1CanonicalAuthorizationTests.test_p1_positive_control_an_anchor_matched_grant_admits)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_integrated_003_authority.py", line 122, in test_p1_positive_control_an_anchor_matched_grant_admits
+    self.assertEqual(rec["authorization"]["risk_class"], "MEDIUM")
+                     ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+KeyError: 'risk_class'
+
+======================================================================
+ERROR: test_tn1_an_approval_record_that_does_not_exist_admits_nothing (test_integrated_003_authority.A1CanonicalAuthorizationTests.test_tn1_an_approval_record_that_does_not_exist_admits_nothing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_integrated_003_authority.py", line 41, in test_tn1_an_approval_record_that_does_not_exist_admits_nothing
+    anchor = auth_mod.TrustAnchor({}, delegation=DELEGATION)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: TrustAnchor.__init__() got an unexpected keyword argument 'delegation'
+
+======================================================================
+ERROR: test_tn3b_expiry_is_checked_against_the_record_at_authorize_time_too (test_integrated_003_authority.A2DelegationExpiryRevocationTests.test_tn3b_expiry_is_checked_against_the_record_at_authorize_time_too)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_integrated_003_authority.py", line 170, in test_tn3b_expiry_is_checked_against_the_record_at_authorize_time_too
+    trust_anchor=auth_mod.TrustAnchor(
+                 ^^^^^^^^^^^^^^^^^^^^^
+TypeError: TrustAnchor.__init__() got an unexpected keyword argument 'delegation'
+
+======================================================================
+ERROR: test_tn7b_a_revoked_nonce_is_refused_by_the_ledger_as_well (test_integrated_003_authority.A2DelegationExpiryRevocationTests.test_tn7b_a_revoked_nonce_is_refused_by_the_ledger_as_well)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_integrated_003_authority.py", line 181, in test_tn7b_a_revoked_nonce_is_refused_by_the_ledger_as_well
+    self.chan.revoked_nonces.add(str(grant.binding["nonce"]))
+    ^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'Channel' object has no attribute 'revoked_nonces'
+
+======================================================================
+ERROR: test_tp3_positive_control_an_explicitly_approved_high_risk_request_admits (test_integrated_003_authority.A2DelegationExpiryRevocationTests.test_tp3_positive_control_an_explicitly_approved_high_risk_request_admits)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_integrated_003_authority.py", line 141, in test_tp3_positive_control_an_explicitly_approved_high_risk_request_admits
+    self.assertEqual(auth.record["risk_class"], "HIGH")
+                     ^^^^^^^^^^^
+AttributeError: 'Authorization' object has no attribute 'record'
+
+======================================================================
+ERROR: test_tp4_positive_control_a_fresh_nonce_after_a_revocation_still_works (test_integrated_003_authority.A2DelegationExpiryRevocationTests.test_tp4_positive_control_a_fresh_nonce_after_a_revocation_still_works)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_integrated_003_authority.py", line 200, in test_tp4_positive_control_a_fresh_nonce_after_a_revocation_still_works
+    self.chan.revoked_nonces.add("revoked-one")
+    ^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'Channel' object has no attribute 'revoked_nonces'
+
+======================================================================
+ERROR: test_integrated_003_dispatch (unittest.loader._FailedTest.test_integrated_003_dispatch)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_integrated_003_dispatch
+Traceback (most recent call last):
+  File "<python>/unittest/loader.py", line 419, in _find_test_path
+    module = self._get_module_from_name(name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python>/unittest/loader.py", line 362, in _get_module_from_name
+    __import__(name)
+  File "<candidate>/tests/test_integrated_003_dispatch.py", line 14, in <module>
+    from ports import FakeExternal, TrustedObserver, Barrier
+ImportError: cannot import name 'TrustedObserver' from 'ports' <prior-candidate>/src/ports.py)
+
+
+======================================================================
+ERROR: test_integrated_003_evidence (unittest.loader._FailedTest.test_integrated_003_evidence)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_integrated_003_evidence
+Traceback (most recent call last):
+  File "<python>/unittest/loader.py", line 419, in _find_test_path
+    module = self._get_module_from_name(name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python>/unittest/loader.py", line 362, in _get_module_from_name
+    __import__(name)
+  File "<candidate>/tests/test_integrated_003_evidence.py", line 12, in <module>
+    from ports import FakeExternal, TrustedObserver, DefinitiveRejection
+ImportError: cannot import name 'TrustedObserver' from 'ports' <prior-candidate>/src/ports.py)
+
+
+======================================================================
+ERROR: test_accept_and_remain_halted_commits_the_safe_state_before_clearing (test_integrated_003_safety.C1SafetyGateTests.test_accept_and_remain_halted_commits_the_safe_state_before_clearing)
+The safe state is a durable generation, so a reopened store cannot come back
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_integrated_003_safety.py", line 97, in test_accept_and_remain_halted_commits_the_safe_state_before_clearing
+    before = chan.doc.read_unverified_current()["generation"]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'DurableDocument' object has no attribute 'read_unverified_current'
+
+======================================================================
+ERROR: test_n10_accept_current_state_cannot_clear_a_safety_gate (test_integrated_003_safety.C1SafetyGateTests.test_n10_accept_current_state_cannot_clear_a_safety_gate)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_integrated_003_safety.py", line 54, in test_n10_accept_current_state_cannot_clear_a_safety_gate
+    refusal(self, RecoveryRequired, "SAFETY_GATE_NOT_LAUNDERABLE",
+  File "<candidate>/tests/test_integrated_003_safety.py", line 22, in refusal
+    fn(*args, **kw)
+TypeError: DurableDocument.reconcile_pending() got an unexpected keyword argument 'authenticated_by'
+
+======================================================================
+ERROR: test_verified_outcome_must_cite_the_exact_document_digest (test_integrated_003_safety.C1SafetyGateTests.test_verified_outcome_must_cite_the_exact_document_digest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_integrated_003_safety.py", line 81, in test_verified_outcome_must_cite_the_exact_document_digest
+    refusal(self, RecoveryRequired, "RECOVERY_MARKER_DIGEST_MISMATCH",
+  File "<candidate>/tests/test_integrated_003_safety.py", line 22, in refusal
+    fn(*args, **kw)
+TypeError: DurableDocument.reconcile_pending() got an unexpected keyword argument 'authenticated_by'
+
+======================================================================
+ERROR: test_verified_outcome_must_cite_the_exact_generation (test_integrated_003_safety.C1SafetyGateTests.test_verified_outcome_must_cite_the_exact_generation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_integrated_003_safety.py", line 73, in test_verified_outcome_must_cite_the_exact_generation
+    refusal(self, RecoveryRequired, "RECOVERY_GENERATION_MISMATCH",
+  File "<candidate>/tests/test_integrated_003_safety.py", line 22, in refusal
+    fn(*args, **kw)
+TypeError: DurableDocument.reconcile_pending() got an unexpected keyword argument 'authenticated_by'
+
+======================================================================
+ERROR: test_verified_outcome_must_observe_the_safe_state_not_the_permissive_one (test_integrated_003_safety.C1SafetyGateTests.test_verified_outcome_must_observe_the_safe_state_not_the_permissive_one)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_integrated_003_safety.py", line 89, in test_verified_outcome_must_observe_the_safe_state_not_the_permissive_one
+    refusal(self, RecoveryRequired, "RECOVERY_STATE_NOT_THE_SAFE_ONE",
+  File "<candidate>/tests/test_integrated_003_safety.py", line 22, in refusal
+    fn(*args, **kw)
+TypeError: DurableDocument.reconcile_pending() got an unexpected keyword argument 'authenticated_by'
+
+======================================================================
+ERROR: test_n12c_dropping_an_unresolved_effect_does_not_make_a_history_complete (test_integrated_003_safety.C3RecoveryIdentityTests.test_n12c_dropping_an_unresolved_effect_does_not_make_a_history_complete)
+The watermark covers effects as well as requests, so a terminal-only account of a
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_integrated_003_safety.py", line 320, in test_n12c_dropping_an_unresolved_effect_does_not_make_a_history_complete
+    self.assertEqual(identity["request_count"], 1)
+                     ~~~~~~~~^^^^^^^^^^^^^^^^^
+KeyError: 'request_count'
+
+======================================================================
+FAIL: test_n1_a_request_may_not_widen_the_targets_the_anchor_declared (test_integrated_003_authority.A1CanonicalAuthorizationTests.test_n1_a_request_may_not_widen_the_targets_the_anchor_declared)
+G-1 exactly: candidate 003 bound targets only when the anchor happened to declare
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_integrated_003_authority.py", line 57, in test_n1_a_request_may_not_widen_the_targets_the_anchor_declared
+    refusal(self, auth_mod.NotAuthorized, "SCOPE_NOT_THE_APPROVAL:allowed_targets",
+  File "<candidate>/tests/test_integrated_003_authority.py", line 26, in refusal
+    with case.assertRaises(exc_type) as ctx:
+AssertionError: NotAuthorized not raised
+
+======================================================================
+FAIL: test_n1b_a_request_may_not_widen_the_operations_either (test_integrated_003_authority.A1CanonicalAuthorizationTests.test_n1b_a_request_may_not_widen_the_operations_either)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_integrated_003_authority.py", line 63, in test_n1b_a_request_may_not_widen_the_operations_either
+    refusal(self, auth_mod.NotAuthorized, "SCOPE_NOT_THE_APPROVAL:allowed_operations",
+  File "<candidate>/tests/test_integrated_003_authority.py", line 26, in refusal
+    with case.assertRaises(exc_type) as ctx:
+AssertionError: NotAuthorized not raised
+
+======================================================================
+FAIL: test_n2_a_binding_mutated_after_minting_does_not_admit (test_integrated_003_authority.A1CanonicalAuthorizationTests.test_n2_a_binding_mutated_after_minting_does_not_admit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_integrated_003_authority.py", line 70, in test_n2_a_binding_mutated_after_minting_does_not_admit
+    refusal(self, ch.NoApproval, "BINDING_MUTATED_AFTER_MINT",
+  File "<candidate>/tests/test_integrated_003_authority.py", line 26, in refusal
+    with case.assertRaises(exc_type) as ctx:
+AssertionError: NoApproval not raised
+
+======================================================================
+FAIL: test_n4_missing_and_empty_capabilities_are_distinct_refusals (test_integrated_003_authority.A1CanonicalAuthorizationTests.test_n4_missing_and_empty_capabilities_are_distinct_refusals)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_integrated_003_authority.py", line 84, in test_n4_missing_and_empty_capabilities_are_distinct_refusals
+    refusal(self, auth_mod.NotAuthorized, "APPROVAL_FIELD_MISSING:allowed_targets",
+  File "<candidate>/tests/test_integrated_003_authority.py", line 26, in refusal
+    with case.assertRaises(exc_type) as ctx:
+AssertionError: NotAuthorized not raised
+
+======================================================================
+FAIL: test_n5_the_target_head_is_not_the_approval_baseline (test_integrated_003_authority.A1CanonicalAuthorizationTests.test_n5_the_target_head_is_not_the_approval_baseline)
+A state-changing effect pinned to a head the approval never named is refused, and
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_integrated_003_authority.py", line 95, in test_n5_the_target_head_is_not_the_approval_baseline
+    refusal(self, ch.StaleApprovalSha, "TARGET_HEAD_MISMATCH",
+  File "<candidate>/tests/test_integrated_003_authority.py", line 28, in refusal
+    case.assertIn(fragment, str(ctx.exception))
+AssertionError: 'TARGET_HEAD_MISMATCH' not found in 'PRECONDITION_SHA_MISMATCH:5f48a7ee50fe41cb79f5c85379607b9b3f2dbe47!=7be8828cc697d5dc702cd30488dd3df2489f24a4'
+
+======================================================================
+FAIL: test_n5b_a_state_changing_approval_must_name_a_head_at_all (test_integrated_003_authority.A1CanonicalAuthorizationTests.test_n5b_a_state_changing_approval_must_name_a_head_at_all)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_integrated_003_authority.py", line 104, in test_n5b_a_state_changing_approval_must_name_a_head_at_all
+    refusal(self, auth_mod.NotAuthorized, "APPROVAL_TARGET_HEAD_ABSENT",
+  File "<candidate>/tests/test_integrated_003_authority.py", line 26, in refusal
+    with case.assertRaises(exc_type) as ctx:
+AssertionError: NotAuthorized not raised
+
+======================================================================
+FAIL: test_tn5_a_grant_whose_baseline_drifted_is_refused_at_admission (test_integrated_003_authority.A1CanonicalAuthorizationTests.test_tn5_a_grant_whose_baseline_drifted_is_refused_at_admission)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_integrated_003_authority.py", line 113, in test_tn5_a_grant_whose_baseline_drifted_is_refused_at_admission
+    refusal(self, ch.StaleApprovalSha, "APPROVAL_BASELINE_DRIFT",
+  File "<candidate>/tests/test_integrated_003_authority.py", line 28, in refusal
+    case.assertIn(fragment, str(ctx.exception))
+AssertionError: 'APPROVAL_BASELINE_DRIFT' not found in 'GRANT_SHA_STALE:7be8828cc697d5dc702cd30488dd3df2489f24a4!=5f48a7ee50fe41cb79f5c85379607b9b3f2dbe47'
+
+======================================================================
+FAIL: test_a_high_risk_request_is_not_covered_by_a_low_medium_delegation (test_integrated_003_authority.A2DelegationExpiryRevocationTests.test_a_high_risk_request_is_not_covered_by_a_low_medium_delegation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_integrated_003_authority.py", line 135, in test_a_high_risk_request_is_not_covered_by_a_low_medium_delegation
+    refusal(self, auth_mod.NotAuthorized, "RISK_CLASS_NEEDS_EXPLICIT_APPROVAL:HIGH",
+  File "<candidate>/tests/test_integrated_003_authority.py", line 26, in refusal
+    with case.assertRaises(exc_type) as ctx:
+AssertionError: NotAuthorized not raised
+
+======================================================================
+FAIL: test_a_request_outside_the_active_work_item_is_refused (test_integrated_003_authority.A2DelegationExpiryRevocationTests.test_a_request_outside_the_active_work_item_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_integrated_003_authority.py", line 144, in test_a_request_outside_the_active_work_item_is_refused
+    refusal(self, auth_mod.NotAuthorized, "OUTSIDE_ACTIVE_WORK",
+  File "<candidate>/tests/test_integrated_003_authority.py", line 26, in refusal
+    with case.assertRaises(exc_type) as ctx:
+AssertionError: NotAuthorized not raised
+
+======================================================================
+FAIL: test_no_delegation_and_no_explicit_approval_admits_nothing (test_integrated_003_authority.A2DelegationExpiryRevocationTests.test_no_delegation_and_no_explicit_approval_admits_nothing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_integrated_003_authority.py", line 149, in test_no_delegation_and_no_explicit_approval_admits_nothing
+    refusal(self, auth_mod.NotAuthorized, "NO_DELEGATION_AND_NO_EXPLICIT_APPROVAL",
+  File "<candidate>/tests/test_integrated_003_authority.py", line 26, in refusal
+    with case.assertRaises(exc_type) as ctx:
+AssertionError: NotAuthorized not raised
+
+======================================================================
+FAIL: test_tn12_a_replayed_nonce_cannot_admit_a_second_request (test_integrated_003_authority.A2DelegationExpiryRevocationTests.test_tn12_a_replayed_nonce_cannot_admit_a_second_request)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_integrated_003_authority.py", line 195, in test_tn12_a_replayed_nonce_cannot_admit_a_second_request
+    refusal(self, ch.NoApproval, "APPROVAL_REPLAYED",
+  File "<candidate>/tests/test_integrated_003_authority.py", line 26, in refusal
+    with case.assertRaises(exc_type) as ctx:
+AssertionError: NoApproval not raised
+
+======================================================================
+FAIL: test_tn13_the_approval_verifier_cannot_be_replaced (test_integrated_003_authority.A2DelegationExpiryRevocationTests.test_tn13_the_approval_verifier_cannot_be_replaced)
+A replaceable verifier is equivalent to no verifier: a later caller could install
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_integrated_003_authority.py", line 208, in test_tn13_the_approval_verifier_cannot_be_replaced
+    refusal(self, ch.NoApproval, "VERIFIER_ALREADY_SEALED",
+  File "<candidate>/tests/test_integrated_003_authority.py", line 26, in refusal
+    with case.assertRaises(exc_type) as ctx:
+AssertionError: NoApproval not raised
+
+======================================================================
+FAIL: test_tn3_an_expired_approval_is_refused_at_admission (test_integrated_003_authority.A2DelegationExpiryRevocationTests.test_tn3_an_expired_approval_is_refused_at_admission)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_integrated_003_authority.py", line 158, in test_tn3_an_expired_approval_is_refused_at_admission
+    refusal(self, ch.NoApproval, "APPROVAL_EXPIRED",
+  File "<candidate>/tests/test_integrated_003_authority.py", line 26, in refusal
+    with case.assertRaises(exc_type) as ctx:
+AssertionError: NoApproval not raised
+
+======================================================================
+FAIL: test_tn7_a_revoked_approval_admits_nothing (test_integrated_003_authority.A2DelegationExpiryRevocationTests.test_tn7_a_revoked_approval_admits_nothing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_integrated_003_authority.py", line 176, in test_tn7_a_revoked_approval_admits_nothing
+    refusal(self, auth_mod.NotAuthorized, "APPROVAL_REVOKED",
+  File "<candidate>/tests/test_integrated_003_authority.py", line 26, in refusal
+    with case.assertRaises(exc_type) as ctx:
+AssertionError: NotAuthorized not raised
+
+======================================================================
+FAIL: test_a_decorated_target_is_not_the_approved_target (test_integrated_003_authority.A3NormalizedTargetTests.test_a_decorated_target_is_not_the_approved_target)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_integrated_003_authority.py", line 222, in test_a_decorated_target_is_not_the_approved_target
+    refusal(self, ch.OutOfScope, "TARGET_FIELD_UNKNOWN",
+  File "<candidate>/tests/test_integrated_003_authority.py", line 26, in refusal
+    with case.assertRaises(exc_type) as ctx:
+AssertionError: OutOfScope not raised
+
+======================================================================
+FAIL: test_a_target_missing_its_key_is_not_a_target (test_integrated_003_authority.A3NormalizedTargetTests.test_a_target_missing_its_key_is_not_a_target)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_integrated_003_authority.py", line 230, in test_a_target_missing_its_key_is_not_a_target
+    refusal(self, ch.OutOfScope, "TARGET_FIELD_MISSING",
+  File "<candidate>/tests/test_integrated_003_authority.py", line 28, in refusal
+    case.assertIn(fragment, str(ctx.exception))
+AssertionError: 'TARGET_FIELD_MISSING' not found in 'TARGET_NOT_PERMITTED:{}'
+
+======================================================================
+FAIL: test_an_unknown_precondition_key_is_refused (test_integrated_003_authority.A3NormalizedTargetTests.test_an_unknown_precondition_key_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_integrated_003_authority.py", line 237, in test_an_unknown_precondition_key_is_refused
+    refusal(self, ch.OutOfScope, "PRECONDITION_FIELD_UNKNOWN",
+  File "<candidate>/tests/test_integrated_003_authority.py", line 26, in refusal
+    with case.assertRaises(exc_type) as ctx:
+AssertionError: OutOfScope not raised
+
+======================================================================
+FAIL: test_an_unauthenticated_caller_cannot_clear_any_gate (test_integrated_003_safety.C1SafetyGateTests.test_an_unauthenticated_caller_cannot_clear_any_gate)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_integrated_003_safety.py", line 64, in test_an_unauthenticated_caller_cannot_clear_any_gate
+    refusal(self, RecoveryRequired, "RECOVERY_NOT_AUTHENTICATED",
+  File "<candidate>/tests/test_integrated_003_safety.py", line 23, in refusal
+    case.assertIn(fragment, str(ctx.exception))
+AssertionError: 'RECOVERY_NOT_AUTHENTICATED' not found in 'RECONCILIATION_REFUSED:verified_outcome'
+
+======================================================================
+FAIL: test_n11_one_request_under_two_reviews_is_refused (test_integrated_003_safety.C3RecoveryIdentityTests.test_n11_one_request_under_two_reviews_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_integrated_003_safety.py", line 294, in test_n11_one_request_under_two_reviews_is_refused
+    refusal(self, StoreError, "RECONCILIATION_REQUEST_CONFLICT",
+  File "<candidate>/tests/test_integrated_003_safety.py", line 21, in refusal
+    with case.assertRaises(exc_type) as ctx:
+AssertionError: StoreError not raised
+
+======================================================================
+FAIL: test_n12_an_omitted_request_is_refused_by_the_watermark (test_integrated_003_safety.C3RecoveryIdentityTests.test_n12_an_omitted_request_is_refused_by_the_watermark)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_integrated_003_safety.py", line 304, in test_n12_an_omitted_request_is_refused_by_the_watermark
+    refusal(self, StoreError, "RECONCILIATION_HISTORY_INCOMPLETE",
+  File "<candidate>/tests/test_integrated_003_safety.py", line 23, in refusal
+    case.assertIn(fragment, str(ctx.exception))
+AssertionError: 'RECONCILIATION_HISTORY_INCOMPLETE' not found in 'RECONCILIATION_INCOMPLETE:reconciled_requests'
+
+======================================================================
+FAIL: test_n12b_a_substituted_request_is_refused_by_the_history_digest (test_integrated_003_safety.C3RecoveryIdentityTests.test_n12b_a_substituted_request_is_refused_by_the_history_digest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_integrated_003_safety.py", line 310, in test_n12b_a_substituted_request_is_refused_by_the_history_digest
+    refusal(self, StoreError, "RECONCILIATION_HISTORY_INCOMPLETE",
+  File "<candidate>/tests/test_integrated_003_safety.py", line 21, in refusal
+    with case.assertRaises(exc_type) as ctx:
+AssertionError: StoreError not raised
+
+======================================================================
+FAIL: test_n13_a_recovered_store_grants_no_capability (test_integrated_003_safety.C3RecoveryIdentityTests.test_n13_a_recovered_store_grants_no_capability)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_integrated_003_safety.py", line 335, in test_n13_a_recovered_store_grants_no_capability
+    self.assertEqual(state["channel_state"], ch.HALTED)
+AssertionError: 'active' != 'halted'
+- active
++ halted
+
+
+----------------------------------------------------------------------
+Ran 47 tests in 1.319s
+
+FAILED (failures=22, errors=15)

@@ -1,0 +1,514 @@
+test_all_supported_report_headers_win (test_classification.GrammarRegressionTests.test_all_supported_report_headers_win) ...
+  test_all_supported_report_headers_win (test_classification.GrammarRegressionTests.test_all_supported_report_headers_win) (prefix='', header='**REPORT_ONLY / DONE**') ... FAIL
+  test_all_supported_report_headers_win (test_classification.GrammarRegressionTests.test_all_supported_report_headers_win) (prefix='# ', header='**REPORT_ONLY / DONE**') ... FAIL
+  test_all_supported_report_headers_win (test_classification.GrammarRegressionTests.test_all_supported_report_headers_win) (prefix='## ', header='**REPORT_ONLY / DONE**') ... FAIL
+  test_all_supported_report_headers_win (test_classification.GrammarRegressionTests.test_all_supported_report_headers_win) (prefix='###### ', header='**REPORT_ONLY / DONE**') ... FAIL
+test_bold_report_single_later_request (test_classification.GrammarRegressionTests.test_bold_report_single_later_request) ...
+  test_bold_report_single_later_request (test_classification.GrammarRegressionTests.test_bold_report_single_later_request) (body='**REPORT_ONLY / DONE**\nREQUEST_ID: A') ... FAIL
+test_crlf_supported_but_no_cross_line_binding (test_classification.GrammarRegressionTests.test_crlf_supported_but_no_cross_line_binding) ... FAIL
+test_declarations_outside_closed_examples_still_work (test_classification.GrammarRegressionTests.test_declarations_outside_closed_examples_still_work) ...
+  test_declarations_outside_closed_examples_still_work (test_classification.GrammarRegressionTests.test_declarations_outside_closed_examples_still_work) (example='```\nREQUEST_ID: EXAMPLE\n```') ... FAIL
+test_fenced_examples_and_unclosed_fences (test_classification.GrammarRegressionTests.test_fenced_examples_and_unclosed_fences) ...
+  test_fenced_examples_and_unclosed_fences (test_classification.GrammarRegressionTests.test_fenced_examples_and_unclosed_fences) (body='```\nREQUEST_ID: A\n```') ... FAIL
+  test_fenced_examples_and_unclosed_fences (test_classification.GrammarRegressionTests.test_fenced_examples_and_unclosed_fences) (body='~~~text\nREQUEST_ID: A\n~~~') ... FAIL
+  test_fenced_examples_and_unclosed_fences (test_classification.GrammarRegressionTests.test_fenced_examples_and_unclosed_fences) (body='```\nREQUEST_ID: A') ... FAIL
+  test_fenced_examples_and_unclosed_fences (test_classification.GrammarRegressionTests.test_fenced_examples_and_unclosed_fences) (body='````\n```\nREQUEST_ID: A') ... FAIL
+  test_fenced_examples_and_unclosed_fences (test_classification.GrammarRegressionTests.test_fenced_examples_and_unclosed_fences) (body='```\n~~~\nREQUEST_ID: A') ... FAIL
+  test_fenced_examples_and_unclosed_fences (test_classification.GrammarRegressionTests.test_fenced_examples_and_unclosed_fences) (body='```\nREPORT_ONLY / DONE\nREQUEST_ID: A\n```') ... FAIL
+test_historical_conflicts_survive_malformed_revision (test_classification.GrammarRegressionTests.test_historical_conflicts_survive_malformed_revision) ... ok
+test_indented_fences_and_longer_closing_fence (test_classification.GrammarRegressionTests.test_indented_fences_and_longer_closing_fence) ... FAIL
+test_malformed_report_headers_cannot_promote_later_request (test_classification.GrammarRegressionTests.test_malformed_report_headers_cannot_promote_later_request) ...
+  test_malformed_report_headers_cannot_promote_later_request (test_classification.GrammarRegressionTests.test_malformed_report_headers_cannot_promote_later_request) (header='**REPORT_ONLY / DONE') ... FAIL
+  test_malformed_report_headers_cannot_promote_later_request (test_classification.GrammarRegressionTests.test_malformed_report_headers_cannot_promote_later_request) (header='REPORT_ONLY / DONE**') ... FAIL
+  test_malformed_report_headers_cannot_promote_later_request (test_classification.GrammarRegressionTests.test_malformed_report_headers_cannot_promote_later_request) (header='*REPORT_ONLY / DONE**') ... FAIL
+  test_malformed_report_headers_cannot_promote_later_request (test_classification.GrammarRegressionTests.test_malformed_report_headers_cannot_promote_later_request) (header='## **REPORT_ONLY / DONE') ... FAIL
+  test_malformed_report_headers_cannot_promote_later_request (test_classification.GrammarRegressionTests.test_malformed_report_headers_cannot_promote_later_request) (header='REPORT_ONLY / INVALID ID') ... FAIL
+test_multiple_valid_or_ambiguous_declarations (test_classification.GrammarRegressionTests.test_multiple_valid_or_ambiguous_declarations) ... ok
+test_newline_and_blank_line_binding_rejected (test_classification.GrammarRegressionTests.test_newline_and_blank_line_binding_rejected) ...
+  test_newline_and_blank_line_binding_rejected (test_classification.GrammarRegressionTests.test_newline_and_blank_line_binding_rejected) (body='REQUEST_ID:\nA') ... FAIL
+  test_newline_and_blank_line_binding_rejected (test_classification.GrammarRegressionTests.test_newline_and_blank_line_binding_rejected) (body='REQUEST_ID:\n\nA') ... FAIL
+  test_newline_and_blank_line_binding_rejected (test_classification.GrammarRegressionTests.test_newline_and_blank_line_binding_rejected) (body='**REQUEST_ID:\nA**') ... FAIL
+test_nonreview_bold_declaration_stays_inert (test_classification.GrammarRegressionTests.test_nonreview_bold_declaration_stays_inert) ... ok
+test_original_observations_remain_immutable (test_classification.GrammarRegressionTests.test_original_observations_remain_immutable) ... FAIL
+test_other_line_separators_are_ambiguous (test_classification.GrammarRegressionTests.test_other_line_separators_are_ambiguous) ...
+  test_other_line_separators_are_ambiguous (test_classification.GrammarRegressionTests.test_other_line_separators_are_ambiguous) (separator="'\\r'") ... FAIL
+  test_other_line_separators_are_ambiguous (test_classification.GrammarRegressionTests.test_other_line_separators_are_ambiguous) (separator="'\\x0b'") ... FAIL
+  test_other_line_separators_are_ambiguous (test_classification.GrammarRegressionTests.test_other_line_separators_are_ambiguous) (separator="'\\x0c'") ... FAIL
+  test_other_line_separators_are_ambiguous (test_classification.GrammarRegressionTests.test_other_line_separators_are_ambiguous) (separator="'\\x1c'") ... FAIL
+  test_other_line_separators_are_ambiguous (test_classification.GrammarRegressionTests.test_other_line_separators_are_ambiguous) (separator="'\\x85'") ... FAIL
+  test_other_line_separators_are_ambiguous (test_classification.GrammarRegressionTests.test_other_line_separators_are_ambiguous) (separator="'\\u2028'") ... FAIL
+  test_other_line_separators_are_ambiguous (test_classification.GrammarRegressionTests.test_other_line_separators_are_ambiguous) (separator="'\\u2029'") ... FAIL
+test_plain_and_balanced_bold_requests (test_classification.GrammarRegressionTests.test_plain_and_balanced_bold_requests) ... ok
+test_quoted_and_indented_examples_with_continuations (test_classification.GrammarRegressionTests.test_quoted_and_indented_examples_with_continuations) ...
+  test_quoted_and_indented_examples_with_continuations (test_classification.GrammarRegressionTests.test_quoted_and_indented_examples_with_continuations) (body='> example\nREQUEST_ID: A') ... FAIL
+  test_quoted_and_indented_examples_with_continuations (test_classification.GrammarRegressionTests.test_quoted_and_indented_examples_with_continuations) (body='  > example\n**REQUEST_ID: A**') ... FAIL
+  test_quoted_and_indented_examples_with_continuations (test_classification.GrammarRegressionTests.test_quoted_and_indented_examples_with_continuations) (body='    example\nREQUEST_ID: A') ... FAIL
+test_unbalanced_mismatched_and_label_only_emphasis (test_classification.GrammarRegressionTests.test_unbalanced_mismatched_and_label_only_emphasis) ...
+  test_unbalanced_mismatched_and_label_only_emphasis (test_classification.GrammarRegressionTests.test_unbalanced_mismatched_and_label_only_emphasis) (body='**REQUEST_ID: A') ... FAIL
+  test_unbalanced_mismatched_and_label_only_emphasis (test_classification.GrammarRegressionTests.test_unbalanced_mismatched_and_label_only_emphasis) (body='REQUEST_ID: A**') ... FAIL
+  test_unbalanced_mismatched_and_label_only_emphasis (test_classification.GrammarRegressionTests.test_unbalanced_mismatched_and_label_only_emphasis) (body='*REQUEST_ID: A**') ... FAIL
+  test_unbalanced_mismatched_and_label_only_emphasis (test_classification.GrammarRegressionTests.test_unbalanced_mismatched_and_label_only_emphasis) (body='**REQUEST_ID: A*') ... FAIL
+  test_unbalanced_mismatched_and_label_only_emphasis (test_classification.GrammarRegressionTests.test_unbalanced_mismatched_and_label_only_emphasis) (body='*REQUEST_ID: A*') ... FAIL
+test_valid_plus_ambiguous_declaration_is_conflict (test_classification.GrammarRegressionTests.test_valid_plus_ambiguous_declaration_is_conflict) ...
+  test_valid_plus_ambiguous_declaration_is_conflict (test_classification.GrammarRegressionTests.test_valid_plus_ambiguous_declaration_is_conflict) (malformed='***REQUEST_ID: B***') ... FAIL
+  test_valid_plus_ambiguous_declaration_is_conflict (test_classification.GrammarRegressionTests.test_valid_plus_ambiguous_declaration_is_conflict) (malformed='# REQUEST_ID: B') ... FAIL
+  test_valid_plus_ambiguous_declaration_is_conflict (test_classification.GrammarRegressionTests.test_valid_plus_ambiguous_declaration_is_conflict) (malformed='  REQUEST_ID: B') ... FAIL
+
+======================================================================
+FAIL: test_all_supported_report_headers_win (test_classification.GrammarRegressionTests.test_all_supported_report_headers_win) (prefix='', header='**REPORT_ONLY / DONE**')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/nz/y8qy3cqx5m5gcm93pn0d945r0000gn/T/a0-old-classifier-control-_lkwnpfd/candidate/review/control-sensor-persistence-prototype-001/a0_observation/tests/test_classification.py", line 79, in test_all_supported_report_headers_win
+    self.assertEqual((result.label, result.request_ids), ("REPORT_ONLY", ()))
+AssertionError: Tuples differ: ('CONFLICT', ('A', 'B')) != ('REPORT_ONLY', ())
+
+First differing element 0:
+'CONFLICT'
+'REPORT_ONLY'
+
+- ('CONFLICT', ('A', 'B'))
++ ('REPORT_ONLY', ())
+
+======================================================================
+FAIL: test_all_supported_report_headers_win (test_classification.GrammarRegressionTests.test_all_supported_report_headers_win) (prefix='# ', header='**REPORT_ONLY / DONE**')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/nz/y8qy3cqx5m5gcm93pn0d945r0000gn/T/a0-old-classifier-control-_lkwnpfd/candidate/review/control-sensor-persistence-prototype-001/a0_observation/tests/test_classification.py", line 79, in test_all_supported_report_headers_win
+    self.assertEqual((result.label, result.request_ids), ("REPORT_ONLY", ()))
+AssertionError: Tuples differ: ('CONFLICT', ('A', 'B')) != ('REPORT_ONLY', ())
+
+First differing element 0:
+'CONFLICT'
+'REPORT_ONLY'
+
+- ('CONFLICT', ('A', 'B'))
++ ('REPORT_ONLY', ())
+
+======================================================================
+FAIL: test_all_supported_report_headers_win (test_classification.GrammarRegressionTests.test_all_supported_report_headers_win) (prefix='## ', header='**REPORT_ONLY / DONE**')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/nz/y8qy3cqx5m5gcm93pn0d945r0000gn/T/a0-old-classifier-control-_lkwnpfd/candidate/review/control-sensor-persistence-prototype-001/a0_observation/tests/test_classification.py", line 79, in test_all_supported_report_headers_win
+    self.assertEqual((result.label, result.request_ids), ("REPORT_ONLY", ()))
+AssertionError: Tuples differ: ('CONFLICT', ('A', 'B')) != ('REPORT_ONLY', ())
+
+First differing element 0:
+'CONFLICT'
+'REPORT_ONLY'
+
+- ('CONFLICT', ('A', 'B'))
++ ('REPORT_ONLY', ())
+
+======================================================================
+FAIL: test_all_supported_report_headers_win (test_classification.GrammarRegressionTests.test_all_supported_report_headers_win) (prefix='###### ', header='**REPORT_ONLY / DONE**')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/nz/y8qy3cqx5m5gcm93pn0d945r0000gn/T/a0-old-classifier-control-_lkwnpfd/candidate/review/control-sensor-persistence-prototype-001/a0_observation/tests/test_classification.py", line 79, in test_all_supported_report_headers_win
+    self.assertEqual((result.label, result.request_ids), ("REPORT_ONLY", ()))
+AssertionError: Tuples differ: ('CONFLICT', ('A', 'B')) != ('REPORT_ONLY', ())
+
+First differing element 0:
+'CONFLICT'
+'REPORT_ONLY'
+
+- ('CONFLICT', ('A', 'B'))
++ ('REPORT_ONLY', ())
+
+======================================================================
+FAIL: test_bold_report_single_later_request (test_classification.GrammarRegressionTests.test_bold_report_single_later_request) (body='**REPORT_ONLY / DONE**\nREQUEST_ID: A')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/nz/y8qy3cqx5m5gcm93pn0d945r0000gn/T/a0-old-classifier-control-_lkwnpfd/candidate/review/control-sensor-persistence-prototype-001/a0_observation/tests/test_classification.py", line 68, in assert_labels
+    self.assertEqual(self.label(body).label, expected)
+AssertionError: 'REQUEST_CANDIDATE_METADATA' != 'REPORT_ONLY'
+- REQUEST_CANDIDATE_METADATA
++ REPORT_ONLY
+
+
+======================================================================
+FAIL: test_crlf_supported_but_no_cross_line_binding (test_classification.GrammarRegressionTests.test_crlf_supported_but_no_cross_line_binding)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/nz/y8qy3cqx5m5gcm93pn0d945r0000gn/T/a0-old-classifier-control-_lkwnpfd/candidate/review/control-sensor-persistence-prototype-001/a0_observation/tests/test_classification.py", line 145, in test_crlf_supported_but_no_cross_line_binding
+    self.assertEqual(self.label("**REQUEST_ID: A**\r\ntext").label, "REQUEST_CANDIDATE_METADATA")
+AssertionError: 'UNCLASSIFIED' != 'REQUEST_CANDIDATE_METADATA'
+- UNCLASSIFIED
++ REQUEST_CANDIDATE_METADATA
+
+
+======================================================================
+FAIL: test_declarations_outside_closed_examples_still_work (test_classification.GrammarRegressionTests.test_declarations_outside_closed_examples_still_work) (example='```\nREQUEST_ID: EXAMPLE\n```')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/nz/y8qy3cqx5m5gcm93pn0d945r0000gn/T/a0-old-classifier-control-_lkwnpfd/candidate/review/control-sensor-persistence-prototype-001/a0_observation/tests/test_classification.py", line 125, in test_declarations_outside_closed_examples_still_work
+    self.assertEqual((result.label, result.request_ids), ("REQUEST_CANDIDATE_METADATA", ("REAL",)))
+AssertionError: Tuples differ: ('CONFLICT', ('EXAMPLE', 'REAL')) != ('REQUEST_CANDIDATE_METADATA', ('REAL',))
+
+First differing element 0:
+'CONFLICT'
+'REQUEST_CANDIDATE_METADATA'
+
+- ('CONFLICT', ('EXAMPLE', 'REAL'))
++ ('REQUEST_CANDIDATE_METADATA', ('REAL',))
+
+======================================================================
+FAIL: test_fenced_examples_and_unclosed_fences (test_classification.GrammarRegressionTests.test_fenced_examples_and_unclosed_fences) (body='```\nREQUEST_ID: A\n```')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/nz/y8qy3cqx5m5gcm93pn0d945r0000gn/T/a0-old-classifier-control-_lkwnpfd/candidate/review/control-sensor-persistence-prototype-001/a0_observation/tests/test_classification.py", line 68, in assert_labels
+    self.assertEqual(self.label(body).label, expected)
+AssertionError: 'REQUEST_CANDIDATE_METADATA' != 'UNCLASSIFIED'
+- REQUEST_CANDIDATE_METADATA
++ UNCLASSIFIED
+
+
+======================================================================
+FAIL: test_fenced_examples_and_unclosed_fences (test_classification.GrammarRegressionTests.test_fenced_examples_and_unclosed_fences) (body='~~~text\nREQUEST_ID: A\n~~~')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/nz/y8qy3cqx5m5gcm93pn0d945r0000gn/T/a0-old-classifier-control-_lkwnpfd/candidate/review/control-sensor-persistence-prototype-001/a0_observation/tests/test_classification.py", line 68, in assert_labels
+    self.assertEqual(self.label(body).label, expected)
+AssertionError: 'REQUEST_CANDIDATE_METADATA' != 'UNCLASSIFIED'
+- REQUEST_CANDIDATE_METADATA
++ UNCLASSIFIED
+
+
+======================================================================
+FAIL: test_fenced_examples_and_unclosed_fences (test_classification.GrammarRegressionTests.test_fenced_examples_and_unclosed_fences) (body='```\nREQUEST_ID: A')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/nz/y8qy3cqx5m5gcm93pn0d945r0000gn/T/a0-old-classifier-control-_lkwnpfd/candidate/review/control-sensor-persistence-prototype-001/a0_observation/tests/test_classification.py", line 68, in assert_labels
+    self.assertEqual(self.label(body).label, expected)
+AssertionError: 'REQUEST_CANDIDATE_METADATA' != 'UNCLASSIFIED'
+- REQUEST_CANDIDATE_METADATA
++ UNCLASSIFIED
+
+
+======================================================================
+FAIL: test_fenced_examples_and_unclosed_fences (test_classification.GrammarRegressionTests.test_fenced_examples_and_unclosed_fences) (body='````\n```\nREQUEST_ID: A')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/nz/y8qy3cqx5m5gcm93pn0d945r0000gn/T/a0-old-classifier-control-_lkwnpfd/candidate/review/control-sensor-persistence-prototype-001/a0_observation/tests/test_classification.py", line 68, in assert_labels
+    self.assertEqual(self.label(body).label, expected)
+AssertionError: 'REQUEST_CANDIDATE_METADATA' != 'UNCLASSIFIED'
+- REQUEST_CANDIDATE_METADATA
++ UNCLASSIFIED
+
+
+======================================================================
+FAIL: test_fenced_examples_and_unclosed_fences (test_classification.GrammarRegressionTests.test_fenced_examples_and_unclosed_fences) (body='```\n~~~\nREQUEST_ID: A')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/nz/y8qy3cqx5m5gcm93pn0d945r0000gn/T/a0-old-classifier-control-_lkwnpfd/candidate/review/control-sensor-persistence-prototype-001/a0_observation/tests/test_classification.py", line 68, in assert_labels
+    self.assertEqual(self.label(body).label, expected)
+AssertionError: 'REQUEST_CANDIDATE_METADATA' != 'UNCLASSIFIED'
+- REQUEST_CANDIDATE_METADATA
++ UNCLASSIFIED
+
+
+======================================================================
+FAIL: test_fenced_examples_and_unclosed_fences (test_classification.GrammarRegressionTests.test_fenced_examples_and_unclosed_fences) (body='```\nREPORT_ONLY / DONE\nREQUEST_ID: A\n```')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/nz/y8qy3cqx5m5gcm93pn0d945r0000gn/T/a0-old-classifier-control-_lkwnpfd/candidate/review/control-sensor-persistence-prototype-001/a0_observation/tests/test_classification.py", line 68, in assert_labels
+    self.assertEqual(self.label(body).label, expected)
+AssertionError: 'REQUEST_CANDIDATE_METADATA' != 'UNCLASSIFIED'
+- REQUEST_CANDIDATE_METADATA
++ UNCLASSIFIED
+
+
+======================================================================
+FAIL: test_indented_fences_and_longer_closing_fence (test_classification.GrammarRegressionTests.test_indented_fences_and_longer_closing_fence)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/nz/y8qy3cqx5m5gcm93pn0d945r0000gn/T/a0-old-classifier-control-_lkwnpfd/candidate/review/control-sensor-persistence-prototype-001/a0_observation/tests/test_classification.py", line 94, in test_indented_fences_and_longer_closing_fence
+    self.assertEqual((result.label, result.request_ids), ("REQUEST_CANDIDATE_METADATA", ("REAL",)))
+AssertionError: Tuples differ: ('CONFLICT', ('EXAMPLE', 'REAL')) != ('REQUEST_CANDIDATE_METADATA', ('REAL',))
+
+First differing element 0:
+'CONFLICT'
+'REQUEST_CANDIDATE_METADATA'
+
+- ('CONFLICT', ('EXAMPLE', 'REAL'))
++ ('REQUEST_CANDIDATE_METADATA', ('REAL',))
+
+======================================================================
+FAIL: test_malformed_report_headers_cannot_promote_later_request (test_classification.GrammarRegressionTests.test_malformed_report_headers_cannot_promote_later_request) (header='**REPORT_ONLY / DONE')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/nz/y8qy3cqx5m5gcm93pn0d945r0000gn/T/a0-old-classifier-control-_lkwnpfd/candidate/review/control-sensor-persistence-prototype-001/a0_observation/tests/test_classification.py", line 88, in test_malformed_report_headers_cannot_promote_later_request
+    self.assertEqual(self.label(header + "\nREQUEST_ID: A").label, "UNCLASSIFIED")
+AssertionError: 'REQUEST_CANDIDATE_METADATA' != 'UNCLASSIFIED'
+- REQUEST_CANDIDATE_METADATA
++ UNCLASSIFIED
+
+
+======================================================================
+FAIL: test_malformed_report_headers_cannot_promote_later_request (test_classification.GrammarRegressionTests.test_malformed_report_headers_cannot_promote_later_request) (header='REPORT_ONLY / DONE**')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/nz/y8qy3cqx5m5gcm93pn0d945r0000gn/T/a0-old-classifier-control-_lkwnpfd/candidate/review/control-sensor-persistence-prototype-001/a0_observation/tests/test_classification.py", line 88, in test_malformed_report_headers_cannot_promote_later_request
+    self.assertEqual(self.label(header + "\nREQUEST_ID: A").label, "UNCLASSIFIED")
+AssertionError: 'REQUEST_CANDIDATE_METADATA' != 'UNCLASSIFIED'
+- REQUEST_CANDIDATE_METADATA
++ UNCLASSIFIED
+
+
+======================================================================
+FAIL: test_malformed_report_headers_cannot_promote_later_request (test_classification.GrammarRegressionTests.test_malformed_report_headers_cannot_promote_later_request) (header='*REPORT_ONLY / DONE**')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/nz/y8qy3cqx5m5gcm93pn0d945r0000gn/T/a0-old-classifier-control-_lkwnpfd/candidate/review/control-sensor-persistence-prototype-001/a0_observation/tests/test_classification.py", line 88, in test_malformed_report_headers_cannot_promote_later_request
+    self.assertEqual(self.label(header + "\nREQUEST_ID: A").label, "UNCLASSIFIED")
+AssertionError: 'REQUEST_CANDIDATE_METADATA' != 'UNCLASSIFIED'
+- REQUEST_CANDIDATE_METADATA
++ UNCLASSIFIED
+
+
+======================================================================
+FAIL: test_malformed_report_headers_cannot_promote_later_request (test_classification.GrammarRegressionTests.test_malformed_report_headers_cannot_promote_later_request) (header='## **REPORT_ONLY / DONE')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/nz/y8qy3cqx5m5gcm93pn0d945r0000gn/T/a0-old-classifier-control-_lkwnpfd/candidate/review/control-sensor-persistence-prototype-001/a0_observation/tests/test_classification.py", line 88, in test_malformed_report_headers_cannot_promote_later_request
+    self.assertEqual(self.label(header + "\nREQUEST_ID: A").label, "UNCLASSIFIED")
+AssertionError: 'REQUEST_CANDIDATE_METADATA' != 'UNCLASSIFIED'
+- REQUEST_CANDIDATE_METADATA
++ UNCLASSIFIED
+
+
+======================================================================
+FAIL: test_malformed_report_headers_cannot_promote_later_request (test_classification.GrammarRegressionTests.test_malformed_report_headers_cannot_promote_later_request) (header='REPORT_ONLY / INVALID ID')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/nz/y8qy3cqx5m5gcm93pn0d945r0000gn/T/a0-old-classifier-control-_lkwnpfd/candidate/review/control-sensor-persistence-prototype-001/a0_observation/tests/test_classification.py", line 88, in test_malformed_report_headers_cannot_promote_later_request
+    self.assertEqual(self.label(header + "\nREQUEST_ID: A").label, "UNCLASSIFIED")
+AssertionError: 'REQUEST_CANDIDATE_METADATA' != 'UNCLASSIFIED'
+- REQUEST_CANDIDATE_METADATA
++ UNCLASSIFIED
+
+
+======================================================================
+FAIL: test_newline_and_blank_line_binding_rejected (test_classification.GrammarRegressionTests.test_newline_and_blank_line_binding_rejected) (body='REQUEST_ID:\nA')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/nz/y8qy3cqx5m5gcm93pn0d945r0000gn/T/a0-old-classifier-control-_lkwnpfd/candidate/review/control-sensor-persistence-prototype-001/a0_observation/tests/test_classification.py", line 68, in assert_labels
+    self.assertEqual(self.label(body).label, expected)
+AssertionError: 'REQUEST_CANDIDATE_METADATA' != 'UNCLASSIFIED'
+- REQUEST_CANDIDATE_METADATA
++ UNCLASSIFIED
+
+
+======================================================================
+FAIL: test_newline_and_blank_line_binding_rejected (test_classification.GrammarRegressionTests.test_newline_and_blank_line_binding_rejected) (body='REQUEST_ID:\n\nA')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/nz/y8qy3cqx5m5gcm93pn0d945r0000gn/T/a0-old-classifier-control-_lkwnpfd/candidate/review/control-sensor-persistence-prototype-001/a0_observation/tests/test_classification.py", line 68, in assert_labels
+    self.assertEqual(self.label(body).label, expected)
+AssertionError: 'REQUEST_CANDIDATE_METADATA' != 'UNCLASSIFIED'
+- REQUEST_CANDIDATE_METADATA
++ UNCLASSIFIED
+
+
+======================================================================
+FAIL: test_newline_and_blank_line_binding_rejected (test_classification.GrammarRegressionTests.test_newline_and_blank_line_binding_rejected) (body='**REQUEST_ID:\nA**')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/nz/y8qy3cqx5m5gcm93pn0d945r0000gn/T/a0-old-classifier-control-_lkwnpfd/candidate/review/control-sensor-persistence-prototype-001/a0_observation/tests/test_classification.py", line 68, in assert_labels
+    self.assertEqual(self.label(body).label, expected)
+AssertionError: 'REQUEST_CANDIDATE_METADATA' != 'UNCLASSIFIED'
+- REQUEST_CANDIDATE_METADATA
++ UNCLASSIFIED
+
+
+======================================================================
+FAIL: test_original_observations_remain_immutable (test_classification.GrammarRegressionTests.test_original_observations_remain_immutable)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/nz/y8qy3cqx5m5gcm93pn0d945r0000gn/T/a0-old-classifier-control-_lkwnpfd/candidate/review/control-sensor-persistence-prototype-001/a0_observation/tests/test_classification.py", line 165, in test_original_observations_remain_immutable
+    self.assertEqual(classify(before)[0].label, "REPORT_ONLY")
+AssertionError: 'REQUEST_CANDIDATE_METADATA' != 'REPORT_ONLY'
+- REQUEST_CANDIDATE_METADATA
++ REPORT_ONLY
+
+
+======================================================================
+FAIL: test_other_line_separators_are_ambiguous (test_classification.GrammarRegressionTests.test_other_line_separators_are_ambiguous) (separator="'\\r'")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/nz/y8qy3cqx5m5gcm93pn0d945r0000gn/T/a0-old-classifier-control-_lkwnpfd/candidate/review/control-sensor-persistence-prototype-001/a0_observation/tests/test_classification.py", line 151, in test_other_line_separators_are_ambiguous
+    self.assertNotEqual(self.label("REQUEST_ID: A\ntext" + separator + "tail").label,
+AssertionError: 'REQUEST_CANDIDATE_METADATA' == 'REQUEST_CANDIDATE_METADATA'
+
+======================================================================
+FAIL: test_other_line_separators_are_ambiguous (test_classification.GrammarRegressionTests.test_other_line_separators_are_ambiguous) (separator="'\\x0b'")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/nz/y8qy3cqx5m5gcm93pn0d945r0000gn/T/a0-old-classifier-control-_lkwnpfd/candidate/review/control-sensor-persistence-prototype-001/a0_observation/tests/test_classification.py", line 151, in test_other_line_separators_are_ambiguous
+    self.assertNotEqual(self.label("REQUEST_ID: A\ntext" + separator + "tail").label,
+AssertionError: 'REQUEST_CANDIDATE_METADATA' == 'REQUEST_CANDIDATE_METADATA'
+
+======================================================================
+FAIL: test_other_line_separators_are_ambiguous (test_classification.GrammarRegressionTests.test_other_line_separators_are_ambiguous) (separator="'\\x0c'")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/nz/y8qy3cqx5m5gcm93pn0d945r0000gn/T/a0-old-classifier-control-_lkwnpfd/candidate/review/control-sensor-persistence-prototype-001/a0_observation/tests/test_classification.py", line 151, in test_other_line_separators_are_ambiguous
+    self.assertNotEqual(self.label("REQUEST_ID: A\ntext" + separator + "tail").label,
+AssertionError: 'REQUEST_CANDIDATE_METADATA' == 'REQUEST_CANDIDATE_METADATA'
+
+======================================================================
+FAIL: test_other_line_separators_are_ambiguous (test_classification.GrammarRegressionTests.test_other_line_separators_are_ambiguous) (separator="'\\x1c'")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/nz/y8qy3cqx5m5gcm93pn0d945r0000gn/T/a0-old-classifier-control-_lkwnpfd/candidate/review/control-sensor-persistence-prototype-001/a0_observation/tests/test_classification.py", line 151, in test_other_line_separators_are_ambiguous
+    self.assertNotEqual(self.label("REQUEST_ID: A\ntext" + separator + "tail").label,
+AssertionError: 'REQUEST_CANDIDATE_METADATA' == 'REQUEST_CANDIDATE_METADATA'
+
+======================================================================
+FAIL: test_other_line_separators_are_ambiguous (test_classification.GrammarRegressionTests.test_other_line_separators_are_ambiguous) (separator="'\\x85'")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/nz/y8qy3cqx5m5gcm93pn0d945r0000gn/T/a0-old-classifier-control-_lkwnpfd/candidate/review/control-sensor-persistence-prototype-001/a0_observation/tests/test_classification.py", line 151, in test_other_line_separators_are_ambiguous
+    self.assertNotEqual(self.label("REQUEST_ID: A\ntext" + separator + "tail").label,
+AssertionError: 'REQUEST_CANDIDATE_METADATA' == 'REQUEST_CANDIDATE_METADATA'
+
+======================================================================
+FAIL: test_other_line_separators_are_ambiguous (test_classification.GrammarRegressionTests.test_other_line_separators_are_ambiguous) (separator="'\\u2028'")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/nz/y8qy3cqx5m5gcm93pn0d945r0000gn/T/a0-old-classifier-control-_lkwnpfd/candidate/review/control-sensor-persistence-prototype-001/a0_observation/tests/test_classification.py", line 151, in test_other_line_separators_are_ambiguous
+    self.assertNotEqual(self.label("REQUEST_ID: A\ntext" + separator + "tail").label,
+AssertionError: 'REQUEST_CANDIDATE_METADATA' == 'REQUEST_CANDIDATE_METADATA'
+
+======================================================================
+FAIL: test_other_line_separators_are_ambiguous (test_classification.GrammarRegressionTests.test_other_line_separators_are_ambiguous) (separator="'\\u2029'")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/nz/y8qy3cqx5m5gcm93pn0d945r0000gn/T/a0-old-classifier-control-_lkwnpfd/candidate/review/control-sensor-persistence-prototype-001/a0_observation/tests/test_classification.py", line 151, in test_other_line_separators_are_ambiguous
+    self.assertNotEqual(self.label("REQUEST_ID: A\ntext" + separator + "tail").label,
+AssertionError: 'REQUEST_CANDIDATE_METADATA' == 'REQUEST_CANDIDATE_METADATA'
+
+======================================================================
+FAIL: test_quoted_and_indented_examples_with_continuations (test_classification.GrammarRegressionTests.test_quoted_and_indented_examples_with_continuations) (body='> example\nREQUEST_ID: A')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/nz/y8qy3cqx5m5gcm93pn0d945r0000gn/T/a0-old-classifier-control-_lkwnpfd/candidate/review/control-sensor-persistence-prototype-001/a0_observation/tests/test_classification.py", line 68, in assert_labels
+    self.assertEqual(self.label(body).label, expected)
+AssertionError: 'REQUEST_CANDIDATE_METADATA' != 'UNCLASSIFIED'
+- REQUEST_CANDIDATE_METADATA
++ UNCLASSIFIED
+
+
+======================================================================
+FAIL: test_quoted_and_indented_examples_with_continuations (test_classification.GrammarRegressionTests.test_quoted_and_indented_examples_with_continuations) (body='  > example\n**REQUEST_ID: A**')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/nz/y8qy3cqx5m5gcm93pn0d945r0000gn/T/a0-old-classifier-control-_lkwnpfd/candidate/review/control-sensor-persistence-prototype-001/a0_observation/tests/test_classification.py", line 68, in assert_labels
+    self.assertEqual(self.label(body).label, expected)
+AssertionError: 'REQUEST_CANDIDATE_METADATA' != 'UNCLASSIFIED'
+- REQUEST_CANDIDATE_METADATA
++ UNCLASSIFIED
+
+
+======================================================================
+FAIL: test_quoted_and_indented_examples_with_continuations (test_classification.GrammarRegressionTests.test_quoted_and_indented_examples_with_continuations) (body='    example\nREQUEST_ID: A')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/nz/y8qy3cqx5m5gcm93pn0d945r0000gn/T/a0-old-classifier-control-_lkwnpfd/candidate/review/control-sensor-persistence-prototype-001/a0_observation/tests/test_classification.py", line 68, in assert_labels
+    self.assertEqual(self.label(body).label, expected)
+AssertionError: 'REQUEST_CANDIDATE_METADATA' != 'UNCLASSIFIED'
+- REQUEST_CANDIDATE_METADATA
++ UNCLASSIFIED
+
+
+======================================================================
+FAIL: test_unbalanced_mismatched_and_label_only_emphasis (test_classification.GrammarRegressionTests.test_unbalanced_mismatched_and_label_only_emphasis) (body='**REQUEST_ID: A')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/nz/y8qy3cqx5m5gcm93pn0d945r0000gn/T/a0-old-classifier-control-_lkwnpfd/candidate/review/control-sensor-persistence-prototype-001/a0_observation/tests/test_classification.py", line 68, in assert_labels
+    self.assertEqual(self.label(body).label, expected)
+AssertionError: 'REQUEST_CANDIDATE_METADATA' != 'UNCLASSIFIED'
+- REQUEST_CANDIDATE_METADATA
++ UNCLASSIFIED
+
+
+======================================================================
+FAIL: test_unbalanced_mismatched_and_label_only_emphasis (test_classification.GrammarRegressionTests.test_unbalanced_mismatched_and_label_only_emphasis) (body='REQUEST_ID: A**')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/nz/y8qy3cqx5m5gcm93pn0d945r0000gn/T/a0-old-classifier-control-_lkwnpfd/candidate/review/control-sensor-persistence-prototype-001/a0_observation/tests/test_classification.py", line 68, in assert_labels
+    self.assertEqual(self.label(body).label, expected)
+AssertionError: 'REQUEST_CANDIDATE_METADATA' != 'UNCLASSIFIED'
+- REQUEST_CANDIDATE_METADATA
++ UNCLASSIFIED
+
+
+======================================================================
+FAIL: test_unbalanced_mismatched_and_label_only_emphasis (test_classification.GrammarRegressionTests.test_unbalanced_mismatched_and_label_only_emphasis) (body='*REQUEST_ID: A**')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/nz/y8qy3cqx5m5gcm93pn0d945r0000gn/T/a0-old-classifier-control-_lkwnpfd/candidate/review/control-sensor-persistence-prototype-001/a0_observation/tests/test_classification.py", line 68, in assert_labels
+    self.assertEqual(self.label(body).label, expected)
+AssertionError: 'REQUEST_CANDIDATE_METADATA' != 'UNCLASSIFIED'
+- REQUEST_CANDIDATE_METADATA
++ UNCLASSIFIED
+
+
+======================================================================
+FAIL: test_unbalanced_mismatched_and_label_only_emphasis (test_classification.GrammarRegressionTests.test_unbalanced_mismatched_and_label_only_emphasis) (body='**REQUEST_ID: A*')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/nz/y8qy3cqx5m5gcm93pn0d945r0000gn/T/a0-old-classifier-control-_lkwnpfd/candidate/review/control-sensor-persistence-prototype-001/a0_observation/tests/test_classification.py", line 68, in assert_labels
+    self.assertEqual(self.label(body).label, expected)
+AssertionError: 'REQUEST_CANDIDATE_METADATA' != 'UNCLASSIFIED'
+- REQUEST_CANDIDATE_METADATA
++ UNCLASSIFIED
+
+
+======================================================================
+FAIL: test_unbalanced_mismatched_and_label_only_emphasis (test_classification.GrammarRegressionTests.test_unbalanced_mismatched_and_label_only_emphasis) (body='*REQUEST_ID: A*')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/nz/y8qy3cqx5m5gcm93pn0d945r0000gn/T/a0-old-classifier-control-_lkwnpfd/candidate/review/control-sensor-persistence-prototype-001/a0_observation/tests/test_classification.py", line 68, in assert_labels
+    self.assertEqual(self.label(body).label, expected)
+AssertionError: 'REQUEST_CANDIDATE_METADATA' != 'UNCLASSIFIED'
+- REQUEST_CANDIDATE_METADATA
++ UNCLASSIFIED
+
+
+======================================================================
+FAIL: test_valid_plus_ambiguous_declaration_is_conflict (test_classification.GrammarRegressionTests.test_valid_plus_ambiguous_declaration_is_conflict) (malformed='***REQUEST_ID: B***')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/nz/y8qy3cqx5m5gcm93pn0d945r0000gn/T/a0-old-classifier-control-_lkwnpfd/candidate/review/control-sensor-persistence-prototype-001/a0_observation/tests/test_classification.py", line 132, in test_valid_plus_ambiguous_declaration_is_conflict
+    self.assertEqual(result.label, "CONFLICT")
+AssertionError: 'REQUEST_CANDIDATE_METADATA' != 'CONFLICT'
+- REQUEST_CANDIDATE_METADATA
++ CONFLICT
+
+
+======================================================================
+FAIL: test_valid_plus_ambiguous_declaration_is_conflict (test_classification.GrammarRegressionTests.test_valid_plus_ambiguous_declaration_is_conflict) (malformed='# REQUEST_ID: B')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/nz/y8qy3cqx5m5gcm93pn0d945r0000gn/T/a0-old-classifier-control-_lkwnpfd/candidate/review/control-sensor-persistence-prototype-001/a0_observation/tests/test_classification.py", line 132, in test_valid_plus_ambiguous_declaration_is_conflict
+    self.assertEqual(result.label, "CONFLICT")
+AssertionError: 'REQUEST_CANDIDATE_METADATA' != 'CONFLICT'
+- REQUEST_CANDIDATE_METADATA
++ CONFLICT
+
+
+======================================================================
+FAIL: test_valid_plus_ambiguous_declaration_is_conflict (test_classification.GrammarRegressionTests.test_valid_plus_ambiguous_declaration_is_conflict) (malformed='  REQUEST_ID: B')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/nz/y8qy3cqx5m5gcm93pn0d945r0000gn/T/a0-old-classifier-control-_lkwnpfd/candidate/review/control-sensor-persistence-prototype-001/a0_observation/tests/test_classification.py", line 132, in test_valid_plus_ambiguous_declaration_is_conflict
+    self.assertEqual(result.label, "CONFLICT")
+AssertionError: 'REQUEST_CANDIDATE_METADATA' != 'CONFLICT'
+- REQUEST_CANDIDATE_METADATA
++ CONFLICT
+
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.082s
+
+FAILED (failures=41)

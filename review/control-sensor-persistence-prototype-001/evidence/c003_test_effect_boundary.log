@@ -1,0 +1,16 @@
+test_a_replacement_owner_cannot_mutate_while_an_effect_is_uncertain (test_effect_boundary.EffectBoundaryTests.test_a_replacement_owner_cannot_mutate_while_an_effect_is_uncertain) ... ok
+test_conflicting_positive_results_halt (test_effect_boundary.EffectBoundaryTests.test_conflicting_positive_results_halt) ... ok
+test_crash_after_issue_before_ledger_write_reconciles_without_reissue (test_effect_boundary.EffectBoundaryTests.test_crash_after_issue_before_ledger_write_reconciles_without_reissue) ... ok
+test_crash_before_issue_is_the_only_provable_absence (test_effect_boundary.EffectBoundaryTests.test_crash_before_issue_is_the_only_provable_absence) ... ok
+test_definitive_rejection_allows_a_fresh_effect (test_effect_boundary.EffectBoundaryTests.test_definitive_rejection_allows_a_fresh_effect) ... ok
+test_elapsed_time_and_negative_lookup_and_approval_alone_cannot_clear_unknown (test_effect_boundary.EffectBoundaryTests.test_elapsed_time_and_negative_lookup_and_approval_alone_cannot_clear_unknown) ... ok
+test_mismatched_positive_result_is_conflicting_not_confirmed (test_effect_boundary.EffectBoundaryTests.test_mismatched_positive_result_is_conflicting_not_confirmed) ... ok
+test_no_status_report_effect_without_authorization_while_halted (test_effect_boundary.EffectBoundaryTests.test_no_status_report_effect_without_authorization_while_halted) ... ok
+test_stale_owner_paused_after_the_marker_is_uncertain_not_absent (test_effect_boundary.EffectBoundaryTests.test_stale_owner_paused_after_the_marker_is_uncertain_not_absent) ... ok
+test_stale_owner_paused_before_the_marker_never_calls (test_effect_boundary.EffectBoundaryTests.test_stale_owner_paused_before_the_marker_never_calls) ... ok
+test_three_negative_probes_then_late_completion (test_effect_boundary.EffectBoundaryTests.test_three_negative_probes_then_late_completion) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.544s
+
+OK

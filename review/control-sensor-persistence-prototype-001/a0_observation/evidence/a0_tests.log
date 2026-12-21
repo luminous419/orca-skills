@@ -1,0 +1,93 @@
+COMMAND: python3 -B -m unittest discover -s a0_observation/tests -p test_*.py -v
+PYTHONPATH: a0_observation/src:a0_observation/tests
+Python: 3.11.8 (main, Feb 26 2024, 15:36:12) [Clang 14.0.6 ]
+Platform: macOS-26.5.2-arm64-arm-64bit
+
+A14: local fixture write calls=2; forbidden external attempts=0; process/network effects=0
+A14: 4 source modules; closed imports/calls; no execution dependency
+A15: existing manifest 81/81 exact; reverse-consumer scan 285 files
+A16 mutation append-disabled: expected failures=1 errors=0 (detected)
+A16 mutation dedupe-disabled: expected failures=1 errors=0 (detected)
+A16 mutation revision-overwrite: expected failures=1 errors=0 (detected)
+test_A06_candidate_is_metadata_only (test_classification.ClassificationTests.test_A06_candidate_is_metadata_only) ... ok
+test_A06_closed_snapshot_type (test_classification.ClassificationTests.test_A06_closed_snapshot_type) ... ok
+test_A06_multiple_declarations_even_same_id (test_classification.ClassificationTests.test_A06_multiple_declarations_even_same_id) ... ok
+test_A06_nonreview_not_request (test_classification.ClassificationTests.test_A06_nonreview_not_request) ... ok
+test_A06_one_review_multiple_requests_across_revisions (test_classification.ClassificationTests.test_A06_one_review_multiple_requests_across_revisions) ... ok
+test_A06_report_precedence (test_classification.ClassificationTests.test_A06_report_precedence) ... ok
+test_A06_same_request_multiple_events (test_classification.ClassificationTests.test_A06_same_request_multiple_events) ... ok
+test_A06_unsupported_declaration_not_guessed (test_classification.ClassificationTests.test_A06_unsupported_declaration_not_guessed) ... ok
+test_A07_asserted_approval_never_authority (test_classification.ClassificationTests.test_A07_asserted_approval_never_authority) ... ok
+test_A09_after_fsync_before_response_uncertain (test_faults.FaultTests.test_A09_after_fsync_before_response_uncertain) ... ok
+test_A09_before_write_old_checkpoint_reopens (test_faults.FaultTests.test_A09_before_write_old_checkpoint_reopens) ... ok
+test_A09_failed_initialization_not_reset (test_faults.FaultTests.test_A09_failed_initialization_not_reset) ... ok
+test_A09_fsync_error_uncertain (test_faults.FaultTests.test_A09_fsync_error_uncertain) ... ok
+test_A09_full_frame_before_fsync_uncertain (test_faults.FaultTests.test_A09_full_frame_before_fsync_uncertain) ... ok
+test_A09_no_callback_failpoint (test_faults.FaultTests.test_A09_no_callback_failpoint) ... ok
+test_A09_partial_tail_preserved (test_faults.FaultTests.test_A09_partial_tail_preserved) ... ok
+test_A09_real_fsync_exception_no_success (test_faults.FaultTests.test_A09_real_fsync_exception_no_success) ... ok
+test_A09_short_writes_complete_positive_control (test_faults.FaultTests.test_A09_short_writes_complete_positive_control) ... ok
+test_A09_unsupported_sync_fails_closed (test_faults.FaultTests.test_A09_unsupported_sync_fails_closed) ... ok
+test_A09_write_failure_no_retry (test_faults.FaultTests.test_A09_write_failure_no_retry) ... ok
+test_A09_zero_write_refuses (test_faults.FaultTests.test_A09_zero_write_refuses) ... ok
+test_A11_foreign_process_handle_refused (test_faults.FaultTests.test_A11_foreign_process_handle_refused) ... ok
+test_A11_unsupported_lock_no_fallback (test_faults.FaultTests.test_A11_unsupported_lock_no_fallback) ... ok
+test_A12_corruption_not_prefix_success (test_faults.FaultTests.test_A12_corruption_not_prefix_success) ... ok
+test_A12_duplicate_frame_refused (test_faults.FaultTests.test_A12_duplicate_frame_refused) ... ok
+test_A12_unknown_version_refused (test_faults.FaultTests.test_A12_unknown_version_refused) ... ok
+test_A13_consistent_forgery_is_not_authenticated (test_faults.FaultTests.test_A13_consistent_forgery_is_not_authenticated) ... ok
+test_A14_runtime_io_is_confined_and_external_calls_zero (test_isolation.IsolationTests.test_A14_runtime_io_is_confined_and_external_calls_zero) ... ok
+test_A14_static_import_and_call_allowlist (test_isolation.IsolationTests.test_A14_static_import_and_call_allowlist) ... ok
+test_A15_existing_manifest_and_no_reverse_consumption (test_isolation.IsolationTests.test_A15_existing_manifest_and_no_reverse_consumption) ... ok
+test_A16_append_disabled_is_detected (test_isolation.IsolationTests.test_A16_append_disabled_is_detected) ... ok
+test_A16_dedupe_disabled_is_detected (test_isolation.IsolationTests.test_A16_dedupe_disabled_is_detected) ... ok
+test_A16_revision_overwrite_is_detected (test_isolation.IsolationTests.test_A16_revision_overwrite_is_detected) ... ok
+test_A16_unmutated_positive_controls (test_isolation.IsolationTests.test_A16_unmutated_positive_controls) ... ok
+test_A01_encoded_frame_limit_checked_before_write (test_ledger.LedgerTests.test_A01_encoded_frame_limit_checked_before_write) ... ok
+test_A01_ledger_limit_checked_before_write (test_ledger.LedgerTests.test_A01_ledger_limit_checked_before_write) ... ok
+test_A01_revision_limit_checked_before_write (test_ledger.LedgerTests.test_A01_revision_limit_checked_before_write) ... ok
+test_A04_reobserved_variant_not_newest (test_ledger.LedgerTests.test_A04_reobserved_variant_not_newest) ... ok
+test_A05_three_id_namespaces (test_ledger.LedgerTests.test_A05_three_id_namespaces) ... ok
+test_A08_expected_digest_mismatch_no_write (test_ledger.LedgerTests.test_A08_expected_digest_mismatch_no_write) ... ok
+test_A10_hardlink_rejected (test_ledger.LedgerTests.test_A10_hardlink_rejected) ... ok
+test_A10_missing_checkpoint_does_not_open (test_ledger.LedgerTests.test_A10_missing_checkpoint_does_not_open) ... ok
+test_A10_missing_data_no_recreate (test_ledger.LedgerTests.test_A10_missing_data_no_recreate) ... ok
+test_A10_missing_lock_no_recreate (test_ledger.LedgerTests.test_A10_missing_lock_no_recreate) ... ok
+test_A10_missing_root_no_recreate (test_ledger.LedgerTests.test_A10_missing_root_no_recreate) ... ok
+test_A10_no_create_over (test_ledger.LedgerTests.test_A10_no_create_over) ... ok
+test_A10_nonregular_file_rejected_without_blocking (test_ledger.LedgerTests.test_A10_nonregular_file_rejected_without_blocking) ... ok
+test_A10_open_file_replaced_refuses (test_ledger.LedgerTests.test_A10_open_file_replaced_refuses) ... ok
+test_A10_open_root_replaced_refuses (test_ledger.LedgerTests.test_A10_open_root_replaced_refuses) ... ok
+test_A10_symlink_data_target_not_modified (test_ledger.LedgerTests.test_A10_symlink_data_target_not_modified) ... ok
+test_A10_symlink_parent_refuses (test_ledger.LedgerTests.test_A10_symlink_parent_refuses) ... ok
+test_A10_valid_suffix_loss_detected (test_ledger.LedgerTests.test_A10_valid_suffix_loss_detected) ... ok
+test_A10_wrong_checkpoint (test_ledger.LedgerTests.test_A10_wrong_checkpoint) ... ok
+test_A11_contending_thread_explicit_refusal (test_ledger.LedgerTests.test_A11_contending_thread_explicit_refusal) ... ok
+test_A11_operation_contention_is_nonblocking (test_ledger.LedgerTests.test_A11_operation_contention_is_nonblocking) ... ok
+test_A11_os_lock_independent_description (test_ledger.LedgerTests.test_A11_os_lock_independent_description) ... ok
+test_A11_two_handles_refused_until_close (test_ledger.LedgerTests.test_A11_two_handles_refused_until_close) ... ok
+test_A12_inspection_never_supplies_checkpoint (test_ledger.LedgerTests.test_A12_inspection_never_supplies_checkpoint) ... ok
+test_A17_closed_handle_not_reopened (test_ledger.LedgerTests.test_A17_closed_handle_not_reopened) ... ok
+test_A17_lifecycle_exact_records (test_ledger.LedgerTests.test_A17_lifecycle_exact_records) ... ok
+test_A17_snapshot_is_immutable (test_ledger.LedgerTests.test_A17_snapshot_is_immutable) ... ok
+test_A01_body_empty_and_unicode_preserved (test_model.ModelTests.test_A01_body_empty_and_unicode_preserved) ... ok
+test_A01_body_limit_exact (test_model.ModelTests.test_A01_body_limit_exact) ... ok
+test_A01_closed_fields (test_model.ModelTests.test_A01_closed_fields) ... ok
+test_A01_ids_are_strict (test_model.ModelTests.test_A01_ids_are_strict) ... ok
+test_A01_invalid_paths_and_times (test_model.ModelTests.test_A01_invalid_paths_and_times) ... ok
+test_A01_partial_and_unknown_inputs (test_model.ModelTests.test_A01_partial_and_unknown_inputs) ... ok
+test_A01_surrogate_rejected (test_model.ModelTests.test_A01_surrogate_rejected) ... ok
+test_A01_three_kinds (test_model.ModelTests.test_A01_three_kinds) ... ok
+test_A01_timezone_normalized (test_model.ModelTests.test_A01_timezone_normalized) ... ok
+test_A02_delivery_time_head_not_content_identity (test_model.ModelTests.test_A02_delivery_time_head_not_content_identity) ... ok
+test_A07_future_and_old_times_do_not_change_content (test_model.ModelTests.test_A07_future_and_old_times_do_not_change_content) ... ok
+test_A08_digest_domain_and_immutability (test_model.ModelTests.test_A08_digest_domain_and_immutability) ... ok
+test_A08_json_duplicates_constants (test_model.ModelTests.test_A08_json_duplicates_constants) ... ok
+test_A10_checkpoint_not_inferred (test_model.ModelTests.test_A10_checkpoint_not_inferred) ... ok
+
+----------------------------------------------------------------------
+Ran 75 tests in 0.198s
+
+OK
+
+EXIT_CODE: 0

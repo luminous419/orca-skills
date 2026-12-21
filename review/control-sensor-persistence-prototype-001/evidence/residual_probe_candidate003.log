@@ -1,0 +1,7 @@
+R-01a bare scope admission: refused by NoApproval: NOT_A_GRANT:NoneType:admission needs a minted approval
+R-01b stale-SHA merge: refused by StaleApprovalSha: PRECONDITION_SHA_MISMATCH:0000000000000000000000000000000000000000!=7b
+R-02 unattributed evidence: outcome after unattributed evidence = issued_or_uncertain
+R-03 unpersisted halt: refused by RecoveryRequired: INTERRUPTED_DURABLE_WRITE:{'channel_state': 'halted', 'fence': 1, 'saf
+R-04 bare-id recovery: refused by StoreError: RECONCILIATION_HISTORY_NOT_RECORDS:request ids alone are not a history
+R-05 impostor admission: refused by NotOwner: OWNER_TOKEN_ABSENT:a live fence alone is not authentication
+R-06 decorated duplicate: refused by MutationForbidden: DUPLICATE_CANONICAL_EFFECT:E2~E1:confirmed

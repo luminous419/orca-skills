@@ -1,0 +1,23 @@
+test_a_queued_callback_after_cancellation_is_not_harmless (test_ownership_handoff.LegacyHandoffTests.test_a_queued_callback_after_cancellation_is_not_harmless)
+Candidate 002 (P-09).  The original asserted that a callback arriving after ... ok
+test_a_store_flag_cannot_stop_the_legacy_poller (test_ownership_handoff.LegacyHandoffTests.test_a_store_flag_cannot_stop_the_legacy_poller) ... ok
+test_a_torn_tail_line_is_skipped_not_repaired (test_ownership_handoff.LegacyHandoffTests.test_a_torn_tail_line_is_skipped_not_repaired) ... ok
+test_activation_is_refused_without_a_complete_stop_proof (test_ownership_handoff.LegacyHandoffTests.test_activation_is_refused_without_a_complete_stop_proof) ... ok
+test_an_uncertain_effect_prevents_the_stop_proof (test_ownership_handoff.LegacyHandoffTests.test_an_uncertain_effect_prevents_the_stop_proof) ... ok
+test_freeze_requires_real_quiescence_not_a_glance (test_ownership_handoff.LegacyHandoffTests.test_freeze_requires_real_quiescence_not_a_glance) ... ok
+test_gap_events_are_preserved_as_unclassified_and_never_completed (test_ownership_handoff.LegacyHandoffTests.test_gap_events_are_preserved_as_unclassified_and_never_completed) ... ok
+test_isolated_and_shadow_stages_cannot_activate_production (test_ownership_handoff.LegacyHandoffTests.test_isolated_and_shadow_stages_cannot_activate_production)
+Phases i and ii issue nothing: the shadow owner observes and reconciles only. ... ok
+test_rollback_writes_halted_before_release_and_never_re_arms_legacy (test_ownership_handoff.LegacyHandoffTests.test_rollback_writes_halted_before_release_and_never_re_arms_legacy) ... ok
+test_stop_proof_requires_all_four_parts (test_ownership_handoff.LegacyHandoffTests.test_stop_proof_requires_all_four_parts) ... ok
+test_a_lost_owner_cannot_renew_after_takeover (test_ownership_handoff.OwnershipTests.test_a_lost_owner_cannot_renew_after_takeover) ... ok
+test_a_stale_fence_write_is_refused (test_ownership_handoff.OwnershipTests.test_a_stale_fence_write_is_refused) ... ok
+test_renewal_keeps_the_lease_live_and_blocks_takeover (test_ownership_handoff.OwnershipTests.test_renewal_keeps_the_lease_live_and_blocks_takeover) ... ok
+test_simultaneous_admission_admits_exactly_one_request (test_ownership_handoff.OwnershipTests.test_simultaneous_admission_admits_exactly_one_request) ... ok
+test_simultaneous_claims_leave_exactly_one_owner (test_ownership_handoff.OwnershipTests.test_simultaneous_claims_leave_exactly_one_owner) ... ok
+test_unresolved_effect_blocks_mutation_for_the_successor_too (test_ownership_handoff.OwnershipTests.test_unresolved_effect_blocks_mutation_for_the_successor_too) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.442s
+
+OK

@@ -1,0 +1,9 @@
+{
+ "python": "3.11.8",
+ "implementation": "CPython",
+ "platform": "macOS-26.5.2-arm64-arm-64bit",
+ "machine": "arm64",
+ "F_FULLFSYNC_constant": 51,
+ "F_FULLFSYNC_behaviour": "fcntl returned 0",
+ "note": "F_FULLFSYNC returning 0 is a platform fact, NOT a proof of device-level durability or power-loss safety."
+}
