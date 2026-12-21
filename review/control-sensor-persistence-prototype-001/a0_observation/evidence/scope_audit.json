@@ -1,0 +1,39 @@
+{
+  "baseline_head": "fcc1f474fc702556e0bbc73ba9b4dabd7b30159a",
+  "allowed_subtree": "review/control-sensor-persistence-prototype-001/a0_observation",
+  "changed_paths_before_audit_manifest": [
+    "review/control-sensor-persistence-prototype-001/a0_observation/README.md",
+    "review/control-sensor-persistence-prototype-001/a0_observation/evidence/a0_tests.log",
+    "review/control-sensor-persistence-prototype-001/a0_observation/evidence/candidate_regression.log",
+    "review/control-sensor-persistence-prototype-001/a0_observation/src/a0_observation/__init__.py",
+    "review/control-sensor-persistence-prototype-001/a0_observation/src/a0_observation/classification.py",
+    "review/control-sensor-persistence-prototype-001/a0_observation/src/a0_observation/ledger.py",
+    "review/control-sensor-persistence-prototype-001/a0_observation/src/a0_observation/model.py",
+    "review/control-sensor-persistence-prototype-001/a0_observation/tests/fixtures.py",
+    "review/control-sensor-persistence-prototype-001/a0_observation/tests/test_classification.py",
+    "review/control-sensor-persistence-prototype-001/a0_observation/tests/test_faults.py",
+    "review/control-sensor-persistence-prototype-001/a0_observation/tests/test_isolation.py",
+    "review/control-sensor-persistence-prototype-001/a0_observation/tests/test_ledger.py",
+    "review/control-sensor-persistence-prototype-001/a0_observation/tests/test_model.py"
+  ],
+  "prior_manifest_files_exact": 81,
+  "source_files": {
+    "src/a0_observation/__init__.py": "11f6d1691ade94969d914bac63d8d703df00ecc37ff7353804fb4d616082e6ee",
+    "src/a0_observation/classification.py": "78ec60c56a5e00ef8ddfcf8943b5f0b3e28f11465cc907d8cdb7a2ef747ff95c",
+    "src/a0_observation/ledger.py": "3ba03ce4a35267680b80b35e8ed430bf91efa344e6f40aecdbb0717a84bc6670",
+    "src/a0_observation/model.py": "2df61451bc1f496dc963c6f021920d1bda709783e54aeccf8195dc486058656b"
+  },
+  "source_tree_digest_definition": "SHA256(concatenated sorted relative source path + NUL + file SHA256 + LF)",
+  "source_tree_digest": "3130880437d357d2cc1e9d959e2b61e2f428e0feca754083d5c6fdd0decab04d",
+  "python": "3.11.8 (main, Feb 26 2024, 15:36:12) [Clang 14.0.6 ]",
+  "platform": "macOS-26.5.2-arm64-arm-64bit",
+  "a0_tests": 75,
+  "candidate_regressions": 230,
+  "mutation_controls": {
+    "append_disabled": "1 expected assertion failure, 0 errors",
+    "dedupe_disabled": "1 expected assertion failure, 0 errors",
+    "revision_overwrite": "1 expected assertion failure, 0 errors"
+  },
+  "independent_claude_review": "not run; external independent code review pending",
+  "product_ci": "not an A0 test runner"
+}
